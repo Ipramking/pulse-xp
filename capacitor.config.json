@@ -1,0 +1,6 @@
+{
+    "appId": "com.pulsexp.app",
+    "appName": "Pulse XP",
+    "webDir": "dist",
+    "bundledWebRuntime": false
+}

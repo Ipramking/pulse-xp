@@ -1,0 +1,66 @@
+import { forwardRef } from "react";
+import { cn } from "@/lib/utils";
+import { Achievement } from "@/hooks/useAchievements";
+import { Lock, Target, Dumbbell, Trophy, Zap, Flame, Crown, Star, Award, Sunrise, Moon } from "lucide-react";
+
+const ICON_MAP: Record<string, any> = {
+  Target, Dumbbell, Trophy, Zap, Flame, Crown, Star, Award, Sunrise, Moon
+};
+
+interface AchievementBadgeProps {
+  achievement: Achievement;
+  unlocked: boolean;
+  newlyUnlocked?: boolean;
+  size?: "sm" | "md" | "lg";
+  showDetails?: boolean;
+}
+
+export const AchievementBadge = forwardRef<HTMLDivElement, AchievementBadgeProps>(
+  ({ achievement, unlocked, newlyUnlocked = false, size = "md", showDetails = true }, ref) => {
+    const sizeClasses = {
+      sm: "w-12 h-12 text-lg",
+      md: "w-16 h-16 text-2xl",
+      lg: "w-20 h-20 text-3xl",
+    };
+
+    return (
+      <div ref={ref} className="flex flex-col items-center gap-2">
+        <div
+          className={cn(
+            "rounded-full flex items-center justify-center transition-all duration-500",
+            sizeClasses[size],
+            unlocked
+              ? "bg-primary/10 border-border"
+              : "bg-muted/30 border-transparent border-dashed border-2 grayscale opacity-40",
+            newlyUnlocked && "animate-glow-bloom"
+          )}
+        >
+          {(() => {
+            const IconComponent = ICON_MAP[achievement.icon];
+            if (unlocked && IconComponent) {
+              return <IconComponent className={cn("w-1/2 h-1/2", newlyUnlocked ? "animate-scale-in" : "")} />;
+            }
+            return <Lock className="w-1/3 h-1/3 text-muted-foreground/50" />;
+          })()}
+        </div>
+        {showDetails && (
+          <div className="text-center">
+            <p
+              className={cn(
+                "text-xs font-medium",
+                unlocked ? "text-foreground" : "text-muted-foreground"
+              )}
+            >
+              {achievement.name}
+            </p>
+            {!unlocked && (
+              <p className="text-xs text-muted-foreground">{achievement.condition}</p>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+);
+
+AchievementBadge.displayName = "AchievementBadge";

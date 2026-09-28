@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pulse XP</string>
+    <string name="title_activity_main">Pulse XP</string>
+    <string name="package_name">com.pulseXP.app</string>
+    <string name="custom_url_scheme">com.pulseXP.app</string>
+</resources>

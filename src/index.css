@@ -1,0 +1,329 @@
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── PULSE XP — Electric Midnight Design System ─────────────────────────── */
+
+@layer base {
+  :root {
+    /* Surfaces */
+    --background:   222 24% 4%;      /* #07080f  near-black warm */
+    --foreground:   210 20% 96%;     /* #f1f5f9  cool white */
+
+    --card:         222 22% 7%;      /* #0d1018  dark glass */
+    --card-foreground: 210 20% 96%;
+
+    --popover:      222 22% 7%;
+    --popover-foreground: 210 20% 96%;
+
+    /* Brand */
+    --primary:      187 100% 44%;    /* #00c5de  electric cyan */
+    --primary-foreground: 222 24% 4%;
+
+    --secondary:    22 100% 58%;     /* #ff7a1a  vivid amber */
+    --secondary-foreground: 222 24% 4%;
+
+    --accent:       187 80% 60%;     /* #33d8f0  soft cyan */
+    --accent-foreground: 222 24% 4%;
+
+    /* States */
+    --muted:        222 18% 13%;     /* #18202e */
+    --muted-foreground: 215 15% 52%; /* #748096 */
+
+    --destructive:  4 90% 58%;       /* #f04040 */
+    --destructive-foreground: 0 0% 98%;
+
+    /* Structure */
+    --border:       222 18% 14%;     /* #191f2e */
+    --input:        222 18% 11%;     /* #131820 */
+    --ring:         187 100% 44%;
+
+    --radius: 0.85rem;
+
+    /* PULSE Custom Tokens */
+    --surface:      222 22% 7%;
+    --glow:         187 100% 44%;
+    --glow-secondary: 22 100% 58%;
+    --success:      152 80% 45%;     /* #19c96a */
+    --success-foreground: 222 24% 4%;
+  }
+
+  .dark {
+    --background:   222 24% 4%;
+    --foreground:   210 20% 96%;
+    --card:         222 22% 7%;
+    --card-foreground: 210 20% 96%;
+    --popover:      222 22% 7%;
+    --popover-foreground: 210 20% 96%;
+    --primary:      187 100% 44%;
+    --primary-foreground: 222 24% 4%;
+    --secondary:    22 100% 58%;
+    --secondary-foreground: 222 24% 4%;
+    --accent:       187 80% 60%;
+    --accent-foreground: 222 24% 4%;
+    --muted:        222 18% 13%;
+    --muted-foreground: 215 15% 52%;
+    --destructive:  4 90% 58%;
+    --destructive-foreground: 0 0% 98%;
+    --border:       222 18% 14%;
+    --input:        222 18% 11%;
+    --ring:         187 100% 44%;
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+
+  html { @apply dark; }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 20% -10%, hsl(187 100% 44% / 0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 110%, hsl(22 100% 58% / 0.05) 0%, transparent 60%);
+  }
+
+  h1, h2, h3 {
+    font-family: 'Sora', system-ui, sans-serif;
+    font-weight: 700;
+  }
+}
+
+@layer components {
+
+  /* ── Glass Card ──────────────────────────────────────────────────────────── */
+  .glass-card {
+    background: hsl(222 22% 7% / 0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid hsl(187 100% 44% / 0.12);
+    border-radius: var(--radius);
+    box-shadow:
+      0 1px 0 0 hsl(210 20% 96% / 0.04) inset,
+      0 8px 32px hsl(222 24% 2% / 0.4);
+  }
+
+  .glass-card-glow {
+    background: hsl(222 22% 7% / 0.75);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid hsl(187 100% 44% / 0.3);
+    border-radius: var(--radius);
+    box-shadow:
+      0 0 0 1px hsl(187 100% 44% / 0.08) inset,
+      0 0 40px hsl(187 100% 44% / 0.12),
+      0 8px 32px hsl(222 24% 2% / 0.5);
+  }
+
+  /* ── Glow Button ─────────────────────────────────────────────────────────── */
+  .glow-button {
+    @apply relative overflow-hidden transition-all duration-200;
+    background: linear-gradient(135deg, hsl(187 100% 44%), hsl(187 100% 36%));
+    box-shadow: 0 0 0 0 hsl(187 100% 44% / 0);
+  }
+
+  .glow-button:hover {
+    box-shadow: 0 0 24px hsl(187 100% 44% / 0.4), 0 4px 12px hsl(222 24% 2% / 0.5);
+    transform: translateY(-1px);
+  }
+
+  .glow-button:active {
+    transform: translateY(0);
+    box-shadow: 0 0 12px hsl(187 100% 44% / 0.3);
+  }
+
+  .glow-button::after {
+    content: '';
+    @apply absolute inset-0 opacity-0 transition-opacity duration-200;
+    background: linear-gradient(135deg, hsl(187 100% 55%), hsl(187 100% 44%));
+  }
+
+  .glow-button:hover::after { @apply opacity-100; }
+
+  /* ── Progress Ring ───────────────────────────────────────────────────────── */
+  .progress-ring {
+    filter: drop-shadow(0 0 6px hsl(187 100% 44% / 0.5));
+  }
+
+  /* ── Pulse Logo Glow ─────────────────────────────────────────────────────── */
+  .pulse-glow {
+    animation: pulse-glow 2.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { filter: drop-shadow(0 0 16px hsl(187 100% 44% / 0.5)); }
+    50%       { filter: drop-shadow(0 0 36px hsl(187 100% 44% / 0.9)); }
+  }
+
+  /* ── AI Pulse ────────────────────────────────────────────────────────────── */
+  .ai-pulse {
+    animation: ai-pulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes ai-pulse {
+    0%, 100% { opacity: 0.3; }
+    50%       { opacity: 1; }
+  }
+}
+
+@layer utilities {
+
+  /* ── Animations ──────────────────────────────────────────────────────────── */
+  .animate-fade-in    { animation: fade-in 0.3s ease-out forwards; }
+  .animate-fade-out   { animation: fade-out 0.25s ease-out forwards; }
+  .animate-scale-in   { animation: scale-in 0.2s ease-out forwards; }
+  .animate-slide-up   { animation: slide-up 0.35s ease-out forwards; }
+  .animate-slide-in-right { animation: slide-in-right 0.3s ease-out forwards; }
+  .animate-check-draw { animation: check-draw 0.5s ease-out forwards; }
+  .animate-ring-fill  { animation: ring-fill 1s ease-out forwards; }
+  .animate-glow-bloom { animation: glow-bloom 0.8s ease-out forwards; }
+
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fade-out {
+    from { opacity: 1; transform: translateY(0); }
+    to   { opacity: 0; transform: translateY(8px); }
+  }
+
+  @keyframes scale-in {
+    from { transform: scale(0.94); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slide-in-right {
+    from { transform: translateX(100%); }
+    to   { transform: translateX(0); }
+  }
+
+  @keyframes check-draw {
+    0%   { stroke-dashoffset: 100; }
+    100% { stroke-dashoffset: 0; }
+  }
+
+  @keyframes ring-fill {
+    0%   { stroke-dashoffset: 283; }
+    100% { stroke-dashoffset: var(--ring-offset, 0); }
+  }
+
+  @keyframes glow-bloom {
+    0%   { filter: drop-shadow(0 0 0 hsl(187 100% 44% / 0)); }
+    50%  { filter: drop-shadow(0 0 32px hsl(187 100% 44% / 0.8)); }
+    100% { filter: drop-shadow(0 0 16px hsl(187 100% 44% / 0.4)); }
+  }
+
+  /* ── Touch feedback ──────────────────────────────────────────────────────── */
+  .card-lift  { @apply transition-transform duration-150 active:scale-[0.98]; }
+  .hover-scale { @apply transition-transform duration-200 hover:scale-105; }
+
+  /* ── Mystical border shimmer ─────────────────────────────────────────────── */
+  .mystical-glow {
+    position: relative;
+    overflow: visible;
+  }
+
+  .mystical-glow::before {
+    content: '';
+    position: absolute;
+    inset: -1.5px;
+    border-radius: calc(var(--radius) + 2px);
+    padding: 1.5px;
+    background: linear-gradient(135deg,
+      hsl(var(--primary)) 0%,
+      hsl(var(--accent)) 30%,
+      hsl(var(--secondary)) 60%,
+      hsl(var(--primary)) 100%);
+    background-size: 300% 300%;
+    animation: shimmer-flow 3.5s linear infinite;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask:         linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.75;
+    z-index: 0;
+  }
+
+  /* Gold / Silver / Bronze variants */
+  .mystical-glow-gold::before {
+    background: linear-gradient(135deg, #ffd700 0%, #fff6a0 35%, #ffd700 65%, #ffc200 100%);
+    background-size: 300% 300%;
+    animation: shimmer-flow 2.5s ease-in-out infinite;
+    opacity: 1;
+  }
+
+  .mystical-glow-silver::before {
+    background: linear-gradient(135deg, #c0c0c0 0%, #e8e8e8 35%, #a0a0a0 65%, #d0d0d0 100%);
+    background-size: 300% 300%;
+    animation: shimmer-flow 3s ease-in-out infinite;
+    opacity: 0.9;
+  }
+
+  .mystical-glow-bronze::before {
+    background: linear-gradient(135deg, #cd7f32 0%, #e8a96a 35%, #b8651a 65%, #e0a060 100%);
+    background-size: 300% 300%;
+    animation: shimmer-flow 3s ease-in-out infinite;
+    opacity: 0.85;
+  }
+
+  .mystical-glow-primary::before {
+    background: linear-gradient(135deg,
+      hsl(var(--primary)) 0%,
+      hsl(var(--accent)) 40%,
+      hsl(var(--primary)) 100%);
+    background-size: 300% 300%;
+    animation: shimmer-flow 3s ease-in-out infinite;
+    opacity: 0.7;
+  }
+
+  .mystical-glow-success::before {
+    background: linear-gradient(135deg,
+      hsl(var(--success)) 0%,
+      #a7f3d0 40%,
+      hsl(var(--success)) 100%);
+    background-size: 300% 300%;
+    animation: shimmer-flow 2.5s ease-in-out infinite;
+    opacity: 1;
+  }
+
+  /* Inner glow pulsing */
+  .mystical-glow-gold::after,
+  .mystical-glow-silver::after,
+  .mystical-glow-bronze::after,
+  .mystical-glow-primary::after,
+  .mystical-glow-success::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+    animation: inner-pulse 2s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .mystical-glow-gold::after    { box-shadow: 0 0 18px rgba(255,215,0,0.25), inset 0 0 18px rgba(255,215,0,0.04); }
+  .mystical-glow-silver::after  { box-shadow: 0 0 14px rgba(192,192,192,0.22), inset 0 0 14px rgba(192,192,192,0.04); }
+  .mystical-glow-bronze::after  { box-shadow: 0 0 14px rgba(205,127,50,0.22), inset 0 0 14px rgba(205,127,50,0.04); }
+  .mystical-glow-primary::after { box-shadow: 0 0 18px hsl(187 100% 44% / 0.18), inset 0 0 18px hsl(187 100% 44% / 0.04); }
+  .mystical-glow-success::after { box-shadow: 0 0 18px hsl(152 80% 45% / 0.25), inset 0 0 18px hsl(152 80% 45% / 0.04); }
+
+  @keyframes shimmer-flow {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes inner-pulse {
+    0%, 100% { opacity: 0.5; }
+    50%       { opacity: 1; }
+  }
+}

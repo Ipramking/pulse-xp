@@ -1,0 +1,19 @@
+project_id = "ovxqyyjfhtzqhgrhbscc"
+
+[functions.generate-workout]
+verify_jwt = true
+
+[functions.analyze-food]
+verify_jwt = true
+
+[functions.send-notification]
+verify_jwt = false
+
+[functions.get-leaderboard]
+verify_jwt = false
+
+[functions.search-users]
+verify_jwt = false
+
+[functions.weekly-reset-notification]
+verify_jwt = false

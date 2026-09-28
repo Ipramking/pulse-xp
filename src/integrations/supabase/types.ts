@@ -1,0 +1,749 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.1"
+  }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+  public: {
+    Tables: {
+      body_measurements: {
+        Row: {
+          body_fat_percentage: number | null
+          created_at: string | null
+          id: string
+          measured_at: string | null
+          measurements: Json | null
+          notes: string | null
+          user_id: string
+          weight: number | null
+        }
+        Insert: {
+          body_fat_percentage?: number | null
+          created_at?: string | null
+          id?: string
+          measured_at?: string | null
+          measurements?: Json | null
+          notes?: string | null
+          user_id: string
+          weight?: number | null
+        }
+        Update: {
+          body_fat_percentage?: number | null
+          created_at?: string | null
+          id?: string
+          measured_at?: string | null
+          measurements?: Json | null
+          notes?: string | null
+          user_id?: string
+          weight?: number | null
+        }
+        Relationships: []
+      }
+      challenge_participants: {
+        Row: {
+          challenge_id: string | null
+          completed_at: string | null
+          current_progress: number | null
+          id: string
+          joined_at: string | null
+          status: string | null
+          user_id: string | null
+        }
+        Insert: {
+          challenge_id?: string | null
+          completed_at?: string | null
+          current_progress?: number | null
+          id?: string
+          joined_at?: string | null
+          status?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          challenge_id?: string | null
+          completed_at?: string | null
+          current_progress?: number | null
+          id?: string
+          joined_at?: string | null
+          status?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_participants_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      challenges: {
+        Row: {
+          challenge_type: string
+          created_at: string | null
+          creator_id: string | null
+          description: string | null
+          end_date: string
+          id: string
+          is_public: boolean | null
+          reward_xp: number | null
+          share_code: string | null
+          start_date: string
+          target_value: number
+          title: string
+        }
+        Insert: {
+          challenge_type: string
+          created_at?: string | null
+          creator_id?: string | null
+          description?: string | null
+          end_date: string
+          id?: string
+          is_public?: boolean | null
+          reward_xp?: number | null
+          share_code?: string | null
+          start_date: string
+          target_value: number
+          title: string
+        }
+        Update: {
+          challenge_type?: string
+          created_at?: string | null
+          creator_id?: string | null
+          description?: string | null
+          end_date?: string
+          id?: string
+          is_public?: boolean | null
+          reward_xp?: number | null
+          share_code?: string | null
+          start_date?: string
+          target_value?: number
+          title?: string
+        }
+        Relationships: []
+      }
+      custom_workouts: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          difficulty: string | null
+          estimated_duration: number | null
+          exercises: Json
+          id: string
+          name: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          difficulty?: string | null
+          estimated_duration?: number | null
+          exercises?: Json
+          id?: string
+          name: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          difficulty?: string | null
+          estimated_duration?: number | null
+          exercises?: Json
+          id?: string
+          name?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      exercise_media: {
+        Row: {
+          created_at: string | null
+          difficulty: string | null
+          exercise_name: string
+          fitness_level: string | null
+          gif_url: string | null
+          id: string
+          image_url: string | null
+          muscle_group: string | null
+          youtube_video_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          difficulty?: string | null
+          exercise_name: string
+          fitness_level?: string | null
+          gif_url?: string | null
+          id?: string
+          image_url?: string | null
+          muscle_group?: string | null
+          youtube_video_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          difficulty?: string | null
+          exercise_name?: string
+          fitness_level?: string | null
+          gif_url?: string | null
+          id?: string
+          image_url?: string | null
+          muscle_group?: string | null
+          youtube_video_id?: string | null
+        }
+        Relationships: []
+      }
+      food_logs: {
+        Row: {
+          calories: number
+          carbs: number | null
+          created_at: string | null
+          fats: number | null
+          fiber: number | null
+          food_name: string
+          id: string
+          logged_at: string | null
+          meal_type: string | null
+          notes: string | null
+          photo_url: string | null
+          protein: number | null
+          user_id: string
+        }
+        Insert: {
+          calories: number
+          carbs?: number | null
+          created_at?: string | null
+          fats?: number | null
+          fiber?: number | null
+          food_name: string
+          id?: string
+          logged_at?: string | null
+          meal_type?: string | null
+          notes?: string | null
+          photo_url?: string | null
+          protein?: number | null
+          user_id: string
+        }
+        Update: {
+          calories?: number
+          carbs?: number | null
+          created_at?: string | null
+          fats?: number | null
+          fiber?: number | null
+          food_name?: string
+          id?: string
+          logged_at?: string | null
+          meal_type?: string | null
+          notes?: string | null
+          photo_url?: string | null
+          protein?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      friends: {
+        Row: {
+          created_at: string | null
+          friend_id: string
+          id: string
+          status: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          friend_id: string
+          id?: string
+          status?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          friend_id?: string
+          id?: string
+          status?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          audio_coaching_enabled: boolean | null
+          auto_adjust_difficulty: boolean | null
+          avatar_url: string | null
+          created_at: string | null
+          daily_calorie_goal: number | null
+          default_rest_time: number | null
+          display_name: string | null
+          fitness_level: string | null
+          id: string
+          onboarding_completed: boolean | null
+          preferred_days: number[] | null
+          recovery_bias: boolean | null
+          timezone: string | null
+          tutorial_completed: boolean | null
+          user_id: string
+          workout_goal: string | null
+          workout_location: string | null
+        }
+        Insert: {
+          audio_coaching_enabled?: boolean | null
+          auto_adjust_difficulty?: boolean | null
+          avatar_url?: string | null
+          created_at?: string | null
+          daily_calorie_goal?: number | null
+          default_rest_time?: number | null
+          display_name?: string | null
+          fitness_level?: string | null
+          id?: string
+          onboarding_completed?: boolean | null
+          preferred_days?: number[] | null
+          recovery_bias?: boolean | null
+          timezone?: string | null
+          tutorial_completed?: boolean | null
+          user_id: string
+          workout_goal?: string | null
+          workout_location?: string | null
+        }
+        Update: {
+          audio_coaching_enabled?: boolean | null
+          auto_adjust_difficulty?: boolean | null
+          avatar_url?: string | null
+          created_at?: string | null
+          daily_calorie_goal?: number | null
+          default_rest_time?: number | null
+          display_name?: string | null
+          fitness_level?: string | null
+          id?: string
+          onboarding_completed?: boolean | null
+          preferred_days?: number[] | null
+          recovery_bias?: boolean | null
+          timezone?: string | null
+          tutorial_completed?: boolean | null
+          user_id?: string
+          workout_goal?: string | null
+          workout_location?: string | null
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string | null
+          endpoint: string
+          id: string
+          p256dh: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string | null
+          endpoint: string
+          id?: string
+          p256dh: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string | null
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      shared_workouts: {
+        Row: {
+          created_at: string | null
+          duration_seconds: number | null
+          exercises_completed: number | null
+          expires_at: string | null
+          id: string
+          message: string | null
+          share_code: string
+          user_id: string
+          workout_history_id: string | null
+          workout_title: string | null
+          xp_earned: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          duration_seconds?: number | null
+          exercises_completed?: number | null
+          expires_at?: string | null
+          id?: string
+          message?: string | null
+          share_code: string
+          user_id: string
+          workout_history_id?: string | null
+          workout_title?: string | null
+          xp_earned?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          duration_seconds?: number | null
+          exercises_completed?: number | null
+          expires_at?: string | null
+          id?: string
+          message?: string | null
+          share_code?: string
+          user_id?: string
+          workout_history_id?: string | null
+          workout_title?: string | null
+          xp_earned?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shared_workouts_workout_history_id_fkey"
+            columns: ["workout_history_id"]
+            isOneToOne: false
+            referencedRelation: "workout_history"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_achievements: {
+        Row: {
+          achievement_id: string
+          id: string
+          unlocked_at: string | null
+          user_id: string
+        }
+        Insert: {
+          achievement_id: string
+          id?: string
+          unlocked_at?: string | null
+          user_id: string
+        }
+        Update: {
+          achievement_id?: string
+          id?: string
+          unlocked_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_progression: {
+        Row: {
+          current_level: number | null
+          total_xp: number | null
+          user_id: string
+          xp_to_next_level: number | null
+        }
+        Insert: {
+          current_level?: number | null
+          total_xp?: number | null
+          user_id: string
+          xp_to_next_level?: number | null
+        }
+        Update: {
+          current_level?: number | null
+          total_xp?: number | null
+          user_id?: string
+          xp_to_next_level?: number | null
+        }
+        Relationships: []
+      }
+      user_streaks: {
+        Row: {
+          current_streak: number | null
+          last_workout_date: string | null
+          longest_streak: number | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          current_streak?: number | null
+          last_workout_date?: string | null
+          longest_streak?: number | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          current_streak?: number | null
+          last_workout_date?: string | null
+          longest_streak?: number | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      workout_history: {
+        Row: {
+          completed_at: string | null
+          duration_seconds: number | null
+          exercises_completed: number | null
+          id: string
+          time_slot: string | null
+          total_exercises: number | null
+          user_id: string
+          workout_id: string | null
+          xp_earned: number | null
+        }
+        Insert: {
+          completed_at?: string | null
+          duration_seconds?: number | null
+          exercises_completed?: number | null
+          id?: string
+          time_slot?: string | null
+          total_exercises?: number | null
+          user_id: string
+          workout_id?: string | null
+          xp_earned?: number | null
+        }
+        Update: {
+          completed_at?: string | null
+          duration_seconds?: number | null
+          exercises_completed?: number | null
+          id?: string
+          time_slot?: string | null
+          total_exercises?: number | null
+          user_id?: string
+          workout_id?: string | null
+          xp_earned?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_history_workout_id_fkey"
+            columns: ["workout_id"]
+            isOneToOne: false
+            referencedRelation: "workouts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workouts: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          difficulty: string | null
+          duration_minutes: number | null
+          exercises: Json
+          id: string
+          is_completed: boolean | null
+          scheduled_for: string
+          time_slot: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          difficulty?: string | null
+          duration_minutes?: number | null
+          exercises: Json
+          id?: string
+          is_completed?: boolean | null
+          scheduled_for: string
+          time_slot?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          difficulty?: string | null
+          duration_minutes?: number | null
+          exercises?: Json
+          id?: string
+          is_completed?: boolean | null
+          scheduled_for?: string
+          time_slot?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      award_xp: {
+        Args: { p_user_id: string; p_xp_amount: number }
+        Returns: {
+          leveled_up: boolean
+          new_level: number
+          new_total_xp: number
+          xp_to_next: number
+        }[]
+      }
+      claim_challenge_reward: {
+        Args: { p_challenge_id: string }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
+  public: {
+    Enums: {},
+  },
+} as const
