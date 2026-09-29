@@ -22,7 +22,7 @@ const NotFound = () => {
       <div className="fixed inset-0 pointer-events-none">
         <div
           className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[400px] h-[400px] rounded-full blur-[120px]"
-          style={{ background: "radial-gradient(circle, hsl(187 100% 44% / 0.06) 0%, transparent 70%)" }}
+          style={{ background: "radial-gradient(circle, hsl(var(--primary) / 0.06) 0%, transparent 70%)" }}
         />
       </div>
 

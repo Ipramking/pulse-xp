@@ -28,14 +28,14 @@ const Splash = () => {
         <div
           className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[500px] h-[500px] rounded-full blur-[120px] transition-opacity duration-1000"
           style={{
-            background: "radial-gradient(circle, hsl(187 100% 44% / 0.15) 0%, transparent 70%)",
+            background: "radial-gradient(circle, hsl(var(--primary) / 0.15) 0%, transparent 70%)",
             opacity: phase >= 1 ? 1 : 0,
           }}
         />
         <div
           className="absolute bottom-1/4 right-1/4 w-[300px] h-[300px] rounded-full blur-[100px] transition-opacity duration-1000 delay-300"
           style={{
-            background: "radial-gradient(circle, hsl(22 100% 58% / 0.1) 0%, transparent 70%)",
+            background: "radial-gradient(circle, hsl(var(--secondary) / 0.1) 0%, transparent 70%)",
             opacity: phase >= 2 ? 1 : 0,
           }}
         />

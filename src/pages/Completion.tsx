@@ -53,13 +53,13 @@ const Completion = () => {
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full blur-[140px]"
           style={{
-            background: "radial-gradient(circle, hsl(187 100% 44% / 0.12) 0%, transparent 70%)",
+            background: "radial-gradient(circle, hsl(var(--primary) / 0.12) 0%, transparent 70%)",
             opacity: visible ? 1 : 0,
             transition: "opacity 1.5s ease",
           }} />
         <div className="absolute bottom-0 right-1/4 w-[300px] h-[300px] rounded-full blur-[100px]"
           style={{
-            background: "radial-gradient(circle, hsl(22 100% 58% / 0.08) 0%, transparent 70%)",
+            background: "radial-gradient(circle, hsl(var(--secondary) / 0.08) 0%, transparent 70%)",
             opacity: showXP ? 1 : 0,
             transition: "opacity 1s ease",
           }} />

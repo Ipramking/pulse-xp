@@ -44,13 +44,13 @@ export const WorkoutGenerationDialog = ({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-md bg-zinc-950 border-zinc-800 text-zinc-100 p-4 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-w-md bg-card border-border text-foreground p-4 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader className="mb-4">
                     <DialogTitle className="text-xl font-semibold flex items-center gap-2">
-                        <Brain className="w-5 h-5 text-indigo-500" />
+                        <Brain className="w-5 h-5 text-primary" />
                         Session Configuration
                     </DialogTitle>
-                    <DialogDescription className="text-zinc-400">
+                    <DialogDescription className="text-muted-foreground">
                         Customize parameters for your {timeSlot} workout.
                     </DialogDescription>
                 </DialogHeader>
@@ -58,7 +58,7 @@ export const WorkoutGenerationDialog = ({
                 <div className="space-y-6 sm:space-y-8">
                     {/* Intensity Selection */}
                     <div className="space-y-3">
-                        <Label className="text-sm font-medium text-zinc-300 uppercase tracking-wider">Intensity Level</Label>
+                        <Label className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Intensity Level</Label>
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
                             {[
                                 { id: "light", label: "Light", icon: BatteryLow },
@@ -73,11 +73,11 @@ export const WorkoutGenerationDialog = ({
                                         className={cn(
                                             "flex flex-col items-center justify-center p-3 sm:p-4 rounded-xl border transition-all duration-200 min-h-[80px] sm:min-h-[90px]",
                                             isSelected
-                                                ? "bg-zinc-900 border-indigo-500 text-indigo-400 shadow-sm"
-                                                : "bg-zinc-900/50 border-zinc-800 text-zinc-500 hover:border-zinc-700 hover:bg-zinc-900"
+                                                ? "bg-primary/10 border-primary text-primary shadow-sm"
+                                                : "bg-muted/50 border-border text-muted-foreground hover:border-muted-foreground/40 hover:bg-muted"
                                         )}
                                     >
-                                        <item.icon className={cn("w-5 h-5 sm:w-6 sm:h-6 mb-2 sm:mb-3", isSelected ? "text-indigo-400" : "text-zinc-500")} />
+                                        <item.icon className={cn("w-5 h-5 sm:w-6 sm:h-6 mb-2 sm:mb-3", isSelected ? "text-primary" : "text-muted-foreground")} />
                                         <span className="text-xs sm:text-sm font-semibold">{item.label}</span>
                                     </button>
                                 );
@@ -88,8 +88,8 @@ export const WorkoutGenerationDialog = ({
                     {/* Duration Slider */}
                     <div className="space-y-4">
                         <div className="flex justify-between items-center">
-                            <Label className="text-sm font-medium text-zinc-300 uppercase tracking-wider">Duration</Label>
-                            <span className="text-sm font-mono font-medium text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-md">
+                            <Label className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Duration</Label>
+                            <span className="text-sm font-mono font-medium text-primary bg-primary/10 px-3 py-1 rounded-md">
                                 {duration} min
                             </span>
                         </div>
@@ -101,7 +101,7 @@ export const WorkoutGenerationDialog = ({
                             step={5}
                             className="py-2"
                         />
-                        <div className="flex justify-between text-[10px] text-zinc-500 font-medium uppercase tracking-wider px-1">
+                        <div className="flex justify-between text-[10px] text-muted-foreground font-medium uppercase tracking-wider px-1">
                             <span>10m</span>
                             <span>30m</span>
                             <span>60m</span>
@@ -110,7 +110,7 @@ export const WorkoutGenerationDialog = ({
 
                     {/* Focus Area */}
                     <div className="space-y-3">
-                        <Label className="text-sm font-medium text-zinc-300 uppercase tracking-wider">Target Focus</Label>
+                        <Label className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Target Focus</Label>
                         <div className="flex flex-wrap gap-2">
                             {[
                                 { id: "full_body", label: "Full Body" },
@@ -126,8 +126,8 @@ export const WorkoutGenerationDialog = ({
                                     className={cn(
                                         "px-4 py-2 rounded-lg text-xs font-semibold border transition-all",
                                         focus === item.id
-                                            ? "bg-zinc-100 text-zinc-900 border-zinc-100"
-                                            : "bg-transparent text-zinc-400 border-zinc-800 hover:border-zinc-600"
+                                            ? "bg-foreground text-background border-foreground"
+                                            : "bg-transparent text-muted-foreground border-border hover:border-muted-foreground/40"
                                     )}
                                 >
                                     {item.label}
@@ -138,7 +138,7 @@ export const WorkoutGenerationDialog = ({
 
                     {/* Mood / Context */}
                     <div className="space-y-3">
-                        <Label className="text-sm font-medium text-zinc-300 uppercase tracking-wider">Current State</Label>
+                        <Label className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Current State</Label>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                             {[
                                 { id: "energetic", icon: Lightning, label: "Fresh" },
@@ -154,8 +154,8 @@ export const WorkoutGenerationDialog = ({
                                         className={cn(
                                             "flex flex-col items-center p-3 sm:p-4 rounded-lg border transition-all min-h-[70px] sm:min-h-[80px]",
                                             isSelected
-                                                ? "bg-zinc-900 border-indigo-500/50 text-indigo-400"
-                                                : "bg-transparent border-transparent hover:bg-zinc-900 text-zinc-500"
+                                                ? "bg-primary/10 border-primary/50 text-primary"
+                                                : "bg-transparent border-transparent hover:bg-muted text-muted-foreground"
                                         )}
                                     >
                                         <item.icon className="w-5 h-5 mb-2" />
@@ -166,7 +166,7 @@ export const WorkoutGenerationDialog = ({
                         </div>
                     </div>
 
-                    <GlowButton className="w-full h-12 sm:h-14 text-sm sm:text-base font-semibold tracking-wide bg-indigo-600 hover:bg-indigo-500" onClick={handleGenerate}>
+                    <GlowButton className="w-full h-12 sm:h-14 text-sm sm:text-base font-semibold tracking-wide" onClick={handleGenerate}>
                         Generate Session
                     </GlowButton>
                 </div>

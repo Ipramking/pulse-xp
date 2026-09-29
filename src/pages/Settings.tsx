@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTheme } from "next-themes";
 import { useAuth } from "@/hooks/useAuth";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useAudioCoaching } from "@/hooks/useAudioCoaching";
@@ -12,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   User, Barbell, Bell, ArrowCounterClockwise, CaretRight,
   DownloadSimple, BellSlash, Globe, Timer, Scales, Hammer, SpeakerHigh, SpeakerSlash,
-  Trophy, Warning,
+  Trophy, Warning, Sun, Moon,
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
@@ -45,6 +46,7 @@ const COMMON_TIMEZONES = [
 const Settings = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { resolvedTheme, setTheme } = useTheme();
   const { isSupported, permission, isSubscribed, subscribeToPush, unsubscribeFromPush } = useNotifications();
   const { enabled: audioCoachingEnabled, setEnabled: setAudioCoachingEnabled, isSupported: audioSupported } = useAudioCoaching();
   const [notifications, setNotifications] = useState(false);
@@ -159,6 +161,23 @@ const Settings = () => {
           <GlassCard hover onClick={() => navigate("/install")} className="cursor-pointer">
             <SettingRow icon={DownloadSimple} title="Install PULSE" subtitle="Add to your home screen">
               <CaretRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+            </SettingRow>
+          </GlassCard>
+        </div>
+
+        {/* Appearance */}
+        <div className="animate-slide-up" style={{ animationDelay: "115ms" }}>
+          <SectionLabel>Appearance</SectionLabel>
+          <GlassCard>
+            <SettingRow
+              icon={resolvedTheme === "dark" ? Moon : Sun}
+              title="Dark mode"
+              subtitle={resolvedTheme === "dark" ? "Electric Midnight" : "Light"}
+            >
+              <Switch
+                checked={resolvedTheme === "dark"}
+                onCheckedChange={(checked) => setTheme(checked ? "dark" : "light")}
+              />
             </SettingRow>
           </GlassCard>
         </div>

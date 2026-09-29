@@ -10,6 +10,7 @@ import { useNetworkStatus } from "@/hooks/useNetworkStatus";
 import { useSupabaseKeepAlive } from "@/hooks/useSupabaseKeepAlive";
 import { useAutoUpdate } from "@/hooks/useAutoUpdate";
 import { attachNativePushListeners, isNative } from "@/services/nativePush";
+import { useTheme } from "next-themes";
 import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import Splash from "./pages/Splash";
@@ -42,6 +43,20 @@ const isPublicPath = (path: string) =>
   PUBLIC_PATHS.includes(path) ||
   path.startsWith("/share/") ||
   path.startsWith("/challenge/");
+
+// ─── Theme-color sync ──────────────────────────────────────────────────────────
+// Keeps the browser chrome / PWA status-bar color matching the active theme
+// (the <meta name="theme-color"> tag doesn't update itself).
+const ThemeColorSync = () => {
+  const { resolvedTheme } = useTheme();
+
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", resolvedTheme === "dark" ? "#07080f" : "#f7f9fb");
+  }, [resolvedTheme]);
+
+  return null;
+};
 
 // ─── Offline redirector ───────────────────────────────────────────────────────
 const OfflineRedirector = () => {
@@ -94,6 +109,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <ThemeColorSync />
           <OfflineRedirector />
           <SessionWatcher />
           <OfflineIndicator />

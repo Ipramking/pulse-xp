@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { ThemeProvider } from "next-themes";
 import { IconContext } from "@phosphor-icons/react";
 import App from "./App.tsx";
 import "./index.css";
@@ -7,7 +8,9 @@ import "./index.css";
 // look than a plain thin outline. Individual icons can still override via a
 // `weight` prop (e.g. the bottom nav fills the active tab's icon).
 createRoot(document.getElementById("root")!).render(
-  <IconContext.Provider value={{ weight: "duotone", size: 24 }}>
-    <App />
-  </IconContext.Provider>
+  <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="pulse-theme">
+    <IconContext.Provider value={{ weight: "duotone", size: 24 }}>
+      <App />
+    </IconContext.Provider>
+  </ThemeProvider>
 );
