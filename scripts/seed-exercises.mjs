@@ -1,22 +1,20 @@
 /**
- * PULSE XP — Exercise Media Seeder v4
- * • GIFs      → GIPHY API (free, no billing)
- * • Tutorials → YouTube Data API v3
+ * PULSE XP — Exercise Media Seeder v5
+ * • Tutorials + thumbnails → YouTube Data API v3 (pure YouTube, no GIFs)
  * Safe to re-run — skips already-complete rows.
  *
  * Requires env vars (never hardcode credentials here):
- *   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GIPHY_KEY, YOUTUBE_KEY
+ *   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, YOUTUBE_KEY
  */
 
 import { createClient } from "@supabase/supabase-js";
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const GIPHY_KEY = process.env.GIPHY_KEY;
 const YOUTUBE_KEY = process.env.YOUTUBE_KEY;
 
-if (!SUPABASE_URL || !SUPABASE_KEY || !GIPHY_KEY || !YOUTUBE_KEY) {
-  console.error("Missing required env vars: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GIPHY_KEY, YOUTUBE_KEY");
+if (!SUPABASE_URL || !SUPABASE_KEY || !YOUTUBE_KEY) {
+  console.error("Missing required env vars: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, YOUTUBE_KEY");
   process.exit(1);
 }
 
@@ -74,23 +72,7 @@ const TIERS = {
   ],
 };
 
-// ── GIPHY: search for exercise GIF ───────────────────────────────────────────
-async function searchGiphy(name) {
-  const q   = encodeURIComponent(`${name} exercise workout`);
-  const url = `https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_KEY}&q=${q}&limit=3&rating=g&lang=en`;
-  const res = await fetch(url);
-  if (!res.ok) return null;
-  const d = await res.json();
-  if (!d.data?.length) return null;
-  // Prefer downsized (480px) for balance of quality vs load speed
-  const gif = d.data[0];
-  return gif.images?.downsized?.url
-    ?? gif.images?.fixed_height?.url
-    ?? gif.images?.original?.url
-    ?? null;
-}
-
-// ── YouTube: search for tutorial video ───────────────────────────────────────
+// ── YouTube: search for tutorial video + thumbnail ───────────────────────────
 async function searchYouTube(name) {
   const q   = encodeURIComponent(`how to do ${name} exercise proper form`);
   const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${q}&type=video&maxResults=1&videoDuration=medium&key=${YOUTUBE_KEY}`;
@@ -109,11 +91,15 @@ async function searchYouTube(name) {
 }
 
 // ── Upsert: resilient insert-or-update with duplicate key fallback ────────────
-async function upsertRow(name, tier, gifUrl, videoId) {
+async function upsertRow(name, tier, videoId, thumbnailUrl) {
   // Only set fields that have actual values — never overwrite with null
   const updatePayload = { fitness_level: tier };
-  if (gifUrl)   { updatePayload.gif_url = gifUrl; updatePayload.image_url = gifUrl; }
-  if (videoId)  { updatePayload.youtube_video_id = videoId; }
+  if (videoId) {
+    updatePayload.youtube_video_id = videoId;
+    // Deterministic YouTube thumbnail as a fallback if the search response
+    // didn't carry one - same URL pattern used in the one-time DB backfill.
+    updatePayload.thumbnail_url = thumbnailUrl || `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+  }
 
   // 1. Try to find the existing row
   const { data: existing } = await supabase
@@ -150,18 +136,18 @@ async function upsertRow(name, tier, gifUrl, videoId) {
 // ── Main ──────────────────────────────────────────────────────────────────────
 async function seed() {
   console.log("╔══════════════════════════════════════╗");
-  console.log("║   PULSE XP  ·  Exercise Seeder v4    ║");
-  console.log("║   GIFs: GIPHY  |  Video: YouTube     ║");
+  console.log("║   PULSE XP  ·  Exercise Seeder v5    ║");
+  console.log("║   Pure YouTube (tutorials + thumbs)  ║");
   console.log("╚══════════════════════════════════════╝\n");
 
   // Load what's already done
   const { data: existing } = await supabase
     .from("exercise_media")
-    .select("exercise_name, gif_url, youtube_video_id");
+    .select("exercise_name, youtube_video_id");
   const done = new Map((existing || []).map((r) => [r.exercise_name.toLowerCase(), r]));
   console.log(`📊  Already in DB: ${done.size} entries\n`);
 
-  let gifHits = 0, ytHits = 0, skipped = 0, errors = 0;
+  let ytHits = 0, skipped = 0, errors = 0;
   let ytQuotaDone = false;
   const YT_MAX = 95;
   let ytCalls  = 0;
@@ -174,50 +160,39 @@ async function seed() {
       const row = done.get(key);
 
       // Already fully seeded — skip
-      if (row?.gif_url && row?.youtube_video_id) {
+      if (row?.youtube_video_id) {
         process.stdout.write("·");
         skipped++;
         continue;
       }
 
-      // ── GIPHY GIF ──
-      let gifUrl  = row?.gif_url ?? null;
-      if (!gifUrl) {
-        try {
-          gifUrl = await searchGiphy(name);
-          if (gifUrl) gifHits++;
-          await sleep(150); // ~6 req/s, well within free tier
-        } catch { /* continue without gif */ }
+      if (ytQuotaDone || ytCalls >= YT_MAX) {
+        process.stdout.write("_");
+        continue;
       }
 
-      // ── YouTube video ID ──
-      let videoId = row?.youtube_video_id ?? null;
-      if (!videoId && !ytQuotaDone && ytCalls < YT_MAX) {
-        try {
-          const yt = await searchYouTube(name);
-          ytCalls++;
-          if (yt) { videoId = yt.videoId; ytHits++; }
-          await sleep(200);
-        } catch (e) {
-          if (e.message === "YT_QUOTA") {
-            process.stdout.write("\n⚠️  YouTube quota hit — GIFs will continue\n");
-            ytQuotaDone = true;
+      try {
+        const yt = await searchYouTube(name);
+        ytCalls++;
+        await sleep(200);
+        if (yt) {
+          ytHits++;
+          const err = await upsertRow(name, tier, yt.videoId, yt.thumbnailUrl);
+          if (err) {
+            process.stdout.write("✗");
+            errors++;
+            if (errors <= 5) console.error(`\n  ✗ "${name}": ${err.message}`);
+          } else {
+            process.stdout.write("✓");
           }
+        } else {
+          process.stdout.write("?");
         }
-      }
-
-      // ── Save to Supabase ──
-      const err = await upsertRow(name, tier, gifUrl, videoId);
-      if (err) {
-        process.stdout.write("✗");
-        errors++;
-        if (errors <= 5) console.error(`\n  ✗ "${name}": ${err.message}`);
-      } else {
-        process.stdout.write(
-          gifUrl && videoId ? "✓" :
-          gifUrl            ? "g" :
-          videoId           ? "y" : "?"
-        );
+      } catch (e) {
+        if (e.message === "YT_QUOTA") {
+          process.stdout.write("\n⚠️  YouTube quota hit — re-run after it resets\n");
+          ytQuotaDone = true;
+        }
       }
     }
   }
@@ -226,14 +201,12 @@ async function seed() {
   console.log(`\n\n══ Summary ${"═".repeat(30)}`);
   console.log(`  Total     : ${total}`);
   console.log(`  Skipped   : ${skipped} (already done)`);
-  console.log(`  GIFs      : ${gifHits}`);
   console.log(`  YT videos : ${ytHits}`);
   console.log(`  Errors    : ${errors}`);
   if (ytQuotaDone || ytCalls >= YT_MAX) {
-    console.log("\n  ℹ️  YouTube quota hit — re-run tomorrow for remaining video IDs.");
-    console.log("  ✅  All GIFs are saved and working now.");
+    console.log("\n  ℹ️  YouTube quota hit — re-run after the daily reset for the rest.");
   } else {
-    console.log("\n  🎉  Fully seeded — GIFs + videos!");
+    console.log("\n  🎉  Fully seeded!");
   }
 }
 

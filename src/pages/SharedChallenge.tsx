@@ -120,7 +120,7 @@ const SharedChallenge = () => {
       <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
         <GlassCard className="text-center max-w-md">
           <div className="text-6xl mb-4">🔍</div>
-          <h1 className="text-2xl font-bold mb-2">Challenge Not Found</h1>
+          <h1 className="text-2xl font-bold mb-2">Gate Not Found</h1>
           <p className="text-muted-foreground mb-6">
             This challenge may have been deleted or doesn't exist.
           </p>
@@ -189,7 +189,7 @@ const SharedChallenge = () => {
           {user ? (
             <>
               <GlowButton size="lg" onClick={handleJoin} disabled={joining}>
-                {joining ? "Joining..." : "Join Challenge"}
+                {joining ? "Entering..." : "Enter Gate"}
               </GlowButton>
               <p className="text-sm text-muted-foreground mt-3">
                 Compete with others and earn XP!

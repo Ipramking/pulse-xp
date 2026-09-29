@@ -27,6 +27,12 @@ interface ProfileData {
   avatar_url: string | null;
 }
 
+const fitnessLevelLabels: Record<string, string> = {
+  beginner: "E-Rank Awakened",
+  intermediate: "C-Rank Hunter",
+  advanced: "S-Rank Monarch",
+};
+
 const goalLabels: Record<string, string> = {
   strength: "Build Strength",
   calisthenics: "Calisthenics",
@@ -279,7 +285,7 @@ const Profile = () => {
           <div className="flex items-center gap-2 mb-4">
             <Trophy className="w-4 h-4 text-primary" />
             <h3 className="text-sm font-medium text-muted-foreground">
-              Achievements ({unlockedCount}/{ACHIEVEMENTS.length})
+              Titles Earned ({unlockedCount}/{ACHIEVEMENTS.length})
             </h3>
           </div>
           {achievementsLoading ? (
@@ -327,8 +333,8 @@ const Profile = () => {
                 <Barbell className="w-5 h-5 text-primary" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Fitness Level</p>
-                <p className="font-medium capitalize">{profile?.fitness_level || "Not set"}</p>
+                <p className="text-sm text-muted-foreground">Starting Rank</p>
+                <p className="font-medium">{profile?.fitness_level ? fitnessLevelLabels[profile.fitness_level] ?? profile.fitness_level : "Not set"}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">

@@ -17,13 +17,12 @@ interface ExerciseItem {
   sets: number;
   reps: number;
   rest: number;
-  gif_url?: string;
+  thumbnail_url?: string;
 }
 
 interface ExerciseMedia {
   exercise_name: string;
-  gif_url: string | null;
-  image_url: string | null;
+  thumbnail_url: string | null;
 }
 
 const WorkoutBuilder = () => {
@@ -49,7 +48,7 @@ const WorkoutBuilder = () => {
     setIsSearching(true);
     const { data } = await supabase
       .from("exercise_media")
-      .select("exercise_name, gif_url, image_url")
+      .select("exercise_name, thumbnail_url")
       .ilike("exercise_name", `%${searchQuery}%`)
       .limit(10);
     setSearchResults(data || []);
@@ -63,7 +62,7 @@ const WorkoutBuilder = () => {
       sets: 3,
       reps: 10,
       rest: 30,
-      gif_url: exercise.gif_url || undefined,
+      thumbnail_url: exercise.thumbnail_url || undefined,
     };
     setExercises([...exercises, newExercise]);
     setSearchQuery("");
@@ -202,8 +201,8 @@ const WorkoutBuilder = () => {
                     onClick={() => addExercise(exercise)}
                     className="w-full px-4 py-3 text-left hover:bg-muted transition-colors flex items-center gap-3"
                   >
-                    {exercise.gif_url ? (
-                      <img src={exercise.gif_url} alt={exercise.exercise_name} className="w-10 h-10 rounded-lg object-cover" />
+                    {exercise.thumbnail_url ? (
+                      <img src={exercise.thumbnail_url} alt={exercise.exercise_name} className="w-10 h-10 rounded-lg object-cover" />
                     ) : (
                       <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                         <Barbell className="w-5 h-5 text-primary" />
@@ -214,7 +213,7 @@ const WorkoutBuilder = () => {
                 ))}
                 {/* Always show "add custom" option when searching */}
                 <button
-                  onClick={() => addExercise({ exercise_name: searchQuery.trim(), gif_url: null, image_url: null })}
+                  onClick={() => addExercise({ exercise_name: searchQuery.trim(), thumbnail_url: null })}
                   className="w-full px-4 py-3 text-left hover:bg-primary/10 transition-colors flex items-center gap-3 border-t border-border/50"
                 >
                   <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">

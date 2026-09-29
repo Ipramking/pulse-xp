@@ -92,8 +92,8 @@ const Leaderboard = () => {
             {/* Header */}
             <PageAmbient variant="secondary" />
         <PageHeader
-          title="Leaderboard"
-          subtitle="Top performers by XP"
+          title="Hunter Rankings"
+          subtitle="Top hunters by XP"
           action={<Fire className="w-5 h-5 text-primary animate-pulse" />}
         />
 

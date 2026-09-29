@@ -173,7 +173,7 @@ const Social = () => {
 
         {/* Header */}
         <div className="flex items-center justify-between animate-fade-in">
-          <h1 className="text-2xl font-bold">Social</h1>
+          <h1 className="text-2xl font-bold">Guild</h1>
           {pendingRequests.length > 0 && (
             <button
               onClick={() => setRequestsOpen(true)}
@@ -197,7 +197,7 @@ const Social = () => {
               <Users className="w-3.5 h-3.5" /> Friends
             </TabsTrigger>
             <TabsTrigger value="challenges" className="flex items-center gap-1.5 text-xs">
-              <Target className="w-3.5 h-3.5" /> Challenges
+              <Target className="w-3.5 h-3.5" /> Gates
             </TabsTrigger>
           </TabsList>
 
@@ -223,7 +223,7 @@ const Social = () => {
                 {[...Array(5)].map((_, i) => <SkeletonCard key={i} showAvatar lines={1} />)}
               </div>
             ) : leaderboard.length === 0 ? (
-              <EmptyState icon={Trophy} title="No rankings yet" subtitle="Complete a workout to appear on the leaderboard" />
+              <EmptyState icon={Trophy} title="No rankings yet" subtitle="Clear a quest to appear on the rankings" />
             ) : (
               <div className="space-y-2">
                 {leaderboard.map((entry) => {
@@ -578,12 +578,12 @@ const Social = () => {
             <Dialog open={createChallengeOpen} onOpenChange={setCreateChallengeOpen}>
               <DialogTrigger asChild>
                 <GlowButton className="w-full">
-                  <Plus className="w-4 h-4 mr-2" /> Create Challenge
+                  <Plus className="w-4 h-4 mr-2" /> Open a Gate
                 </GlowButton>
               </DialogTrigger>
               <DialogContent className="bg-background border-border">
                 <DialogHeader>
-                  <DialogTitle>New Challenge</DialogTitle>
+                  <DialogTitle>New Gate</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4">
                   <div className="space-y-1.5">
@@ -638,7 +638,7 @@ const Social = () => {
                     {newChallenge.isPublic ? "Anyone can discover and join" : "Only people with the share link can join"}
                   </p>
                   <GlowButton className="w-full" onClick={handleCreateChallenge} loading={creatingChallenge}>
-                    Create Challenge
+                    Open Gate
                   </GlowButton>
                 </div>
               </DialogContent>
@@ -656,7 +656,7 @@ const Social = () => {
                   )}
                 >
                   {t === "public" && <Globe className="w-3.5 h-3.5 inline mr-1.5" />}
-                  {t === "my" ? "My Challenges" : "Public"}
+                  {t === "my" ? "My Gates" : "Public"}
                 </button>
               ))}
             </div>
@@ -668,7 +668,7 @@ const Social = () => {
               </div>
             ) : challengeTab === "my" ? (
               challenges.length === 0
-                ? <EmptyState icon={Target} title="No challenges yet" subtitle="Create one and invite friends" />
+                ? <EmptyState icon={Target} title="No gates opened yet" subtitle="Open one and invite hunters" />
                 : <div className="space-y-3">
                   {challenges.map((ch) => (
                     <GlassCard key={ch.id}>
@@ -748,7 +748,7 @@ const Social = () => {
                 </div>
             ) : (
               publicChallenges.length === 0
-                ? <EmptyState icon={Globe} title="No public challenges" subtitle="Create one and make it public to appear here" />
+                ? <EmptyState icon={Globe} title="No public gates" subtitle="Open one and make it public to appear here" />
                 : <div className="space-y-3">
                   {publicChallenges.map((ch) => (
                     <GlassCard key={ch.id}>

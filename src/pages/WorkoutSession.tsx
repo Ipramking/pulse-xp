@@ -22,7 +22,6 @@ interface Exercise {
   description?: string;
   instructions?: string;
   benefits?: string;
-  gif_url?: string;
 }
 
 type WorkoutState = "preview" | "active" | "rest";
@@ -399,6 +398,8 @@ const WorkoutSession = () => {
         .single();
 
       let newStreak = 1;
+      let wasPenalized = false;
+      let previousStreak = 0;
 
       if (existingStreak) {
         const lastDateLine = existingStreak.last_workout_date; // YYYY-MM-DD
@@ -415,7 +416,11 @@ const WorkoutSession = () => {
           // Worked out yesterday: increment
           newStreak = existingStreak.current_streak + 1;
         } else {
-          // Missed a day (or new user): reset to 1
+          // Missed a day (or new user): reset to 1 - a real streak, broken
+          if (existingStreak.current_streak > 1) {
+            wasPenalized = true;
+            previousStreak = existingStreak.current_streak;
+          }
           newStreak = 1;
         }
 
@@ -479,6 +484,8 @@ const WorkoutSession = () => {
           newLevel,
           newAchievements,
           workoutTitle,
+          wasPenalized,
+          previousStreak,
         },
       });
     } catch {
@@ -511,7 +518,7 @@ const WorkoutSession = () => {
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold truncate">{workoutTitle}</p>
           <p className="text-xs text-muted-foreground">
-            Exercise {currentIndex + 1} of {exercises.length}
+            Quest Step {currentIndex + 1} of {exercises.length}
           </p>
         </div>
       </div>
@@ -554,7 +561,6 @@ const WorkoutSession = () => {
               description={exercise.description}
               instructions={exercise.instructions}
               benefits={exercise.benefits}
-              gifUrl={exercise.gif_url}
             />
 
             <GlowButton size="xl" className="w-full" onClick={handleStartSet}>

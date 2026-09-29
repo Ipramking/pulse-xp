@@ -226,6 +226,7 @@ export type Database = {
           id: string
           image_url: string | null
           muscle_group: string | null
+          thumbnail_url: string | null
           youtube_video_id: string | null
         }
         Insert: {
@@ -237,6 +238,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           muscle_group?: string | null
+          thumbnail_url?: string | null
           youtube_video_id?: string | null
         }
         Update: {
@@ -248,6 +250,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           muscle_group?: string | null
+          thumbnail_url?: string | null
           youtube_video_id?: string | null
         }
         Relationships: []

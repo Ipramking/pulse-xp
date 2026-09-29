@@ -16,7 +16,7 @@ import { useProgression } from "@/hooks/useProgression";
 import { supabase } from "@/integrations/supabase/client";
 import { WorkoutCard } from "@/components/pulse/WorkoutCard";
 import { PageAmbient } from "@/components/pulse/PageAmbient";
-import { Barbell, Fire, Calendar, ClockCounterClockwise, Bed, User, Plus } from "@phosphor-icons/react";
+import { Barbell, Fire, Calendar, ClockCounterClockwise, Bed, User, Plus, Warning } from "@phosphor-icons/react";
 import { toast } from "sonner";
 
 interface Workout {
@@ -30,9 +30,9 @@ interface Workout {
 }
 
 const timeSlotLabels: Record<TimeSlot, string> = {
-  morning: "Morning",
-  afternoon: "Afternoon",
-  night: "Tonight's",
+  morning: "Morning Quest",
+  afternoon: "Afternoon Quest",
+  night: "Tonight's Quest",
 };
 
 const Home = () => {
@@ -294,8 +294,8 @@ const Home = () => {
             )}
           </div>
           <div className="flex-1">
-            <h1 className="text-lg font-bold">{getGreeting()}, {displayName || "there"}</h1>
-            <p className="text-sm text-muted-foreground">Ready to crush your goals?</p>
+            <h1 className="text-lg font-bold">{getGreeting()}, {displayName || "Hunter"}</h1>
+            <p className="text-sm text-muted-foreground">Your quest log is ready.</p>
           </div>
         </div>
 
@@ -321,10 +321,16 @@ const Home = () => {
             </div>
           </ProgressRing>
           <div className="flex-1">
-            <p className="font-bold">Day Streak</p>
+            <p className="font-bold">Quest Streak</p>
             <p className="text-sm text-muted-foreground">
-              {streak > 0 ? "You're building consistency!" : "Complete a workout to start!"}
+              {streak > 0 ? "You're building consistency!" : "Complete a quest to start!"}
             </p>
+            {streak > 0 && !isRestDay && !currentWorkout?.is_completed && (
+              <p className="flex items-center gap-1 text-xs text-destructive mt-1">
+                <Warning className="w-3 h-3 flex-shrink-0" />
+                Penalty zone — clear today's quest to keep your streak
+              </p>
+            )}
           </div>
           <div className="flex flex-col gap-2 relative z-10">
             <button
@@ -361,7 +367,7 @@ const Home = () => {
         {/* Today's Workout */}
         <div className="animate-slide-up" style={{ animationDelay: "200ms" }}>
           <h2 className="text-lg font-medium mb-3">
-            {isRestDay ? "Rest Day" : `${timeSlotLabels[currentSlot]} Workout`}
+            {isRestDay ? "Quest Cooldown" : timeSlotLabels[currentSlot]}
           </h2>
 
           {isRestDay && !generatedOnRestDay && !currentWorkout ? (
@@ -372,7 +378,7 @@ const Home = () => {
                 Rest days are crucial for muscle recovery and growth. Stay hydrated and get good sleep!
               </p>
               <GlowButton variant="secondary" onClick={() => openGenerationDialog(currentSlot)}>
-                Generate Light Workout Anyway
+                Accept Light Quest Anyway
               </GlowButton>
             </GlassCard>
           ) : isRestDay && generating ? (
@@ -382,7 +388,7 @@ const Home = () => {
           ) : isRestDay && currentWorkout ? (
             <WorkoutCard
               workout={currentWorkout}
-              badge={<span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full">Rest Day Bonus</span>}
+              badge={<span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full">Cooldown Bonus</span>}
             />
           ) : loading ? (
             <GlassCard className="h-40 flex items-center justify-center">
@@ -397,9 +403,9 @@ const Home = () => {
           ) : (
             <GlassCard className="text-center py-8">
               <Barbell className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-              <p className="text-muted-foreground mb-4">No {currentSlot} workout yet</p>
+              <p className="text-muted-foreground mb-4">No {currentSlot} quest logged yet</p>
               <div className="flex gap-3 justify-center">
-                <GlowButton onClick={() => openGenerationDialog(currentSlot)}>Generate Workout</GlowButton>
+                <GlowButton onClick={() => openGenerationDialog(currentSlot)}>Accept Quest</GlowButton>
                 <GlowButton variant="secondary" onClick={() => navigate("/workout-builder")}>
                   <Plus className="w-4 h-4 mr-1" /> Build Custom
                 </GlowButton>

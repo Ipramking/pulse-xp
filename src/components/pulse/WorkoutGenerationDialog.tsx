@@ -4,7 +4,7 @@ import { GlowButton } from "@/components/pulse/GlowButton";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { BatteryLow, Lightning, Clock, Barbell, Pulse, Brain, Scales, Waves } from "@phosphor-icons/react";
+import { BatteryLow, Lightning, Brain, Scales } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 export interface WorkoutPreferences {
@@ -30,14 +30,13 @@ export const WorkoutGenerationDialog = ({
     const [intensity, setIntensity] = useState<"light" | "balanced" | "hard">("balanced");
     const [duration, setDuration] = useState([30]);
     const [focus, setFocus] = useState<string>("full_body");
-    const [mood, setMood] = useState<string>("neutral");
 
     const handleGenerate = () => {
         onGenerate({
             intensity,
             duration: duration[0],
             focus: focus as any,
-            mood: mood as any,
+            mood: "neutral",
         });
         onOpenChange(false);
     };
@@ -48,10 +47,10 @@ export const WorkoutGenerationDialog = ({
                 <DialogHeader className="mb-4">
                     <DialogTitle className="text-xl font-semibold flex items-center gap-2">
                         <Brain className="w-5 h-5 text-primary" />
-                        Session Configuration
+                        Quest Parameters
                     </DialogTitle>
                     <DialogDescription className="text-muted-foreground">
-                        Customize parameters for your {timeSlot} workout.
+                        The System will generate your {timeSlot} quest.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -136,38 +135,8 @@ export const WorkoutGenerationDialog = ({
                         </div>
                     </div>
 
-                    {/* Mood / Context */}
-                    <div className="space-y-3">
-                        <Label className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Current State</Label>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                            {[
-                                { id: "energetic", icon: Lightning, label: "Fresh" },
-                                { id: "neutral", icon: Pulse, label: "Normal" },
-                                { id: "tired", icon: BatteryLow, label: "Tired" },
-                                { id: "stressed", icon: Waves, label: "Stressed" },
-                            ].map((item) => {
-                                const isSelected = mood === item.id;
-                                return (
-                                    <button
-                                        key={item.id}
-                                        onClick={() => setMood(item.id)}
-                                        className={cn(
-                                            "flex flex-col items-center p-3 sm:p-4 rounded-lg border transition-all min-h-[70px] sm:min-h-[80px]",
-                                            isSelected
-                                                ? "bg-primary/10 border-primary/50 text-primary"
-                                                : "bg-transparent border-transparent hover:bg-muted text-muted-foreground"
-                                        )}
-                                    >
-                                        <item.icon className="w-5 h-5 mb-2" />
-                                        <span className="text-[10px] font-semibold">{item.label}</span>
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </div>
-
                     <GlowButton className="w-full h-12 sm:h-14 text-sm sm:text-base font-semibold tracking-wide" onClick={handleGenerate}>
-                        Generate Session
+                        Accept Quest
                     </GlowButton>
                 </div>
             </DialogContent>

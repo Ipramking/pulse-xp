@@ -17,16 +17,16 @@ export interface UnlockedAchievement {
 
 // Achievement definitions
 export const ACHIEVEMENTS: Achievement[] = [
-  { id: "first_workout", name: "First Steps", description: "Complete your first workout", icon: "Target", condition: "1 workout" },
-  { id: "workouts_10", name: "Getting Serious", description: "Complete 10 workouts", icon: "Dumbbell", condition: "10 workouts" },
-  { id: "workouts_50", name: "Dedicated", description: "Complete 50 workouts", icon: "Trophy", condition: "50 workouts" },
-  { id: "streak_3", name: "On a Roll", description: "Maintain a 3-day streak", icon: "Zap", condition: "3-day streak" },
-  { id: "streak_7", name: "Week Warrior", description: "Maintain a 7-day streak", icon: "Flame", condition: "7-day streak" },
-  { id: "streak_30", name: "Monthly Champion", description: "Maintain a 30-day streak", icon: "Crown", condition: "30-day streak" },
-  { id: "level_5", name: "Rising Star", description: "Reach level 5", icon: "Star", condition: "Level 5" },
-  { id: "level_10", name: "Fitness Pro", description: "Reach level 10", icon: "Award", condition: "Level 10" },
-  { id: "early_bird", name: "Early Bird", description: "Complete 5 morning workouts", icon: "Sunrise", condition: "5 morning" },
-  { id: "night_owl", name: "Night Owl", description: "Complete 5 night workouts", icon: "Moon", condition: "5 night" },
+  { id: "first_workout", name: "Awakening", description: "Complete your first quest", icon: "Target", condition: "1 workout" },
+  { id: "workouts_10", name: "Proven Hunter", description: "Complete 10 quests", icon: "Dumbbell", condition: "10 workouts" },
+  { id: "workouts_50", name: "Veteran Hunter", description: "Complete 50 quests", icon: "Trophy", condition: "50 workouts" },
+  { id: "streak_3", name: "Momentum", description: "Maintain a 3-day quest streak", icon: "Zap", condition: "3-day streak" },
+  { id: "streak_7", name: "Iron Will", description: "Maintain a 7-day quest streak", icon: "Flame", condition: "7-day streak" },
+  { id: "streak_30", name: "Unbroken", description: "Maintain a 30-day quest streak", icon: "Crown", condition: "30-day streak" },
+  { id: "level_5", name: "Ascending", description: "Reach level 5", icon: "Star", condition: "Level 5" },
+  { id: "level_10", name: "Seasoned Hunter", description: "Reach level 10", icon: "Award", condition: "Level 10" },
+  { id: "early_bird", name: "Dawn Hunter", description: "Complete 5 morning quests", icon: "Sunrise", condition: "5 morning" },
+  { id: "night_owl", name: "Night Stalker", description: "Complete 5 night quests", icon: "Moon", condition: "5 night" },
 ];
 
 export const useAchievements = () => {

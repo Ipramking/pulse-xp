@@ -4,7 +4,9 @@ import { GlowButton } from "@/components/pulse/GlowButton";
 import { AchievementBadge } from "@/components/pulse/AchievementBadge";
 import { GlassCard } from "@/components/pulse/GlassCard";
 import { ShareWorkoutModal } from "@/components/pulse/ShareWorkoutModal";
+import { SystemWindow } from "@/components/pulse/SystemWindow";
 import { Achievement } from "@/hooks/useAchievements";
+import { getHunterRank } from "@/lib/rank";
 import { ShareNetwork, House, Barbell, Clock, Lightning, TrendUp, Trophy } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +19,8 @@ interface CompletionState {
   newLevel: number;
   newAchievements?: Achievement[];
   workoutTitle?: string;
+  wasPenalized?: boolean;
+  previousStreak?: number;
 }
 
 const formatDuration = (seconds: number) => {
@@ -33,10 +37,13 @@ const Completion = () => {
   const [showXP, setShowXP] = useState(false);
   const [showStats, setShowStats] = useState(false);
   const [showAchievements, setShowAchievements] = useState(false);
+  const [showLevelUpWindow, setShowLevelUpWindow] = useState(false);
+  const [showPenaltyWindow, setShowPenaltyWindow] = useState(false);
 
   const state = (location.state as CompletionState) || {
     exercises: 0, duration: 0, xpEarned: 0, xpBreakdown: [],
     leveledUp: false, newLevel: 1, newAchievements: [], workoutTitle: "Workout",
+    wasPenalized: false, previousStreak: 0,
   };
 
   useEffect(() => {
@@ -44,8 +51,24 @@ const Completion = () => {
     const t2 = setTimeout(() => setShowStats(true), 500);
     const t3 = setTimeout(() => setShowXP(true), 900);
     const t4 = setTimeout(() => setShowAchievements(true), 1300);
-    return () => [t1, t2, t3, t4].forEach(clearTimeout);
-  }, []);
+    const timers = [t1, t2, t3, t4];
+    // Penalty (bad news) surfaces first, then level-up (good news) once dismissed.
+    if (state.wasPenalized) {
+      timers.push(setTimeout(() => setShowPenaltyWindow(true), 1600));
+    } else if (state.leveledUp) {
+      timers.push(setTimeout(() => setShowLevelUpWindow(true), 1600));
+    }
+    return () => timers.forEach(clearTimeout);
+  }, [state.leveledUp, state.wasPenalized]);
+
+  const dismissPenaltyWindow = () => {
+    setShowPenaltyWindow(false);
+    if (state.leveledUp) {
+      setTimeout(() => setShowLevelUpWindow(true), 300);
+    }
+  };
+
+  const rank = getHunterRank(state.newLevel);
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4 py-10 overflow-hidden">
@@ -97,7 +120,7 @@ const Completion = () => {
             </div>
           </div>
 
-          <h1 className="text-3xl font-bold">Workout Complete!</h1>
+          <h1 className="text-3xl font-bold">Quest Cleared</h1>
           <p className="text-muted-foreground mt-1 text-sm">{state.workoutTitle}</p>
         </div>
 
@@ -146,14 +169,6 @@ const Completion = () => {
                 </div>
               )}
 
-              {state.leveledUp && (
-                <div className="flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-amber-400/10 border border-amber-400/30 animate-scale-in">
-                  <Trophy className="w-4 h-4 text-amber-400" />
-                  <span className="text-sm font-bold text-amber-400">
-                    Level Up! You're now Level {state.newLevel}
-                  </span>
-                </div>
-              )}
             </GlassCard>
           </div>
         )}
@@ -165,7 +180,9 @@ const Completion = () => {
             showAchievements ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
           )}>
             <GlassCard glow className="text-center">
-              <p className="text-sm font-semibold mb-3">🏆 Achievement Unlocked!</p>
+              <p className="flex items-center justify-center gap-1.5 text-sm font-semibold mb-3">
+                <Trophy className="w-4 h-4 text-amber-400" /> Title Earned
+              </p>
               <div className="flex justify-center gap-4 flex-wrap">
                 {state.newAchievements.map((a) => (
                   <AchievementBadge key={a.id} achievement={a} unlocked newlyUnlocked size="lg" />
@@ -199,6 +216,30 @@ const Completion = () => {
           xpEarned: state.xpEarned,
         }}
       />
+
+      <SystemWindow
+        open={showPenaltyWindow}
+        label="System"
+        title="STREAK BROKEN"
+        accent="destructive"
+        onDismiss={dismissPenaltyWindow}
+        dismissLabel="Acknowledge"
+      >
+        <p className="text-destructive tracking-wide">
+          {state.previousStreak}-day streak reset to 1
+        </p>
+        <p className="text-muted-foreground text-xs">A missed quest costs your streak bonus. Clear today's quest daily to rebuild it.</p>
+      </SystemWindow>
+
+      <SystemWindow
+        open={showLevelUpWindow}
+        label="System"
+        title={`LEVEL UP — LV${state.newLevel}`}
+        onDismiss={() => setShowLevelUpWindow(false)}
+      >
+        <p className="text-primary tracking-wide">{rank.letter}-RANK · {rank.title}</p>
+        <p className="text-muted-foreground text-xs">Your hunter rank has been recalculated.</p>
+      </SystemWindow>
     </div>
   );
 };

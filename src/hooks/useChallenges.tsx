@@ -204,7 +204,7 @@ export const useChallenges = () => {
 
       if (error) {
         console.error("Challenge insert error:", error);
-        toast.error(error.message || "Failed to create challenge.");
+        toast.error(error.message || "Failed to open gate.");
         return null;
       }
 
@@ -230,16 +230,16 @@ export const useChallenges = () => {
 
       if (participantError) {
         console.error("Participant insert error:", participantError);
-        // Challenge was created but joining failed
-        toast.error("Challenge created, but failed to add some participants.");
+        // Gate was created but joining failed
+        toast.error("Gate opened, but failed to add some hunters.");
       }
 
-      toast.success("Challenge created!");
+      toast.success("Gate opened!");
       fetchChallenges();
       return data;
     } catch (error) {
       console.error("Error creating challenge:", error);
-      toast.error("Failed to create challenge.");
+      toast.error("Failed to open gate.");
       return null;
     }
   };
@@ -256,16 +256,16 @@ export const useChallenges = () => {
 
       if (error) {
         console.error("Error joining challenge:", error);
-        toast.error(error.message || "Failed to join challenge.");
+        toast.error(error.message || "Failed to enter gate.");
         return false;
       }
 
-      toast.success("Joined challenge!");
+      toast.success("Entered gate!");
       fetchChallenges();
       return true;
     } catch (error) {
       console.error("Error joining challenge:", error);
-      toast.error("Failed to join challenge.");
+      toast.error("Failed to enter gate.");
       return false;
     }
   };
@@ -282,12 +282,12 @@ export const useChallenges = () => {
 
       if (error) throw error;
 
-      toast.success("Left challenge.");
+      toast.success("Left gate.");
       fetchChallenges();
       return true;
     } catch (error) {
       console.error("Error leaving challenge:", error);
-      toast.error("Failed to leave challenge.");
+      toast.error("Failed to leave gate.");
       return false;
     }
   };
@@ -304,12 +304,12 @@ export const useChallenges = () => {
 
       if (error) throw error;
 
-      toast.success("Challenge deleted.");
+      toast.success("Gate closed.");
       fetchChallenges();
       return true;
     } catch (error) {
       console.error("Error deleting challenge:", error);
-      toast.error("Failed to delete challenge.");
+      toast.error("Failed to close gate.");
       return false;
     }
   };
@@ -322,7 +322,7 @@ export const useChallenges = () => {
     const url = getShareUrl(shareCode);
     try {
       await navigator.clipboard.writeText(url);
-      toast.success("Challenge link copied!");
+      toast.success("Gate link copied!");
       return true;
     } catch {
       toast.error("Failed to copy link.");

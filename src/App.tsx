@@ -11,29 +11,39 @@ import { useSupabaseKeepAlive } from "@/hooks/useSupabaseKeepAlive";
 import { useAutoUpdate } from "@/hooks/useAutoUpdate";
 import { attachNativePushListeners, isNative } from "@/services/nativePush";
 import { useTheme } from "next-themes";
-import { useEffect } from "react";
+import { useEffect, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
+import { CircleNotch } from "@phosphor-icons/react";
+// Splash and Auth are the entry funnel every session hits first, so they stay
+// in the main chunk. Everything past login is lazy-loaded per route to keep
+// the initial bundle small (this was previously a single ~1.5MB chunk).
 import Splash from "./pages/Splash";
 import Auth from "./pages/Auth";
-import Home from "./pages/Home";
-import WorkoutSession from "./pages/WorkoutSession";
-import Completion from "./pages/Completion";
-import Onboarding from "./pages/Onboarding";
-import Profile from "./pages/Profile";
-import Progress from "./pages/Progress";
-import Settings from "./pages/Settings";
-import Install from "./pages/Install";
-import History from "./pages/History";
-import Calendar from "./pages/Calendar";
-import WorkoutBuilder from "./pages/WorkoutBuilder";
-import Measurements from "./pages/Measurements";
-import Social from "./pages/Social";
-import Diet from "./pages/Diet";
-import Leaderboard from "./pages/Leaderboard";
-import SharedWorkout from "./pages/SharedWorkout";
-import SharedChallenge from "./pages/SharedChallenge";
-import Offline from "./pages/Offline";
-import NotFound from "./pages/NotFound";
+const Home = lazy(() => import("./pages/Home"));
+const WorkoutSession = lazy(() => import("./pages/WorkoutSession"));
+const Completion = lazy(() => import("./pages/Completion"));
+const Onboarding = lazy(() => import("./pages/Onboarding"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Progress = lazy(() => import("./pages/Progress"));
+const Settings = lazy(() => import("./pages/Settings"));
+const Install = lazy(() => import("./pages/Install"));
+const History = lazy(() => import("./pages/History"));
+const Calendar = lazy(() => import("./pages/Calendar"));
+const WorkoutBuilder = lazy(() => import("./pages/WorkoutBuilder"));
+const Measurements = lazy(() => import("./pages/Measurements"));
+const Social = lazy(() => import("./pages/Social"));
+const Diet = lazy(() => import("./pages/Diet"));
+const Leaderboard = lazy(() => import("./pages/Leaderboard"));
+const SharedWorkout = lazy(() => import("./pages/SharedWorkout"));
+const SharedChallenge = lazy(() => import("./pages/SharedChallenge"));
+const Offline = lazy(() => import("./pages/Offline"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+
+const RouteFallback = () => (
+  <div className="min-h-screen flex items-center justify-center bg-background">
+    <CircleNotch className="w-8 h-8 animate-spin text-primary" />
+  </div>
+);
 
 const queryClient = new QueryClient();
 
@@ -118,29 +128,31 @@ const App = () => (
               cross-origin fetches to Supabase (the exact bug hit on Mystry).
               Native apps update via the Play Store / a new APK instead. */}
           {!isNative() && <UpdatePrompt />}
-          <Routes>
-            <Route path="/" element={<Splash />} />
-            <Route path="/auth" element={<Auth />} />
-            <Route path="/install" element={<Install />} />
-            <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
-            <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
-            <Route path="/workout/:id" element={<ProtectedRoute><WorkoutSession /></ProtectedRoute>} />
-            <Route path="/completion" element={<ProtectedRoute><Completion /></ProtectedRoute>} />
-            <Route path="/progress" element={<ProtectedRoute><Progress /></ProtectedRoute>} />
-            <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-            <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
-            <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
-            <Route path="/calendar" element={<ProtectedRoute><Calendar /></ProtectedRoute>} />
-            <Route path="/workout-builder" element={<ProtectedRoute><WorkoutBuilder /></ProtectedRoute>} />
-            <Route path="/measurements" element={<ProtectedRoute><Measurements /></ProtectedRoute>} />
-            <Route path="/diet" element={<ProtectedRoute><Diet /></ProtectedRoute>} />
-            <Route path="/leaderboard" element={<ProtectedRoute><Leaderboard /></ProtectedRoute>} />
-            <Route path="/social" element={<ProtectedRoute><Social /></ProtectedRoute>} />
-            <Route path="/share/:shareCode" element={<SharedWorkout />} />
-            <Route path="/challenge/:shareCode" element={<SharedChallenge />} />
-            <Route path="/offline" element={<Offline />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
+              <Route path="/" element={<Splash />} />
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/install" element={<Install />} />
+              <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
+              <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+              <Route path="/workout/:id" element={<ProtectedRoute><WorkoutSession /></ProtectedRoute>} />
+              <Route path="/completion" element={<ProtectedRoute><Completion /></ProtectedRoute>} />
+              <Route path="/progress" element={<ProtectedRoute><Progress /></ProtectedRoute>} />
+              <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+              <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+              <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
+              <Route path="/calendar" element={<ProtectedRoute><Calendar /></ProtectedRoute>} />
+              <Route path="/workout-builder" element={<ProtectedRoute><WorkoutBuilder /></ProtectedRoute>} />
+              <Route path="/measurements" element={<ProtectedRoute><Measurements /></ProtectedRoute>} />
+              <Route path="/diet" element={<ProtectedRoute><Diet /></ProtectedRoute>} />
+              <Route path="/leaderboard" element={<ProtectedRoute><Leaderboard /></ProtectedRoute>} />
+              <Route path="/social" element={<ProtectedRoute><Social /></ProtectedRoute>} />
+              <Route path="/share/:shareCode" element={<SharedWorkout />} />
+              <Route path="/challenge/:shareCode" element={<SharedChallenge />} />
+              <Route path="/offline" element={<Offline />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
         </BrowserRouter>
       </TooltipProvider>
     </AuthProvider>

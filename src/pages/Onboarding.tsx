@@ -11,9 +11,9 @@ import { Barbell, Heart, Fire, Leaf, Target, House, Buildings, Tree, ArrowRight,
 type Step = "fitness" | "goal" | "location" | "days";
 
 const fitnessLevels = [
-  { value: "beginner", label: "Beginner", description: "Just starting out", icon: Leaf, color: "text-green-400", bg: "bg-green-500/10" },
-  { value: "intermediate", label: "Intermediate", description: "Some experience", icon: Fire, color: "text-amber-400", bg: "bg-amber-500/10" },
-  { value: "advanced", label: "Advanced", description: "Regular training", icon: Target, color: "text-primary", bg: "bg-primary/10" },
+  { value: "beginner", label: "E-Rank Awakened", description: "Just starting your hunter journey", icon: Leaf, color: "text-green-400", bg: "bg-green-500/10" },
+  { value: "intermediate", label: "C-Rank Hunter", description: "Proven in battle, still climbing", icon: Fire, color: "text-amber-400", bg: "bg-amber-500/10" },
+  { value: "advanced", label: "S-Rank Monarch", description: "Peak human potential", icon: Target, color: "text-primary", bg: "bg-primary/10" },
 ];
 
 const workoutGoals = [
@@ -42,7 +42,7 @@ const weekDays = [
 ];
 
 const stepMeta: Record<Step, { title: string; subtitle: string; step: number }> = {
-  fitness: { title: "What's your fitness level?", subtitle: "We'll tailor workouts just for you", step: 1 },
+  fitness: { title: "What's your starting rank?", subtitle: "The System calibrates quests to your rank", step: 1 },
   goal:    { title: "What's your primary goal?",  subtitle: "Choose what matters most to you",   step: 2 },
   location:{ title: "Where do you work out?",     subtitle: "We'll pick the right exercises",     step: 3 },
   days:    { title: "Which days work best?",       subtitle: "Pick your preferred workout days",   step: 4 },

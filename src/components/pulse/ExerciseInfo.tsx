@@ -1,4 +1,4 @@
-import { CaretDown, CaretUp, Barbell, DotsSix, ListChecks, ArrowsOut, ArrowsIn, Play, Sparkle, X } from "@phosphor-icons/react";
+import { CaretDown, CaretUp, Barbell, DotsSix, ListChecks, ArrowsOut, ArrowsIn, Play, Sparkle, VideoCamera, X } from "@phosphor-icons/react";
 import { useState, useEffect, useRef } from "react";
 import { GlassCard } from "./GlassCard";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,7 +8,6 @@ interface ExerciseInfoProps {
   description?: string;
   instructions?: string;
   benefits?: string;
-  gifUrl?: string;
 }
 
 const MINI_WIDTH = 176;
@@ -119,15 +118,13 @@ function FloatingTutorial({ name, videoId, onClose }: { name: string; videoId: s
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
-export const ExerciseInfo = ({ name, description, instructions, benefits, gifUrl: propGifUrl }: ExerciseInfoProps) => {
+export const ExerciseInfo = ({ name, description, instructions, benefits }: ExerciseInfoProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showVideo, setShowVideo] = useState(false);
-  const [gifUrl, setGifUrl] = useState<string | null>(propGifUrl || null);
   const [youtubeVideoId, setYoutubeVideoId] = useState<string | null>(null);
+  const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
   const [loadingMedia, setLoadingMedia] = useState(false);
   const [mediaChecked, setMediaChecked] = useState(false);
-
-  useEffect(() => { if (propGifUrl) setGifUrl(propGifUrl); }, [propGifUrl]);
 
   useEffect(() => {
     if (isExpanded && !mediaChecked) fetchMedia();
@@ -139,7 +136,7 @@ export const ExerciseInfo = ({ name, description, instructions, benefits, gifUrl
       // Try exact match first (Gemini now uses exact names from our list)
       let { data } = await supabase
         .from("exercise_media")
-        .select("gif_url, youtube_video_id")
+        .select("youtube_video_id, thumbnail_url")
         .ilike("exercise_name", name)
         .maybeSingle();
 
@@ -147,7 +144,7 @@ export const ExerciseInfo = ({ name, description, instructions, benefits, gifUrl
       if (!data) {
         const { data: sub } = await supabase
           .from("exercise_media")
-          .select("gif_url, youtube_video_id")
+          .select("youtube_video_id, thumbnail_url")
           .ilike("exercise_name", `%${name}%`)
           .limit(1)
           .maybeSingle();
@@ -155,8 +152,8 @@ export const ExerciseInfo = ({ name, description, instructions, benefits, gifUrl
       }
 
       if (data) {
-        if (data.gif_url) setGifUrl(data.gif_url);
         if (data.youtube_video_id) setYoutubeVideoId(data.youtube_video_id);
+        if (data.thumbnail_url) setThumbnailUrl(data.thumbnail_url);
       }
     } catch { /* non-critical */ }
     finally {
@@ -183,31 +180,30 @@ export const ExerciseInfo = ({ name, description, instructions, benefits, gifUrl
         {isExpanded && (
           <div className="mt-4 space-y-4 animate-fade-in">
 
-            {/* ── GIF (auto-plays, loops) ── */}
+            {/* ── Tutorial (YouTube thumbnail preview, or a status while one isn't seeded yet) ── */}
             {loadingMedia ? (
               <div className="w-full h-40 bg-muted/20 rounded-xl animate-pulse flex items-center justify-center">
                 <span className="text-xs text-muted-foreground">Loading…</span>
               </div>
-            ) : gifUrl ? (
-              <div className="relative w-full rounded-xl overflow-hidden bg-muted/10">
+            ) : youtubeVideoId && thumbnailUrl ? (
+              <button
+                onClick={() => setShowVideo(true)}
+                className="relative w-full rounded-xl overflow-hidden bg-muted/10 active:scale-[0.98] transition-all"
+              >
                 <img
-                  src={gifUrl}
-                  alt={`${name} demonstration`}
-                  className="w-full h-auto max-h-56 object-contain mx-auto"
+                  src={thumbnailUrl}
+                  alt={`${name} tutorial thumbnail`}
+                  className="w-full h-auto max-h-56 object-cover"
                   onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
                 />
-                {/* Watch Full Tutorial button overlaid at bottom of GIF */}
-                {youtubeVideoId && (
-                  <button
-                    onClick={() => setShowVideo(true)}
-                    className="absolute bottom-2 right-2 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/70 hover:bg-black/90 text-white text-xs font-medium transition-all active:scale-95"
-                  >
-                    <Play className="w-3 h-3 fill-white" /> Watch Tutorial
-                  </button>
-                )}
-              </div>
+                <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+                  <div className="w-12 h-12 rounded-full bg-black/70 flex items-center justify-center">
+                    <Play className="w-5 h-5 text-white fill-white" />
+                  </div>
+                </div>
+              </button>
             ) : youtubeVideoId ? (
-              /* No GIF but we have a video — show a prominent play button */
+              /* Have a video but no thumbnail for some reason — plain play card */
               <button
                 onClick={() => setShowVideo(true)}
                 className="flex items-center gap-3 w-full rounded-xl bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 active:scale-[0.98] transition-all p-3"
@@ -220,6 +216,16 @@ export const ExerciseInfo = ({ name, description, instructions, benefits, gifUrl
                   <p className="text-xs text-muted-foreground mt-0.5">Stays in the app · progress saved</p>
                 </div>
               </button>
+            ) : mediaChecked ? (
+              <div className="flex items-center gap-3 w-full rounded-xl bg-muted/30 p-3">
+                <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
+                  <VideoCamera className="w-5 h-5 text-muted-foreground" />
+                </div>
+                <div className="text-left">
+                  <p className="text-sm font-medium text-muted-foreground">Tutorial coming soon</p>
+                  <p className="text-xs text-muted-foreground/70 mt-0.5">Follow the written steps below for now</p>
+                </div>
+              </div>
             ) : null}
 
             {/* ── Description ── */}

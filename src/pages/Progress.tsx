@@ -210,8 +210,8 @@ const Progress = () => {
       <div className="max-w-md mx-auto space-y-6">
         {/* Header */}
         <div className="animate-fade-in">
-          <h1 className="text-2xl font-bold">Progress</h1>
-          <p className="text-muted-foreground">Track your fitness journey.</p>
+          <h1 className="text-2xl font-bold">Hunter Stats</h1>
+          <p className="text-muted-foreground">Your growth, tracked by the System.</p>
         </div>
 
         {/* Weekly Goal */}
@@ -247,7 +247,7 @@ const Progress = () => {
               </p>
               <p className="text-sm text-muted-foreground">
                 {stats.thisWeek >= weeklyGoal
-                  ? "Goal achieved! 🎉"
+                  ? "Goal achieved!"
                   : `${weeklyGoal - stats.thisWeek} more to go`}
               </p>
               {stats.thisWeek >= weeklyGoal && (

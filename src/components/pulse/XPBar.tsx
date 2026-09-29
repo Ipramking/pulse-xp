@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { LevelBadge } from "./LevelBadge";
+import { getHunterRank } from "@/lib/rank";
 import { Star } from "@phosphor-icons/react";
 
 interface XPBarProps {
@@ -23,6 +24,7 @@ export const XPBar = ({
 }: XPBarProps) => {
   // Use provided exact XP or fallback to calculation (though fallback may be slightly off due to rounding)
   const displayXp = xpInCurrentLevel ?? Math.floor((progress / 100) * xpToNext);
+  const rank = getHunterRank(level);
 
   return (
     <div className={cn("w-full", className)}>
@@ -35,8 +37,8 @@ export const XPBar = ({
             <span className="text-sm font-medium">{currentXp.toLocaleString()} XP</span>
           </div>
         </div>
-        <span className="text-xs text-muted-foreground">
-          Level {level}
+        <span className="font-system text-xs text-muted-foreground tracking-wide">
+          {rank.letter}-RANK · LV{level}
         </span>
       </div>
 
