@@ -13,6 +13,10 @@ const sizeMap = {
   xl: "w-32 h-32",
 };
 
+// Hunter-rank hexagon — the exact same six points as the LevelBadge clip-path,
+// so the logo, rank badges, and app icon all read as one mark family.
+const HEX_POINTS = "50,2 93,26 93,74 50,98 7,74 7,26";
+
 export const PulseLogo = ({ className, size = "md", animated = false }: PulseLogoProps) => {
   return (
     <div className={cn("relative", sizeMap[size], animated && "pulse-glow", className)}>
@@ -22,40 +26,22 @@ export const PulseLogo = ({ className, size = "md", animated = false }: PulseLog
         xmlns="http://www.w3.org/2000/svg"
         className="w-full h-full"
       >
-        {/* Outer ring */}
-        <circle
-          cx="50"
-          cy="50"
-          r="45"
+        {/* Hunter-rank hexagon frame */}
+        <polygon
+          points={HEX_POINTS}
           stroke="url(#pulse-gradient)"
-          strokeWidth="2"
-          fill="none"
-          opacity="0.6"
-        />
-        {/* Inner ring */}
-        <circle
-          cx="50"
-          cy="50"
-          r="35"
-          stroke="url(#pulse-gradient)"
-          strokeWidth="3"
+          strokeWidth="4"
+          strokeLinejoin="round"
           fill="none"
         />
         {/* Pulse wave */}
         <path
-          d="M25 50 L35 50 L40 35 L50 65 L60 35 L65 50 L75 50"
+          d="M18 50 L32 50 L40 32 L50 68 L60 32 L68 50 L82 50"
           stroke="url(#pulse-gradient)"
-          strokeWidth="3"
+          strokeWidth="5"
           strokeLinecap="round"
           strokeLinejoin="round"
           fill="none"
-        />
-        {/* Center dot */}
-        <circle
-          cx="50"
-          cy="50"
-          r="4"
-          fill="hsl(var(--primary))"
         />
         <defs>
           <linearGradient id="pulse-gradient" x1="0%" y1="0%" x2="100%" y2="100%">

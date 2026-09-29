@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { PulseLogo } from "@/components/pulse/PulseLogo";
 
 const Splash = () => {
   const navigate = useNavigate();
@@ -49,24 +50,9 @@ const Splash = () => {
           transform: phase >= 1 ? "scale(1) translateY(0)" : "scale(0.8) translateY(16px)",
         }}
       >
-        {/* Heartbeat / pulse icon */}
-        <div className="relative w-20 h-20 mx-auto mb-8">
-          <div className="absolute inset-0 rounded-2xl bg-primary/10 border border-primary/20" />
-          <div
-            className="absolute inset-0 rounded-2xl border border-primary/30 pulse-glow"
-            style={{ animationDelay: "0.3s" }}
-          />
-          <svg
-            className="absolute inset-0 w-full h-full p-4"
-            viewBox="0 0 48 48"
-            fill="none"
-            stroke="hsl(187 100% 44%)"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <polyline points="2,24 10,24 14,10 20,38 26,20 30,28 34,24 46,24" />
-          </svg>
+        {/* Hunter-rank hexagon mark, shared with LevelBadge/PulseLogo everywhere else */}
+        <div className="mx-auto mb-8">
+          <PulseLogo size="lg" animated />
         </div>
       </div>
 
