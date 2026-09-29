@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { BottomNav } from "@/components/pulse/BottomNav";
 import { GlassCard } from "@/components/pulse/GlassCard";
 import { supabase } from "@/integrations/supabase/client";
-import { Trophy, Medal, Award, Flame, Loader2 } from "lucide-react";
+import { Trophy, Medal, Certificate, Fire, CircleNotch } from "@phosphor-icons/react";
 import { PageAmbient } from "@/components/pulse/PageAmbient";
 import { PageHeader } from "@/components/pulse/PageHeader";
 import { SkeletonCard } from "@/components/pulse/SkeletonCard";
@@ -74,7 +74,7 @@ const Leaderboard = () => {
     const getRankIcon = (rank: number) => {
         if (rank === 1) return <Trophy className="w-6 h-6 text-yellow-500" />;
         if (rank === 2) return <Medal className="w-6 h-6 text-gray-400" />;
-        if (rank === 3) return <Award className="w-6 h-6 text-amber-700" />;
+        if (rank === 3) return <Certificate className="w-6 h-6 text-amber-700" />;
         return null;
     };
 
@@ -94,7 +94,7 @@ const Leaderboard = () => {
         <PageHeader
           title="Leaderboard"
           subtitle="Top performers by XP"
-          action={<Flame className="w-5 h-5 text-primary animate-pulse" />}
+          action={<Fire className="w-5 h-5 text-primary animate-pulse" />}
         />
 
             <div className="max-w-md mx-auto space-y-4">

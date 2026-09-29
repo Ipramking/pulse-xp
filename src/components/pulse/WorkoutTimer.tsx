@@ -1,4 +1,4 @@
-import { Plus, Minus, Dumbbell, Coffee } from "lucide-react";
+import { Plus, Minus, Barbell, Coffee } from "@phosphor-icons/react";
 import { GlowButton } from "./GlowButton";
 import { cn } from "@/lib/utils";
 
@@ -99,7 +99,7 @@ export const WorkoutTimer = ({
             {isRest ? (
               <Coffee className="w-8 h-8 text-secondary animate-pulse" />
             ) : (
-              <Dumbbell className="w-8 h-8 text-primary" />
+              <Barbell className="w-8 h-8 text-primary" />
             )}
           </div>
 

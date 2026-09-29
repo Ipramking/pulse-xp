@@ -6,7 +6,7 @@ import { GlassCard } from "@/components/pulse/GlassCard";
 import { GlowButton } from "@/components/pulse/GlowButton";
 import { PulseLogo } from "@/components/pulse/PulseLogo";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Calendar, Target, Users } from "lucide-react";
+import { CircleNotch, Calendar, Target, Users } from "@phosphor-icons/react";
 import { format } from "date-fns";
 
 interface ChallengeDetails {
@@ -110,7 +110,7 @@ const SharedChallenge = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <CircleNotch className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
   }

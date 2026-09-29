@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { Sun, Sunset, Moon, Check } from "lucide-react";
+import { Sun, SunHorizon, Moon, Check } from "@phosphor-icons/react";
 
 export type TimeSlot = "morning" | "afternoon" | "night";
 
@@ -12,7 +12,7 @@ interface TimeSlotIndicatorProps {
 
 const slotConfig: Record<TimeSlot, { icon: typeof Sun; label: string; time: string }> = {
   morning: { icon: Sun, label: "Morning", time: "5AM - 12PM" },
-  afternoon: { icon: Sunset, label: "Afternoon", time: "12PM - 6PM" },
+  afternoon: { icon: SunHorizon, label: "Afternoon", time: "12PM - 6PM" },
   night: { icon: Moon, label: "Night", time: "6PM - 12AM" },
 };
 

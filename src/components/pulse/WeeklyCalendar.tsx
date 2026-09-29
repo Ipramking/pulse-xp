@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { Check, Flame, BedDouble } from "lucide-react";
+import { Check, Fire, Bed } from "@phosphor-icons/react";
 
 interface DayData {
   date: string;
@@ -45,7 +45,7 @@ export const WeeklyCalendar = ({ days, className, onDayClick }: WeeklyCalendarPr
             </span>
             <div className="mt-2 h-5 flex items-center justify-center">
               {day.isRestDay ? (
-                <BedDouble className="w-4 h-4 text-muted-foreground" />
+                <Bed className="w-4 h-4 text-muted-foreground" />
               ) : day.workoutsCompleted > 0 ? (
                 day.workoutsCompleted === day.totalWorkouts ? (
                   <Check className="w-4 h-4 text-success" />

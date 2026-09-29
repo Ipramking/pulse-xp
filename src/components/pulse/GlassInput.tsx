@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { forwardRef, InputHTMLAttributes, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeSlash } from "@phosphor-icons/react";
 
 interface GlassInputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -44,7 +44,7 @@ export const GlassInput = forwardRef<HTMLInputElement, GlassInputProps>(
               onClick={() => setShowPassword(!showPassword)}
               className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-0.5"
             >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              {showPassword ? <EyeSlash className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           )}
         </div>

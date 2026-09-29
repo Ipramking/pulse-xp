@@ -7,7 +7,7 @@ import { GlassCard } from "@/components/pulse/GlassCard";
 import { ProgressRing } from "@/components/pulse/ProgressRing";
 import { useProgression } from "@/hooks/useProgression";
 import { supabase } from "@/integrations/supabase/client";
-import { TrendingUp, Calendar, Clock, Dumbbell, Zap, Target, Sparkles } from "lucide-react";
+import { TrendUp, Calendar, Clock, Barbell, Lightning, Target, Sparkle } from "@phosphor-icons/react";
 import { PageAmbient } from "@/components/pulse/PageAmbient";
 import {
   AreaChart,
@@ -252,7 +252,7 @@ const Progress = () => {
               </p>
               {stats.thisWeek >= weeklyGoal && (
                 <div className="flex items-center gap-1 mt-1 text-[10px] text-success font-bold uppercase tracking-widest animate-fade-in">
-                  <Sparkles className="w-3 h-3 animate-pulse" />
+                  <Sparkle className="w-3 h-3 animate-pulse" />
                   Champion Status Active
                 </div>
               )}
@@ -264,7 +264,7 @@ const Progress = () => {
         <div className="grid grid-cols-2 gap-4 animate-slide-up" style={{ animationDelay: "150ms" }}>
           <GlassCard className="text-center">
             <div className="p-2 rounded-xl bg-primary/10 w-fit mx-auto mb-2">
-              <Dumbbell className="w-5 h-5 text-primary" />
+              <Barbell className="w-5 h-5 text-primary" />
             </div>
             <p className="text-2xl font-bold">{stats.totalWorkouts}</p>
             <p className="text-xs text-muted-foreground">Total Workouts</p>
@@ -278,7 +278,7 @@ const Progress = () => {
           </GlassCard>
           <GlassCard className="text-center">
             <div className="p-2 rounded-xl bg-primary/10 w-fit mx-auto mb-2">
-              <Zap className="w-5 h-5 text-primary" />
+              <Lightning className="w-5 h-5 text-primary" />
             </div>
             <p className="text-2xl font-bold">{progression?.totalXp || 0}</p>
             <p className="text-xs text-muted-foreground">Total XP</p>
@@ -295,7 +295,7 @@ const Progress = () => {
         {/* Activity Chart */}
         <GlassCard className="animate-slide-up" style={{ animationDelay: "200ms" }}>
           <div className="flex items-center gap-2 mb-4">
-            <TrendingUp className="w-5 h-5 text-primary" />
+            <TrendUp className="w-5 h-5 text-primary" />
             <h3 className="font-medium">This Week</h3>
           </div>
           <div className="h-40">
@@ -337,7 +337,7 @@ const Progress = () => {
         {/* XP Progress Chart */}
         <GlassCard className="animate-slide-up" style={{ animationDelay: "250ms" }}>
           <div className="flex items-center gap-2 mb-4">
-            <Zap className="w-5 h-5 text-primary" />
+            <Lightning className="w-5 h-5 text-primary" />
             <h3 className="font-medium">XP Progress (14 Days)</h3>
           </div>
           <div className="h-40">

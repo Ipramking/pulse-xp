@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/pulse/PageHeader";
 import { PageAmbient } from "@/components/pulse/PageAmbient";
 import { SkeletonCard } from "@/components/pulse/SkeletonCard";
 import { supabase } from "@/integrations/supabase/client";
-import { Dumbbell, Clock, Sparkles, ChevronDown, ChevronUp, Sun, Sunset, Moon } from "lucide-react";
+import { Barbell, Clock, Sparkle, CaretDown, CaretUp, Sun, SunHorizon, Moon } from "@phosphor-icons/react";
 
 interface WorkoutHistoryItem {
   id: string;
@@ -26,7 +26,7 @@ interface WorkoutHistoryItem {
 
 const timeSlotIcons = {
   morning: Sun,
-  afternoon: Sunset,
+  afternoon: SunHorizon,
   night: Moon,
 };
 
@@ -108,7 +108,7 @@ const History = () => {
               <p className="text-sm text-muted-foreground">Total XP Earned</p>
               <p className="text-3xl font-bold text-primary">{totalXp.toLocaleString()}</p>
             </div>
-            <Sparkles className="w-10 h-10 text-primary/50" />
+            <Sparkle className="w-10 h-10 text-primary/50" />
           </div>
         </GlassCard>
 
@@ -119,7 +119,7 @@ const History = () => {
           ) : history.length === 0 ? (
             <GlassCard className="text-center py-14 space-y-4">
               <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mx-auto">
-                <Dumbbell className="w-8 h-8 text-muted-foreground" />
+                <Barbell className="w-8 h-8 text-muted-foreground" />
               </div>
               <div>
                 <p className="font-semibold text-base">No workouts yet</p>
@@ -149,7 +149,7 @@ const History = () => {
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-3">
                       <div className="p-2 rounded-lg bg-primary/10">
-                        <Dumbbell className="w-5 h-5 text-primary" />
+                        <Barbell className="w-5 h-5 text-primary" />
                       </div>
                       <div>
                         <h3 className="font-medium">{item.workout?.title || "Workout"}</h3>
@@ -172,9 +172,9 @@ const History = () => {
                         <span className="text-sm font-medium text-primary">+{item.xp_earned} XP</span>
                       )}
                       {isExpanded ? (
-                        <ChevronUp className="w-5 h-5 text-muted-foreground" />
+                        <CaretUp className="w-5 h-5 text-muted-foreground" />
                       ) : (
-                        <ChevronDown className="w-5 h-5 text-muted-foreground" />
+                        <CaretDown className="w-5 h-5 text-muted-foreground" />
                       )}
                     </div>
                   </div>

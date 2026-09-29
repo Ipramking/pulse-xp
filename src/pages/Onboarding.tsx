@@ -6,29 +6,29 @@ import { PageAmbient } from "@/components/pulse/PageAmbient";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
-import { Dumbbell, Heart, Flame, Leaf, Target, Home, Building2, TreePine, ArrowRight, Check, PersonStanding } from "lucide-react";
+import { Barbell, Heart, Fire, Leaf, Target, House, Buildings, Tree, ArrowRight, Check, PersonSimple } from "@phosphor-icons/react";
 
 type Step = "fitness" | "goal" | "location" | "days";
 
 const fitnessLevels = [
   { value: "beginner", label: "Beginner", description: "Just starting out", icon: Leaf, color: "text-green-400", bg: "bg-green-500/10" },
-  { value: "intermediate", label: "Intermediate", description: "Some experience", icon: Flame, color: "text-amber-400", bg: "bg-amber-500/10" },
+  { value: "intermediate", label: "Intermediate", description: "Some experience", icon: Fire, color: "text-amber-400", bg: "bg-amber-500/10" },
   { value: "advanced", label: "Advanced", description: "Regular training", icon: Target, color: "text-primary", bg: "bg-primary/10" },
 ];
 
 const workoutGoals = [
-  { value: "strength", label: "Build Strength", description: "Get stronger & gain muscle", icon: Dumbbell, color: "text-primary", bg: "bg-primary/10" },
-  { value: "calisthenics", label: "Calisthenics", description: "Master bodyweight skills & control", icon: PersonStanding, color: "text-orange-400", bg: "bg-orange-500/10" },
+  { value: "strength", label: "Build Strength", description: "Get stronger & gain muscle", icon: Barbell, color: "text-primary", bg: "bg-primary/10" },
+  { value: "calisthenics", label: "Calisthenics", description: "Master bodyweight skills & control", icon: PersonSimple, color: "text-orange-400", bg: "bg-orange-500/10" },
   { value: "cardio", label: "Cardio & Endurance", description: "Improve stamina & heart health", icon: Heart, color: "text-rose-400", bg: "bg-rose-500/10" },
   { value: "flexibility", label: "Flexibility", description: "Move better & reduce injury", icon: Leaf, color: "text-green-400", bg: "bg-green-500/10" },
-  { value: "weight_loss", label: "Weight Loss", description: "Burn calories & get lean", icon: Flame, color: "text-amber-400", bg: "bg-amber-500/10" },
+  { value: "weight_loss", label: "Weight Loss", description: "Burn calories & get lean", icon: Fire, color: "text-amber-400", bg: "bg-amber-500/10" },
   { value: "general_fitness", label: "General Fitness", description: "Stay healthy & active", icon: Target, color: "text-cyan-400", bg: "bg-cyan-500/10" },
 ];
 
 const workoutLocations = [
-  { value: "home", label: "At Home", description: "No equipment needed", icon: Home, color: "text-primary", bg: "bg-primary/10" },
-  { value: "gym", label: "At the Gym", description: "Full equipment access", icon: Building2, color: "text-violet-400", bg: "bg-violet-500/10" },
-  { value: "outdoor", label: "Outdoors", description: "Parks & open spaces", icon: TreePine, color: "text-green-400", bg: "bg-green-500/10" },
+  { value: "home", label: "At Home", description: "No equipment needed", icon: House, color: "text-primary", bg: "bg-primary/10" },
+  { value: "gym", label: "At the Gym", description: "Full equipment access", icon: Buildings, color: "text-violet-400", bg: "bg-violet-500/10" },
+  { value: "outdoor", label: "Outdoors", description: "Parks & open spaces", icon: Tree, color: "text-green-400", bg: "bg-green-500/10" },
 ];
 
 const weekDays = [

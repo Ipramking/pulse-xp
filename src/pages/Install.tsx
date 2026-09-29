@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { GlassCard } from "@/components/pulse/GlassCard";
 import { GlowButton } from "@/components/pulse/GlowButton";
 import { PulseLogo } from "@/components/pulse/PulseLogo";
-import { Download, Smartphone, Check, Share, MoreVertical } from "lucide-react";
+import { DownloadSimple, DeviceMobile, Check, Share, DotsThreeVertical } from "@phosphor-icons/react";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -77,7 +77,7 @@ const Install = () => {
         ) : isIOS ? (
           <div className="w-full space-y-4 animate-slide-up">
             <GlassCard className="text-center">
-              <Smartphone className="w-12 h-12 text-primary mx-auto mb-4" />
+              <DeviceMobile className="w-12 h-12 text-primary mx-auto mb-4" />
               <h2 className="text-xl font-semibold mb-2">Install on iPhone</h2>
               <p className="text-muted-foreground mb-6">
                 Add PULSE to your home screen for the best experience.
@@ -121,14 +121,14 @@ const Install = () => {
         ) : deferredPrompt ? (
           <GlassCard className="w-full text-center animate-slide-up" glow>
             <div className="py-6">
-              <Download className="w-12 h-12 text-primary mx-auto mb-4" />
+              <DownloadSimple className="w-12 h-12 text-primary mx-auto mb-4" />
               <h2 className="text-xl font-semibold mb-2">Install PULSE</h2>
               <p className="text-muted-foreground mb-6">
                 Add PULSE to your home screen for quick access and offline support.
               </p>
               <div className="space-y-3">
                 <GlowButton onClick={handleInstall} className="w-full">
-                  <Download className="w-4 h-4 mr-2" />
+                  <DownloadSimple className="w-4 h-4 mr-2" />
                   Install App
                 </GlowButton>
                 <GlowButton variant="secondary" onClick={() => navigate("/")} className="w-full">
@@ -140,7 +140,7 @@ const Install = () => {
         ) : (
           <div className="w-full space-y-4 animate-slide-up">
             <GlassCard className="text-center">
-              <Smartphone className="w-12 h-12 text-primary mx-auto mb-4" />
+              <DeviceMobile className="w-12 h-12 text-primary mx-auto mb-4" />
               <h2 className="text-xl font-semibold mb-2">Install PULSE</h2>
               <p className="text-muted-foreground mb-6">
                 Add PULSE to your home screen for the best experience.
@@ -155,7 +155,7 @@ const Install = () => {
                     <span className="text-xs font-bold text-primary">1</span>
                   </div>
                   <div>
-                    <p>Tap the <MoreVertical className="w-4 h-4 inline text-primary" /> menu in your browser</p>
+                    <p>Tap the <DotsThreeVertical className="w-4 h-4 inline text-primary" /> menu in your browser</p>
                   </div>
                 </li>
                 <li className="flex items-start gap-3">

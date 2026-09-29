@@ -8,10 +8,10 @@ import { analyzeFood, FoodAnalysis } from "@/services/ai";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import {
-  Camera, Upload, X, Check, Loader2, Flame, Trash2,
-  ChevronDown, ChevronUp, Plus, Settings2, Apple,
-  Beef, Wheat, Droplets, Leaf
-} from "lucide-react";
+  Camera, UploadSimple, X, Check, CircleNotch, Fire, Trash,
+  CaretDown, CaretUp, Plus, Sliders, Orange,
+  Cow, Grains, Drop, Leaf
+} from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -164,7 +164,7 @@ const AnalyseModal = ({ onClose, onSave }: AnalyseModalProps) => {
               inp.onchange = (e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) processFile(f); };
               inp.click();
             }}>
-              <Upload className="w-4 h-4 mr-2" /> Upload from Gallery
+              <UploadSimple className="w-4 h-4 mr-2" /> Upload from Gallery
             </GlowButton>
             <button onClick={() => setStep("manual")} className="w-full text-sm text-muted-foreground hover:text-foreground py-2 transition-colors">
               Enter manually instead
@@ -176,7 +176,7 @@ const AnalyseModal = ({ onClose, onSave }: AnalyseModalProps) => {
         {step === "analysing" && (
           <div className="flex flex-col items-center gap-4 py-8">
             {preview && <img src={preview} className="w-40 h-40 object-cover rounded-2xl opacity-60" alt="food" />}
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            <CircleNotch className="w-8 h-8 animate-spin text-primary" />
             <p className="text-sm text-muted-foreground">Gemini is analysing your food…</p>
           </div>
         )}
@@ -194,16 +194,16 @@ const AnalyseModal = ({ onClose, onSave }: AnalyseModalProps) => {
 
             {/* calories big */}
             <div className="flex items-center justify-center gap-2 py-3 rounded-2xl bg-primary/10">
-              <Flame className="w-6 h-6 text-primary" />
+              <Fire className="w-6 h-6 text-primary" />
               <span className="text-3xl font-bold text-primary">{analysis.calories}</span>
               <span className="text-muted-foreground text-sm">kcal</span>
             </div>
 
             {/* macros */}
             <div className="grid grid-cols-4 gap-2">
-              <MacroPill label="Protein" value={analysis.protein} unit="g" color="bg-blue-500/10 text-blue-400" icon={Beef} />
-              <MacroPill label="Carbs" value={analysis.carbs} unit="g" color="bg-amber-500/10 text-amber-400" icon={Wheat} />
-              <MacroPill label="Fats" value={analysis.fats} unit="g" color="bg-rose-500/10 text-rose-400" icon={Droplets} />
+              <MacroPill label="Protein" value={analysis.protein} unit="g" color="bg-blue-500/10 text-blue-400" icon={Cow} />
+              <MacroPill label="Carbs" value={analysis.carbs} unit="g" color="bg-amber-500/10 text-amber-400" icon={Grains} />
+              <MacroPill label="Fats" value={analysis.fats} unit="g" color="bg-rose-500/10 text-rose-400" icon={Drop} />
               <MacroPill label="Fiber" value={analysis.fiber} unit="g" color="bg-green-500/10 text-green-400" icon={Leaf} />
             </div>
 
@@ -239,7 +239,7 @@ const AnalyseModal = ({ onClose, onSave }: AnalyseModalProps) => {
                 Retake
               </GlowButton>
               <GlowButton className="flex-1" onClick={handleConfirmSave} disabled={saving}>
-                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Check className="w-4 h-4 mr-1" /> Save</>}
+                {saving ? <CircleNotch className="w-4 h-4 animate-spin" /> : <><Check className="w-4 h-4 mr-1" /> Save</>}
               </GlowButton>
             </div>
           </div>
@@ -284,7 +284,7 @@ const AnalyseModal = ({ onClose, onSave }: AnalyseModalProps) => {
             <div className="flex gap-3">
               <GlowButton variant="secondary" className="flex-1" onClick={() => setStep("pick")}>Back</GlowButton>
               <GlowButton className="flex-1" onClick={handleManualSave} disabled={saving}>
-                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Check className="w-4 h-4 mr-1" /> Save</>}
+                {saving ? <CircleNotch className="w-4 h-4 animate-spin" /> : <><Check className="w-4 h-4 mr-1" /> Save</>}
               </GlowButton>
             </div>
           </div>
@@ -311,7 +311,7 @@ const MealSection = ({ meal, logs, onDelete }: {
           <span className="font-medium">{MEAL_LABELS[meal]}</span>
           {logs.length > 0 && <span className="text-xs text-muted-foreground">{total} kcal</span>}
         </div>
-        {open ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+        {open ? <CaretUp className="w-4 h-4 text-muted-foreground" /> : <CaretDown className="w-4 h-4 text-muted-foreground" />}
       </button>
 
       {open && (
@@ -323,7 +323,7 @@ const MealSection = ({ meal, logs, onDelete }: {
                 {log.photo_url
                   ? <img src={log.photo_url} className="w-10 h-10 rounded-xl object-cover flex-shrink-0" alt={log.food_name} />
                   : <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center flex-shrink-0">
-                      <Apple className="w-4 h-4 text-muted-foreground" />
+                      <Orange className="w-4 h-4 text-muted-foreground" />
                     </div>}
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate">{log.food_name}</p>
@@ -332,7 +332,7 @@ const MealSection = ({ meal, logs, onDelete }: {
                   </p>
                 </div>
                 <button onClick={() => onDelete(log.id)} className="p-1.5 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors">
-                  <Trash2 className="w-4 h-4" />
+                  <Trash className="w-4 h-4" />
                 </button>
               </div>
             ))}
@@ -393,7 +393,7 @@ const Diet = () => {
             <p className="text-sm text-muted-foreground">{new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</p>
           </div>
           <button onClick={() => setShowGoal(true)} className="p-2 rounded-xl hover:bg-muted transition-colors">
-            <Settings2 className="w-5 h-5 text-muted-foreground" />
+            <Sliders className="w-5 h-5 text-muted-foreground" />
           </button>
         </div>
 
@@ -441,9 +441,9 @@ const Diet = () => {
 
           {/* macros row */}
           <div className="grid grid-cols-4 gap-2 mt-4">
-            <MacroPill label="Protein" value={totals.protein} unit="g" color="bg-blue-500/10 text-blue-400" icon={Beef} />
-            <MacroPill label="Carbs" value={totals.carbs} unit="g" color="bg-amber-500/10 text-amber-400" icon={Wheat} />
-            <MacroPill label="Fats" value={totals.fats} unit="g" color="bg-rose-500/10 text-rose-400" icon={Droplets} />
+            <MacroPill label="Protein" value={totals.protein} unit="g" color="bg-blue-500/10 text-blue-400" icon={Cow} />
+            <MacroPill label="Carbs" value={totals.carbs} unit="g" color="bg-amber-500/10 text-amber-400" icon={Grains} />
+            <MacroPill label="Fats" value={totals.fats} unit="g" color="bg-rose-500/10 text-rose-400" icon={Drop} />
             <MacroPill label="Fiber" value={totals.fiber} unit="g" color="bg-green-500/10 text-green-400" icon={Leaf} />
           </div>
         </GlassCard>
@@ -456,7 +456,7 @@ const Diet = () => {
         {/* meal sections */}
         {loading ? (
           <GlassCard className="h-32 flex items-center justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+            <CircleNotch className="w-6 h-6 animate-spin text-muted-foreground" />
           </GlassCard>
         ) : (
           MEAL_TYPES.map((meal) => (

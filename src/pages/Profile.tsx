@@ -15,7 +15,7 @@ import { SkeletonCard } from "@/components/pulse/SkeletonCard";
 import { useProgression } from "@/hooks/useProgression";
 import { useAchievements, ACHIEVEMENTS } from "@/hooks/useAchievements";
 import { supabase } from "@/integrations/supabase/client";
-import { User, Dumbbell, Target, MapPin, Calendar, Settings, LogOut, Camera, Loader2, Sparkles, Trophy } from "lucide-react";
+import { User, Barbell, Target, MapPin, Calendar, Gear, SignOut, Camera, CircleNotch, Sparkle, Trophy } from "@phosphor-icons/react";
 import { toast } from "sonner";
 
 interface ProfileData {
@@ -186,7 +186,7 @@ const Profile = () => {
               onClick={() => navigate("/settings")}
               className="p-2 rounded-xl hover:bg-muted transition-colors"
             >
-              <Settings className="w-6 h-6 text-muted-foreground" />
+              <Gear className="w-6 h-6 text-muted-foreground" />
             </button>
           }
         />
@@ -217,7 +217,7 @@ const Profile = () => {
                 disabled={uploadingAvatar}
                 className="absolute bottom-0 right-0 p-1.5 rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
               >
-                {uploadingAvatar ? <Loader2 className="w-3 h-3 animate-spin" /> : <Camera className="w-3 h-3" />}
+                {uploadingAvatar ? <CircleNotch className="w-3 h-3 animate-spin" /> : <Camera className="w-3 h-3" />}
               </button>
             </div>
 
@@ -259,7 +259,7 @@ const Profile = () => {
         {progression && (
           <GlassCard className="animate-slide-up" style={{ animationDelay: "150ms" }}>
             <div className="flex items-center gap-2 mb-3">
-              <Sparkles className="w-4 h-4 text-primary" />
+              <Sparkle className="w-4 h-4 text-primary" />
               <h3 className="text-sm font-medium text-muted-foreground">XP Progress</h3>
             </div>
             <XPBar
@@ -324,7 +324,7 @@ const Profile = () => {
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-lg bg-primary/10">
-                <Dumbbell className="w-5 h-5 text-primary" />
+                <Barbell className="w-5 h-5 text-primary" />
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Fitness Level</p>
@@ -367,7 +367,7 @@ const Profile = () => {
         {/* Logout */}
         <GlassCard hover onClick={handleLogout} className="animate-slide-up cursor-pointer" style={{ animationDelay: "400ms" }}>
           <div className="flex items-center gap-3 text-destructive">
-            <LogOut className="w-5 h-5" />
+            <SignOut className="w-5 h-5" />
             <span className="font-medium">Log Out</span>
           </div>
         </GlassCard>

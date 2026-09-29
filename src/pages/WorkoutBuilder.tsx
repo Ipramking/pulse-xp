@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/pulse/PageHeader";
 import { PageAmbient } from "@/components/pulse/PageAmbient";
 import { SectionLabel } from "@/components/pulse/SectionLabel";
 import { supabase } from "@/integrations/supabase/client";
-import { Plus, Trash2, GripVertical, Search, Dumbbell, Save, Play } from "lucide-react";
+import { Plus, Trash, DotsSixVertical, MagnifyingGlass, Barbell, FloppyDisk, Play } from "@phosphor-icons/react";
 import { toast } from "sonner";
 
 interface ExerciseItem {
@@ -178,7 +178,7 @@ const WorkoutBuilder = () => {
         {/* Exercise Search */}
         <GlassCard className="animate-slide-up" style={{ animationDelay: "100ms" }}>
           <h3 className="font-medium mb-3 flex items-center gap-2">
-            <Search className="w-4 h-4" />
+            <MagnifyingGlass className="w-4 h-4" />
             Add Exercises
           </h3>
           <div className="relative">
@@ -206,7 +206,7 @@ const WorkoutBuilder = () => {
                       <img src={exercise.gif_url} alt={exercise.exercise_name} className="w-10 h-10 rounded-lg object-cover" />
                     ) : (
                       <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                        <Dumbbell className="w-5 h-5 text-primary" />
+                        <Barbell className="w-5 h-5 text-primary" />
                       </div>
                     )}
                     <span>{exercise.exercise_name}</span>
@@ -246,7 +246,7 @@ const WorkoutBuilder = () => {
 
           {exercises.length === 0 ? (
             <GlassCard className="text-center py-8">
-              <Dumbbell className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
+              <Barbell className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
               <p className="text-muted-foreground">No exercises yet</p>
               <p className="text-sm text-muted-foreground">Search above to add exercises</p>
             </GlassCard>
@@ -255,7 +255,7 @@ const WorkoutBuilder = () => {
               <GlassCard key={exercise.id} className="relative">
                 <div className="flex items-start gap-3">
                   <div className="flex items-center gap-2 text-muted-foreground">
-                    <GripVertical className="w-4 h-4" />
+                    <DotsSixVertical className="w-4 h-4" />
                     <span className="text-sm font-medium">{index + 1}</span>
                   </div>
 
@@ -307,7 +307,7 @@ const WorkoutBuilder = () => {
                     onClick={() => removeExercise(exercise.id)}
                     className="p-2 rounded-lg hover:bg-destructive/10 text-destructive transition-colors"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash className="w-4 h-4" />
                   </button>
                 </div>
               </GlassCard>
@@ -324,7 +324,7 @@ const WorkoutBuilder = () => {
               onClick={saveWorkout}
               loading={saving}
             >
-              <Save className="w-4 h-4 mr-2" />
+              <FloppyDisk className="w-4 h-4 mr-2" />
               Save
             </GlowButton>
             <GlowButton className="flex-1" onClick={startWorkout}>

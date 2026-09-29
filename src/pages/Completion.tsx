@@ -5,7 +5,7 @@ import { AchievementBadge } from "@/components/pulse/AchievementBadge";
 import { GlassCard } from "@/components/pulse/GlassCard";
 import { ShareWorkoutModal } from "@/components/pulse/ShareWorkoutModal";
 import { Achievement } from "@/hooks/useAchievements";
-import { Share2, Home, Dumbbell, Clock, Zap, TrendingUp, Trophy } from "lucide-react";
+import { ShareNetwork, House, Barbell, Clock, Lightning, TrendUp, Trophy } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 interface CompletionState {
@@ -108,7 +108,7 @@ const Completion = () => {
         )}>
           <GlassCard className="!p-4 text-center">
             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center mx-auto mb-2">
-              <Dumbbell className="w-4 h-4 text-primary" />
+              <Barbell className="w-4 h-4 text-primary" />
             </div>
             <p className="text-2xl font-bold">{state.exercises}</p>
             <p className="text-xs text-muted-foreground">Exercises</p>
@@ -130,7 +130,7 @@ const Completion = () => {
           )}>
             <GlassCard glow className="text-center space-y-3">
               <div className="flex items-center justify-center gap-2">
-                <Zap className="w-5 h-5 text-amber-400" />
+                <Lightning className="w-5 h-5 text-amber-400" />
                 <span className="text-4xl font-bold text-primary">+{state.xpEarned}</span>
                 <span className="text-lg text-muted-foreground font-medium">XP</span>
               </div>
@@ -139,7 +139,7 @@ const Completion = () => {
                 <div className="space-y-1 pt-1 border-t border-border/50">
                   {state.xpBreakdown.map((item, i) => (
                     <div key={i} className="flex items-center gap-2 text-xs text-muted-foreground justify-center">
-                      <TrendingUp className="w-3 h-3 text-primary/60 flex-shrink-0" />
+                      <TrendUp className="w-3 h-3 text-primary/60 flex-shrink-0" />
                       <span>{item}</span>
                     </div>
                   ))}
@@ -181,10 +181,10 @@ const Completion = () => {
           showXP ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
         )}>
           <GlowButton variant="secondary" className="flex-1" onClick={() => setShareModalOpen(true)}>
-            <Share2 className="w-4 h-4 mr-2" /> Share
+            <ShareNetwork className="w-4 h-4 mr-2" /> Share
           </GlowButton>
           <GlowButton className="flex-1" onClick={() => navigate("/home", { replace: true })}>
-            <Home className="w-4 h-4 mr-2" /> Home
+            <House className="w-4 h-4 mr-2" /> Home
           </GlowButton>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { ButtonHTMLAttributes, forwardRef } from "react";
-import { Loader2 } from "lucide-react";
+import { CircleNotch } from "@phosphor-icons/react";
 
 interface GlowButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "secondary" | "ghost" | "outline" | "danger";
@@ -44,7 +44,7 @@ export const GlowButton = forwardRef<HTMLButtonElement, GlowButtonProps>(
         </span>
         {loading && (
           <span className="absolute inset-0 flex items-center justify-center z-10">
-            <Loader2 className="w-5 h-5 animate-spin" />
+            <CircleNotch className="w-5 h-5 animate-spin" />
           </span>
         )}
       </button>

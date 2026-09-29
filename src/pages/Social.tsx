@@ -21,10 +21,10 @@ import { useFriends } from "@/hooks/useFriends";
 import { useLeaderboard } from "@/hooks/useLeaderboard";
 import { useChallenges } from "@/hooks/useChallenges";
 import {
-  Trophy, Users, Target, UserPlus, Check, X, Flame, Medal,
-  Crown, Loader2, Plus, Calendar, Bell, Share2, Globe, Lock,
-  ChevronRight, MoreVertical, Trash2,
-} from "lucide-react";
+  Trophy, Users, Target, UserPlus, Check, X, Fire, Medal,
+  Crown, CircleNotch, Plus, Calendar, Bell, ShareNetwork, Globe, Lock,
+  CaretRight, DotsThreeVertical, Trash,
+} from "@phosphor-icons/react";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { format, addDays, startOfWeek, isAfter } from "date-fns";
@@ -259,7 +259,7 @@ const Social = () => {
                           <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
                             <span>{entry.workoutCount} workouts</span>
                             <span>·</span>
-                            <Flame className="w-3 h-3 text-primary" />
+                            <Fire className="w-3 h-3 text-primary" />
                             <span>{entry.currentStreak}d</span>
                           </div>
                         </div>
@@ -321,7 +321,7 @@ const Social = () => {
                               <p className="font-semibold text-sm truncate">{u.displayName}</p>
                               <p className="text-xs text-muted-foreground">Tap to view profile</p>
                             </div>
-                            <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                            <CaretRight className="w-4 h-4 text-muted-foreground" />
                           </button>
                         ))}
                       </div>
@@ -444,7 +444,7 @@ const Social = () => {
 
                     <div className="grid grid-cols-2 gap-3 w-full">
                       <GlassCard className="!p-3 text-center">
-                        <Flame className="w-4 h-4 mx-auto text-primary mb-1" />
+                        <Fire className="w-4 h-4 mx-auto text-primary mb-1" />
                         <p className="text-lg font-bold">{profilePreview.currentStreak ?? 0}</p>
                         <p className="text-xs text-muted-foreground">Day Streak</p>
                       </GlassCard>
@@ -472,7 +472,7 @@ const Social = () => {
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <GlowButton variant="secondary" className="px-3">
-                              <MoreVertical className="w-4 h-4" />
+                              <DotsThreeVertical className="w-4 h-4" />
                             </GlowButton>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
@@ -483,7 +483,7 @@ const Social = () => {
                                 if (f) { removeFriend(f.id); setProfilePreview(null); }
                               }}
                             >
-                              <Trash2 className="w-4 h-4 mr-2" /> Unfriend
+                              <Trash className="w-4 h-4 mr-2" /> Unfriend
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -554,7 +554,7 @@ const Social = () => {
                             </span>
                           )}
                           <div className="flex items-center gap-1 text-xs">
-                            <Flame className={cn("w-3 h-3", streakColor)} />
+                            <Fire className={cn("w-3 h-3", streakColor)} />
                             <span className={cn("font-semibold", streakColor)}>{friend.currentStreak ?? 0}</span>
                           </div>
                           <div className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -564,7 +564,7 @@ const Social = () => {
                         </div>
                       </div>
 
-                      <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:translate-x-0.5 transition-transform flex-shrink-0" />
+                      <CaretRight className="w-4 h-4 text-muted-foreground group-hover:translate-x-0.5 transition-transform flex-shrink-0" />
                     </button>
                   );
                 })}
@@ -732,7 +732,7 @@ const Social = () => {
                             {ch.isCreator && ch.shareCode && (
                               <button onClick={() => copyShareLink(ch.shareCode!)}
                                 className="min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg hover:bg-muted text-muted-foreground transition-colors">
-                                <Share2 className="w-3.5 h-3.5" />
+                                <ShareNetwork className="w-3.5 h-3.5" />
                               </button>
                             )}
                             {ch.isCreator

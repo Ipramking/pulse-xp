@@ -1,6 +1,6 @@
 import { useState, forwardRef } from "react";
 import { GlowButton } from "./GlowButton";
-import { Home, User, Sparkles, Navigation, X } from "lucide-react";
+import { House, User, Sparkle, NavigationArrow, X } from "@phosphor-icons/react";
 
 interface TutorialProps {
   onComplete: () => void;
@@ -10,17 +10,17 @@ const steps = [
   {
     title: "Welcome to PULSE!",
     description: "Your personal AI-powered fitness companion. Let's show you around.",
-    icon: Sparkles,
+    icon: Sparkle,
   },
   {
     title: "Your Dashboard",
     description: "Generate workouts for morning, afternoon, or night. Track your daily streak and progress here.",
-    icon: Home,
+    icon: House,
   },
   {
     title: "Earn XP & Level Up",
     description: "Complete workouts to earn XP. Build streaks for bonus XP and unlock achievements!",
-    icon: Sparkles,
+    icon: Sparkle,
   },
   {
     title: "Personalize Your Experience",
@@ -30,7 +30,7 @@ const steps = [
   {
     title: "Navigate with Ease",
     description: "Use the bottom navigation to access Home, Calendar, Progress, and Profile.",
-    icon: Navigation,
+    icon: NavigationArrow,
   },
 ];
 

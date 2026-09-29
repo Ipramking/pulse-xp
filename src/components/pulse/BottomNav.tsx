@@ -1,12 +1,12 @@
 import { forwardRef } from "react";
 import { cn } from "@/lib/utils";
-import { Home, BarChart2, User, Users, UtensilsCrossed } from "lucide-react";
+import { House, ChartBar, User, Users, ForkKnife } from "@phosphor-icons/react";
 import { Link, useLocation } from "react-router-dom";
 
 const navItems = [
-  { icon: Home, label: "Home", path: "/home" },
-  { icon: BarChart2, label: "Progress", path: "/progress" },
-  { icon: UtensilsCrossed, label: "Diet", path: "/diet" },
+  { icon: House, label: "Home", path: "/home" },
+  { icon: ChartBar, label: "Progress", path: "/progress" },
+  { icon: ForkKnife, label: "Diet", path: "/diet" },
   { icon: Users, label: "Social", path: "/social" },
   { icon: User, label: "Profile", path: "/profile" },
 ];
@@ -31,7 +31,7 @@ export const BottomNav = forwardRef<HTMLElement, object>((_, ref) => {
               )}
             >
               <div className={cn("relative", isActive && "animate-scale-in")}>
-                <Icon className="w-6 h-6" />
+                <Icon className="w-6 h-6" weight={isActive ? "fill" : "duotone"} />
                 {isActive && (
                   <div className="absolute inset-0 bg-primary/30 blur-lg -z-10" />
                 )}

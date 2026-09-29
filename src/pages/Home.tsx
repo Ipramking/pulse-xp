@@ -16,7 +16,7 @@ import { useProgression } from "@/hooks/useProgression";
 import { supabase } from "@/integrations/supabase/client";
 import { WorkoutCard } from "@/components/pulse/WorkoutCard";
 import { PageAmbient } from "@/components/pulse/PageAmbient";
-import { Dumbbell, Flame, Calendar, History, BedDouble, User, Plus } from "lucide-react";
+import { Barbell, Fire, Calendar, ClockCounterClockwise, Bed, User, Plus } from "@phosphor-icons/react";
 import { toast } from "sonner";
 
 interface Workout {
@@ -316,7 +316,7 @@ const Home = () => {
         <GlassCard className="flex items-center gap-4 animate-slide-up mystical-glow mystical-glow-primary" style={{ animationDelay: "100ms" }}>
           <ProgressRing progress={Math.min(streak * 14.28, 100)} size={80}>
             <div className="text-center relative z-10">
-              <Flame className="w-5 h-5 text-primary mx-auto animate-pulse" />
+              <Fire className="w-5 h-5 text-primary mx-auto animate-pulse" />
               <span className="text-lg font-bold">{streak}</span>
             </div>
           </ProgressRing>
@@ -337,7 +337,7 @@ const Home = () => {
               onClick={() => navigate("/history")}
               className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-muted/50 hover:bg-muted active:scale-95 transition-all"
             >
-              <History className="w-4 h-4 text-muted-foreground" />
+              <ClockCounterClockwise className="w-4 h-4 text-muted-foreground" />
             </button>
           </div>
         </GlassCard>
@@ -366,7 +366,7 @@ const Home = () => {
 
           {isRestDay && !generatedOnRestDay && !currentWorkout ? (
             <GlassCard className="text-center py-8">
-              <BedDouble className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+              <Bed className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
               <h3 className="text-lg font-semibold mb-2">Time to Recover</h3>
               <p className="text-sm text-muted-foreground mb-4 max-w-xs mx-auto">
                 Rest days are crucial for muscle recovery and growth. Stay hydrated and get good sleep!
@@ -396,7 +396,7 @@ const Home = () => {
             <WorkoutCard workout={currentWorkout} />
           ) : (
             <GlassCard className="text-center py-8">
-              <Dumbbell className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+              <Barbell className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
               <p className="text-muted-foreground mb-4">No {currentSlot} workout yet</p>
               <div className="flex gap-3 justify-center">
                 <GlowButton onClick={() => openGenerationDialog(currentSlot)}>Generate Workout</GlowButton>

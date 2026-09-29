@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { Star } from "lucide-react";
+import { Star } from "@phosphor-icons/react";
 
 interface LevelBadgeProps {
   level: number;

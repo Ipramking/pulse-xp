@@ -4,10 +4,10 @@ import { GlassCard } from "./GlassCard";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import {
-  Target, Flame, Sparkles, Check, Dumbbell,
-  Clock, Zap, Sun, Moon, TrendingUp, UtensilsCrossed,
-  Droplets, Trophy,
-} from "lucide-react";
+  Target, Fire, Sparkle, Check, Barbell,
+  Clock, Lightning, Sun, Moon, TrendUp, ForkKnife,
+  Drop, Trophy,
+} from "@phosphor-icons/react";
 import { startOfWeek, endOfWeek, format, getDayOfYear, getWeek, getYear } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -63,7 +63,7 @@ const WEEKLY_GOAL_POOL: GoalDef[] = [
     target: (c) => c.preferredDaysCount,
     current: (c) => c.workoutsThisWeek,
     unit: "workouts",
-    icon: Dumbbell,
+    icon: Barbell,
     color: "cyan",
   },
   {
@@ -74,7 +74,7 @@ const WEEKLY_GOAL_POOL: GoalDef[] = [
     target: () => 3,
     current: (c) => c.workoutsThisWeek,
     unit: "workouts",
-    icon: Dumbbell,
+    icon: Barbell,
     color: "cyan",
   },
   {
@@ -85,7 +85,7 @@ const WEEKLY_GOAL_POOL: GoalDef[] = [
     target: () => 5,
     current: (c) => c.workoutsThisWeek,
     unit: "workouts",
-    icon: Dumbbell,
+    icon: Barbell,
     color: "cyan",
   },
   {
@@ -96,7 +96,7 @@ const WEEKLY_GOAL_POOL: GoalDef[] = [
     target: () => 300,
     current: (c) => c.xpThisWeek,
     unit: "XP",
-    icon: Sparkles,
+    icon: Sparkle,
     color: "amber",
   },
   {
@@ -107,7 +107,7 @@ const WEEKLY_GOAL_POOL: GoalDef[] = [
     target: () => 500,
     current: (c) => c.xpThisWeek,
     unit: "XP",
-    icon: Sparkles,
+    icon: Sparkle,
     color: "amber",
   },
   {
@@ -118,7 +118,7 @@ const WEEKLY_GOAL_POOL: GoalDef[] = [
     target: () => 750,
     current: (c) => c.xpThisWeek,
     unit: "XP",
-    icon: Zap,
+    icon: Lightning,
     color: "amber",
   },
   {
@@ -140,7 +140,7 @@ const WEEKLY_GOAL_POOL: GoalDef[] = [
     target: () => 3,
     current: (c) => c.currentStreak,
     unit: "days",
-    icon: Flame,
+    icon: Fire,
     color: "orange",
   },
   {
@@ -151,7 +151,7 @@ const WEEKLY_GOAL_POOL: GoalDef[] = [
     target: () => 5,
     current: (c) => c.currentStreak,
     unit: "days",
-    icon: Flame,
+    icon: Fire,
     color: "orange",
   },
   {
@@ -162,7 +162,7 @@ const WEEKLY_GOAL_POOL: GoalDef[] = [
     target: () => 7,
     current: (c) => c.currentStreak,
     unit: "days",
-    icon: Flame,
+    icon: Fire,
     color: "orange",
   },
   {
@@ -217,7 +217,7 @@ const WEEKLY_GOAL_POOL: GoalDef[] = [
     target: () => 20,
     current: (c) => c.exercisesThisWeek,
     unit: "exercises",
-    icon: TrendingUp,
+    icon: TrendUp,
     color: "green",
   },
   {
@@ -228,7 +228,7 @@ const WEEKLY_GOAL_POOL: GoalDef[] = [
     target: () => 40,
     current: (c) => c.exercisesThisWeek,
     unit: "exercises",
-    icon: TrendingUp,
+    icon: TrendUp,
     color: "green",
   },
 ];
@@ -243,17 +243,17 @@ interface DailyGoalDef {
 }
 
 const DAILY_GOAL_POOL: DailyGoalDef[] = [
-  { id: "complete_workout", title: "Complete today's workout", description: "Finish your scheduled session", icon: Dumbbell, color: "cyan" },
-  { id: "log_meal", title: "Log a meal in Diet", description: "Track what you eat today", icon: UtensilsCrossed, color: "green" },
-  { id: "drink_water", title: "Stay hydrated", description: "Drink at least 8 glasses of water", icon: Droplets, color: "blue" },
+  { id: "complete_workout", title: "Complete today's workout", description: "Finish your scheduled session", icon: Barbell, color: "cyan" },
+  { id: "log_meal", title: "Log a meal in Diet", description: "Track what you eat today", icon: ForkKnife, color: "green" },
+  { id: "drink_water", title: "Stay hydrated", description: "Drink at least 8 glasses of water", icon: Drop, color: "blue" },
   { id: "morning_session", title: "Morning workout", description: "Train before noon today", icon: Sun, color: "yellow" },
   { id: "no_skip", title: "No excuses today", description: "Don't skip your session", icon: Target, color: "red" },
-  { id: "earn_50xp", title: "Earn 50 XP today", description: "Complete a workout to earn XP", icon: Zap, color: "amber" },
-  { id: "two_meals", title: "Log 2 meals", description: "Track both lunch and dinner", icon: UtensilsCrossed, color: "green" },
-  { id: "streak_protect", title: "Protect your streak", description: "Keep your streak alive today", icon: Flame, color: "orange" },
-  { id: "full_body", title: "Full body session", description: "Do a full-body workout today", icon: Dumbbell, color: "cyan" },
-  { id: "beat_yesterday", title: "Beat yesterday", description: "Work out longer than your last session", icon: TrendingUp, color: "violet" },
-  { id: "share_win", title: "Share your progress", description: "Share a completed workout today", icon: Sparkles, color: "pink" },
+  { id: "earn_50xp", title: "Earn 50 XP today", description: "Complete a workout to earn XP", icon: Lightning, color: "amber" },
+  { id: "two_meals", title: "Log 2 meals", description: "Track both lunch and dinner", icon: ForkKnife, color: "green" },
+  { id: "streak_protect", title: "Protect your streak", description: "Keep your streak alive today", icon: Fire, color: "orange" },
+  { id: "full_body", title: "Full body session", description: "Do a full-body workout today", icon: Barbell, color: "cyan" },
+  { id: "beat_yesterday", title: "Beat yesterday", description: "Work out longer than your last session", icon: TrendUp, color: "violet" },
+  { id: "share_win", title: "Share your progress", description: "Share a completed workout today", icon: Sparkle, color: "pink" },
   { id: "night_session", title: "Evening session", description: "Get a workout in after 6 PM", icon: Moon, color: "indigo" },
 ];
 

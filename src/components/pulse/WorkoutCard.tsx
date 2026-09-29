@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { GlassCard } from "@/components/pulse/GlassCard";
-import { Dumbbell, Check, ChevronRight } from "lucide-react";
+import { Barbell, Check, CaretRight } from "@phosphor-icons/react";
 
 interface Workout {
   id: string;
@@ -31,7 +31,7 @@ export const WorkoutCard = ({ workout, badge }: WorkoutCardProps) => {
           <div className={`p-3 rounded-xl ${workout.is_completed ? "bg-success/10" : "bg-primary/10"}`}>
             {workout.is_completed
               ? <Check className="w-6 h-6 text-success" />
-              : <Dumbbell className="w-6 h-6 text-primary" />}
+              : <Barbell className="w-6 h-6 text-primary" />}
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
@@ -49,7 +49,7 @@ export const WorkoutCard = ({ workout, badge }: WorkoutCardProps) => {
             </p>
           </div>
         </div>
-        {!workout.is_completed && <ChevronRight className="w-5 h-5 text-muted-foreground flex-shrink-0" />}
+        {!workout.is_completed && <CaretRight className="w-5 h-5 text-muted-foreground flex-shrink-0" />}
       </div>
     </GlassCard>
   );

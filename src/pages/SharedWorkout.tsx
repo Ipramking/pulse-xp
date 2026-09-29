@@ -6,7 +6,7 @@ import { GlassCard } from "@/components/pulse/GlassCard";
 import { GlowButton } from "@/components/pulse/GlowButton";
 import { PulseLogo } from "@/components/pulse/PulseLogo";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Flame, Clock, Trophy, Loader2 } from "lucide-react";
+import { Fire, Clock, Trophy, CircleNotch } from "@phosphor-icons/react";
 
 interface SharedWorkoutDetails {
   workout_title: string;
@@ -58,7 +58,7 @@ const SharedWorkout = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <CircleNotch className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
   }
@@ -139,7 +139,7 @@ const SharedWorkout = () => {
             <div className="flex-1">
               <p className="font-semibold">{workout.sharerName}</p>
               <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                <Flame className="w-4 h-4 text-orange-500" />
+                <Fire className="w-4 h-4 text-orange-500" />
                 <span>{workout.sharerStreak} day streak</span>
               </div>
             </div>

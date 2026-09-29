@@ -4,7 +4,7 @@ import { GlowButton } from "@/components/pulse/GlowButton";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Battery, Zap, Clock, Dumbbell, Activity, Brain, Scale, Waves } from "lucide-react";
+import { BatteryLow, Lightning, Clock, Barbell, Pulse, Brain, Scales, Waves } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 export interface WorkoutPreferences {
@@ -61,9 +61,9 @@ export const WorkoutGenerationDialog = ({
                         <Label className="text-sm font-medium text-zinc-300 uppercase tracking-wider">Intensity Level</Label>
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
                             {[
-                                { id: "light", label: "Light", icon: Battery },
-                                { id: "balanced", label: "Balanced", icon: Scale },
-                                { id: "hard", label: "Intense", icon: Zap },
+                                { id: "light", label: "Light", icon: BatteryLow },
+                                { id: "balanced", label: "Balanced", icon: Scales },
+                                { id: "hard", label: "Intense", icon: Lightning },
                             ].map((item) => {
                                 const isSelected = intensity === item.id;
                                 return (
@@ -141,9 +141,9 @@ export const WorkoutGenerationDialog = ({
                         <Label className="text-sm font-medium text-zinc-300 uppercase tracking-wider">Current State</Label>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                             {[
-                                { id: "energetic", icon: Zap, label: "Fresh" },
-                                { id: "neutral", icon: Activity, label: "Normal" },
-                                { id: "tired", icon: Battery, label: "Tired" },
+                                { id: "energetic", icon: Lightning, label: "Fresh" },
+                                { id: "neutral", icon: Pulse, label: "Normal" },
+                                { id: "tired", icon: BatteryLow, label: "Tired" },
                                 { id: "stressed", icon: Waves, label: "Stressed" },
                             ].map((item) => {
                                 const isSelected = mood === item.id;
@@ -174,5 +174,3 @@ export const WorkoutGenerationDialog = ({
         </Dialog>
     );
 };
-
-import { Sparkles } from "lucide-react";

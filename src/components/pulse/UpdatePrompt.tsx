@@ -1,6 +1,6 @@
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { useState, useEffect } from "react";
-import { RefreshCw, Sparkles, X, ChevronDown, ChevronUp } from "lucide-react";
+import { ArrowsClockwise, Sparkle, X, CaretDown, CaretUp } from "@phosphor-icons/react";
 import { APP_VERSION, WHATS_NEW, RELEASE_DATE } from "@/lib/version";
 
 export const UpdatePrompt = () => {
@@ -33,7 +33,7 @@ export const UpdatePrompt = () => {
         {/* Top bar */}
         <div className="flex items-center gap-3 p-4 pb-3">
           <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center">
-            <Sparkles className="w-5 h-5 text-primary" />
+            <Sparkle className="w-5 h-5 text-primary" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-sm">Update available — v{APP_VERSION}</p>
@@ -54,7 +54,7 @@ export const UpdatePrompt = () => {
           className="w-full flex items-center justify-between px-4 py-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
         >
           <span>What's new in this update</span>
-          {showWhatsNew ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          {showWhatsNew ? <CaretUp className="w-3.5 h-3.5" /> : <CaretDown className="w-3.5 h-3.5" />}
         </button>
 
         {showWhatsNew && (
@@ -74,7 +74,7 @@ export const UpdatePrompt = () => {
             onClick={() => updateServiceWorker(true)}
             className="flex-1 flex items-center justify-center gap-2 h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 active:scale-95 transition-all"
           >
-            <RefreshCw className="w-4 h-4" />
+            <ArrowsClockwise className="w-4 h-4" />
             Update Now
           </button>
           <button

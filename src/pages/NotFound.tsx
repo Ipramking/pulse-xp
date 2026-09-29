@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { GlowButton } from "@/components/pulse/GlowButton";
-import { Home, AlertTriangle } from "lucide-react";
+import { House, Warning } from "@phosphor-icons/react";
 import { supabase } from "@/integrations/supabase/client";
 
 const NotFound = () => {
@@ -28,7 +28,7 @@ const NotFound = () => {
 
       <div className="text-center space-y-6 animate-fade-in max-w-sm">
         <div className="w-20 h-20 rounded-2xl bg-muted flex items-center justify-center mx-auto border border-border/60">
-          <AlertTriangle className="w-9 h-9 text-muted-foreground" />
+          <Warning className="w-9 h-9 text-muted-foreground" />
         </div>
 
         <div className="space-y-2">
@@ -41,7 +41,7 @@ const NotFound = () => {
 
         <Link to="/home">
           <GlowButton className="w-full">
-            <Home className="w-4 h-4 mr-2" /> Back to Home
+            <House className="w-4 h-4 mr-2" /> Back to Home
           </GlowButton>
         </Link>
       </div>

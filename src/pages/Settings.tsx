@@ -10,10 +10,10 @@ import { PageAmbient } from "@/components/pulse/PageAmbient";
 import { SectionLabel } from "@/components/pulse/SectionLabel";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  User, Dumbbell, Bell, RotateCcw, ChevronRight,
-  Download, BellOff, Globe, Timer, Scale, Hammer, Volume2, VolumeX,
-  Trophy, AlertTriangle,
-} from "lucide-react";
+  User, Barbell, Bell, ArrowCounterClockwise, CaretRight,
+  DownloadSimple, BellSlash, Globe, Timer, Scales, Hammer, SpeakerHigh, SpeakerSlash,
+  Trophy, Warning,
+} from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -157,8 +157,8 @@ const Settings = () => {
         <div className="animate-slide-up" style={{ animationDelay: "100ms" }}>
           <SectionLabel>App</SectionLabel>
           <GlassCard hover onClick={() => navigate("/install")} className="cursor-pointer">
-            <SettingRow icon={Download} title="Install PULSE" subtitle="Add to your home screen">
-              <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+            <SettingRow icon={DownloadSimple} title="Install PULSE" subtitle="Add to your home screen">
+              <CaretRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
             </SettingRow>
           </GlassCard>
         </div>
@@ -171,11 +171,11 @@ const Settings = () => {
               <SettingRow icon={Hammer} title="Builder" subtitle="Custom workouts" />
             </GlassCard>
             <GlassCard hover onClick={() => navigate("/measurements")} className="cursor-pointer">
-              <SettingRow icon={Scale} iconColor="text-accent" title="Body" subtitle="Measurements" />
+              <SettingRow icon={Scales} iconColor="text-accent" title="Body" subtitle="Measurements" />
             </GlassCard>
             <GlassCard hover onClick={() => navigate("/leaderboard")} className="cursor-pointer col-span-2">
               <SettingRow icon={Trophy} iconColor="text-amber-400" title="Global Leaderboard" subtitle="See how you rank against everyone">
-                <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                <CaretRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
               </SettingRow>
             </GlassCard>
           </div>
@@ -185,8 +185,8 @@ const Settings = () => {
         <div className="animate-slide-up" style={{ animationDelay: "160ms" }}>
           <SectionLabel>Workout Preferences</SectionLabel>
           <GlassCard hover onClick={() => navigate("/onboarding")} className="cursor-pointer">
-            <SettingRow icon={Dumbbell} title="Update Preferences" subtitle="Fitness level, goals, location">
-              <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+            <SettingRow icon={Barbell} title="Update Preferences" subtitle="Fitness level, goals, location">
+              <CaretRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
             </SettingRow>
           </GlassCard>
         </div>
@@ -215,7 +215,7 @@ const Settings = () => {
           <SectionLabel>Audio Coaching</SectionLabel>
           <GlassCard>
             <SettingRow
-              icon={audioSupported ? Volume2 : VolumeX}
+              icon={audioSupported ? SpeakerHigh : SpeakerSlash}
               iconColor={audioSupported ? "text-primary" : "text-muted-foreground"}
               title="Voice coaching"
               subtitle={audioSupported ? "Announcements during workouts" : "Not supported in this browser"}
@@ -249,7 +249,7 @@ const Settings = () => {
           <SectionLabel>Notifications</SectionLabel>
           <GlassCard>
             <SettingRow
-              icon={isSupported ? Bell : BellOff}
+              icon={isSupported ? Bell : BellSlash}
               iconColor={isSupported ? "text-primary" : "text-muted-foreground"}
               title="Workout reminders"
               subtitle={isSupported ? "Get notified on workout days" : "Not supported in this browser"}
@@ -267,12 +267,12 @@ const Settings = () => {
               <AlertDialogTrigger asChild>
                 <button className="w-full">
                   <SettingRow
-                    icon={RotateCcw}
+                    icon={ArrowCounterClockwise}
                     iconColor="text-destructive"
                     title="Clear this week's workouts"
                     subtitle="Removes unfinished workouts scheduled for this week"
                   >
-                    <AlertTriangle className="w-4 h-4 text-destructive flex-shrink-0" />
+                    <Warning className="w-4 h-4 text-destructive flex-shrink-0" />
                   </SettingRow>
                 </button>
               </AlertDialogTrigger>

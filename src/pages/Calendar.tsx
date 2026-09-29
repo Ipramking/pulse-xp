@@ -11,7 +11,7 @@ import { LevelBadge } from "@/components/pulse/LevelBadge";
 import { XPBar } from "@/components/pulse/XPBar";
 import { useProgression } from "@/hooks/useProgression";
 import { supabase } from "@/integrations/supabase/client";
-import { ChevronLeft, ChevronRight, BedDouble, Flame } from "lucide-react";
+import { CaretLeft, CaretRight, Bed, Fire } from "@phosphor-icons/react";
 
 interface WeekStats {
   totalWorkouts: number;
@@ -122,7 +122,7 @@ const Calendar = () => {
             onClick={() => setWeekOffset((o) => o - 1)}
             className="p-2 rounded-xl hover:bg-muted transition-colors"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <CaretLeft className="w-5 h-5" />
           </button>
           <span className="font-medium">{getWeekLabel()}</span>
           <button
@@ -130,7 +130,7 @@ const Calendar = () => {
             disabled={weekOffset === 0}
             className="p-2 rounded-xl hover:bg-muted transition-colors disabled:opacity-30"
           >
-            <ChevronRight className="w-5 h-5" />
+            <CaretRight className="w-5 h-5" />
           </button>
         </div>
 
@@ -149,7 +149,7 @@ const Calendar = () => {
           <div className="grid grid-cols-3 gap-4 text-center">
             <div>
               <div className="flex items-center justify-center mb-1">
-                <Flame className="w-5 h-5 text-primary" />
+                <Fire className="w-5 h-5 text-primary" />
               </div>
               <p className="text-2xl font-bold text-foreground">{weekStats.totalWorkouts}</p>
               <p className="text-xs text-muted-foreground">Workouts</p>
@@ -163,7 +163,7 @@ const Calendar = () => {
             </div>
             <div>
               <div className="flex items-center justify-center mb-1">
-                <BedDouble className="w-5 h-5 text-muted-foreground" />
+                <Bed className="w-5 h-5 text-muted-foreground" />
               </div>
               <p className="text-2xl font-bold text-foreground">{weekStats.restDays}</p>
               <p className="text-xs text-muted-foreground">Rest Days</p>
@@ -182,7 +182,7 @@ const Calendar = () => {
             <span>Completed</span>
           </div>
           <div className="flex items-center gap-2">
-            <BedDouble className="w-4 h-4" />
+            <Bed className="w-4 h-4" />
             <span>Rest Day</span>
           </div>
         </div>

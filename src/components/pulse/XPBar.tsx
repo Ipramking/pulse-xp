@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { LevelBadge } from "./LevelBadge";
-import { Star } from "lucide-react";
+import { Star } from "@phosphor-icons/react";
 
 interface XPBarProps {
   currentXp: number;

@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Dumbbell, GripHorizontal, ListChecks, Maximize2, Minimize2, Play, Sparkles, X } from "lucide-react";
+import { CaretDown, CaretUp, Barbell, DotsSix, ListChecks, ArrowsOut, ArrowsIn, Play, Sparkle, X } from "@phosphor-icons/react";
 import { useState, useEffect, useRef } from "react";
 import { GlassCard } from "./GlassCard";
 import { supabase } from "@/integrations/supabase/client";
@@ -54,7 +54,7 @@ function FloatingTutorial({ name, videoId, onClose }: { name: string; videoId: s
         <div className="flex items-center gap-3 px-4 py-3 border-b border-border flex-shrink-0">
           <button onClick={() => setExpanded(false)}
             className="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-muted active:scale-95 transition-all">
-            <Minimize2 className="w-5 h-5" />
+            <ArrowsIn className="w-5 h-5" />
           </button>
           <div className="flex-1 min-w-0">
             <p className="font-semibold truncate">{name}</p>
@@ -96,7 +96,7 @@ function FloatingTutorial({ name, videoId, onClose }: { name: string; videoId: s
         onPointerUp={onPointerUp}
         className="absolute top-0 left-0 right-0 h-6 flex items-center justify-center bg-gradient-to-b from-black/70 to-transparent cursor-grab active:cursor-grabbing"
       >
-        <GripHorizontal className="w-4 h-4 text-white/70" />
+        <DotsSix className="w-4 h-4 text-white/70" />
       </div>
 
       {/* Controls */}
@@ -105,7 +105,7 @@ function FloatingTutorial({ name, videoId, onClose }: { name: string; videoId: s
           onClick={() => setExpanded(true)}
           className="w-6 h-6 flex items-center justify-center rounded-md bg-black/60 hover:bg-black/80 text-white active:scale-95 transition-all"
         >
-          <Maximize2 className="w-3 h-3" />
+          <ArrowsOut className="w-3 h-3" />
         </button>
         <button
           onClick={onClose}
@@ -176,8 +176,8 @@ export const ExerciseInfo = ({ name, description, instructions, benefits, gifUrl
         >
           <span className="text-sm font-medium text-foreground">How to do {name}</span>
           {isExpanded
-            ? <ChevronUp className="w-4 h-4 text-muted-foreground" />
-            : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+            ? <CaretUp className="w-4 h-4 text-muted-foreground" />
+            : <CaretDown className="w-4 h-4 text-muted-foreground" />}
         </button>
 
         {isExpanded && (
@@ -226,7 +226,7 @@ export const ExerciseInfo = ({ name, description, instructions, benefits, gifUrl
             {description && (
               <div className="flex gap-3">
                 <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Dumbbell className="w-4 h-4 text-primary" />
+                  <Barbell className="w-4 h-4 text-primary" />
                 </div>
                 <div>
                   <p className="text-xs font-medium text-muted-foreground mb-1">What is it?</p>
@@ -265,7 +265,7 @@ export const ExerciseInfo = ({ name, description, instructions, benefits, gifUrl
             {benefits && (
               <div className="flex gap-3">
                 <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-green-500/10 flex items-center justify-center">
-                  <Sparkles className="w-4 h-4 text-green-500" />
+                  <Sparkle className="w-4 h-4 text-green-500" />
                 </div>
                 <div>
                   <p className="text-xs font-medium text-muted-foreground mb-1">Benefits</p>

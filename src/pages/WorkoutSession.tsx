@@ -10,7 +10,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAchievements } from "@/hooks/useAchievements";
 import { useAudioCoaching } from "@/hooks/useAudioCoaching";
 import { calculateWorkoutXp } from "@/hooks/useProgression";
-import { ArrowLeft, Play, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Play, CheckCircle } from "@phosphor-icons/react";
 import { TimeSlot } from "@/components/pulse/TimeSlotIndicator";
 
 interface Exercise {
@@ -543,7 +543,7 @@ const WorkoutSession = () => {
                         : "bg-muted text-muted-foreground"
                       }`}
                   >
-                    {completed ? <CheckCircle2 className="w-4 h-4" /> : i + 1}
+                    {completed ? <CheckCircle className="w-4 h-4" /> : i + 1}
                   </div>
                 ))}
               </div>

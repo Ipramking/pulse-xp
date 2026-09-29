@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { GlowButton } from "@/components/pulse/GlowButton";
 import { GlassCard } from "@/components/pulse/GlassCard";
 import { useShareWorkout, SharedWorkoutData } from "@/hooks/useShareWorkout";
-import { Copy, Share2, Check, Loader2 } from "lucide-react";
+import { Copy, ShareNetwork, Check, CircleNotch } from "@phosphor-icons/react";
 
 interface ShareWorkoutModalProps {
   open: boolean;
@@ -83,12 +83,12 @@ export const ShareWorkoutModal = ({ open, onOpenChange, workoutData }: ShareWork
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  <CircleNotch className="w-4 h-4 mr-2 animate-spin" />
                   Creating link...
                 </>
               ) : (
                 <>
-                  <Share2 className="w-4 h-4 mr-2" />
+                  <ShareNetwork className="w-4 h-4 mr-2" />
                   Generate Share Link
                 </>
               )}
@@ -106,7 +106,7 @@ export const ShareWorkoutModal = ({ open, onOpenChange, workoutData }: ShareWork
               
               {"share" in navigator && (
                 <GlowButton className="w-full" onClick={handleNativeShare}>
-                  <Share2 className="w-4 h-4 mr-2" />
+                  <ShareNetwork className="w-4 h-4 mr-2" />
                   Share
                 </GlowButton>
               )}
