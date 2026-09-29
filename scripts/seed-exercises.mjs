@@ -3,14 +3,22 @@
  * • GIFs      → GIPHY API (free, no billing)
  * • Tutorials → YouTube Data API v3
  * Safe to re-run — skips already-complete rows.
+ *
+ * Requires env vars (never hardcode credentials here):
+ *   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GIPHY_KEY, YOUTUBE_KEY
  */
 
 import { createClient } from "@supabase/supabase-js";
 
-const SUPABASE_URL    = "https://ovxqyyjfhtzqhgrhbscc.supabase.co";
-const SUPABASE_KEY    = "REDACTED";
-const GIPHY_KEY       = "REDACTED";
-const YOUTUBE_KEY     = "REDACTED";
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const GIPHY_KEY = process.env.GIPHY_KEY;
+const YOUTUBE_KEY = process.env.YOUTUBE_KEY;
+
+if (!SUPABASE_URL || !SUPABASE_KEY || !GIPHY_KEY || !YOUTUBE_KEY) {
+  console.error("Missing required env vars: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GIPHY_KEY, YOUTUBE_KEY");
+  process.exit(1);
+}
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 const sleep    = (ms) => new Promise((r) => setTimeout(r, ms));
