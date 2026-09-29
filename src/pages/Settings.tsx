@@ -97,7 +97,7 @@ const Settings = () => {
         toast.success("Push notifications enabled!");
       } else {
         toast.error(permission === "denied"
-          ? "Notifications are blocked — enable them in your browser settings."
+          ? "Notifications are blocked — enable them in your device/app settings."
           : "Failed to enable notifications. Please try again.");
       }
     } else {

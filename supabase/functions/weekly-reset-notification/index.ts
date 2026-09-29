@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getServiceAccountFromEnv, sendFcmNotification } from "../_shared/fcm.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -100,7 +101,44 @@ serve(async (req) => {
 
     console.log(`Sending notifications to ${subscriptions?.length || 0} subscribers`);
 
-    // Return reset info (can be used by frontend or for logging)
+    const fcmServiceAccount = getServiceAccountFromEnv();
+    let sent = 0;
+    let failed = 0;
+
+    for (const sub of subscriptions || []) {
+      if (sub.platform === "android") {
+        if (!fcmServiceAccount) { failed++; continue; }
+        try {
+          const result = await sendFcmNotification(fcmServiceAccount, sub.endpoint, { title: "🏆 Leaderboard Reset", body: message });
+          if (result.ok) sent++;
+          else {
+            if (result.invalid) await supabaseAdmin.from("push_subscriptions").delete().eq("id", sub.id);
+            failed++;
+          }
+        } catch {
+          failed++;
+        }
+        continue;
+      }
+
+      try {
+        const response = await fetch(sub.endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "TTL": "86400" },
+          body: JSON.stringify({ title: "🏆 Leaderboard Reset", body: message, icon: "/pwa-192.png", badge: "/pwa-192.png", data: { url: "/" } }),
+        });
+        if (response.ok || response.status === 201) sent++;
+        else {
+          if (response.status === 410 || response.status === 404) {
+            await supabaseAdmin.from("push_subscriptions").delete().eq("id", sub.id);
+          }
+          failed++;
+        }
+      } catch {
+        failed++;
+      }
+    }
+
     return new Response(
       JSON.stringify({
         success: true,
@@ -110,6 +148,8 @@ serve(async (req) => {
           displayName: topUserNames[userId] || "Anonymous",
           xp,
         })),
+        sent,
+        failed,
         subscriberCount: subscriptions?.length || 0,
         weekStart: weekStart.toISOString(),
       }),

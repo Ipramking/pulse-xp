@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./useAuth";
 import { VAPID_PUBLIC_KEY, isPushConfigured } from "@/lib/push-config";
+import { isNative, getNativePushPermission, registerNativePush, unregisterNativePush } from "@/services/nativePush";
 
 // Convert URL-safe base64 to Uint8Array
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
@@ -28,6 +29,14 @@ export const useNotifications = () => {
 
   useEffect(() => {
     const checkSupport = async () => {
+      if (isNative()) {
+        // Native: real background push goes through FCM, not the browser Push API
+        setIsSupported(true);
+        setPermission(await getNativePushPermission());
+        setIsSubscribed(localStorage.getItem("pushNotificationsEnabled") === "true");
+        return;
+      }
+
       const notificationSupport = "Notification" in window;
       const swSupport = "serviceWorker" in navigator;
       const pushSupport = "PushManager" in window;
@@ -56,6 +65,11 @@ export const useNotifications = () => {
 
   const requestPermission = useCallback(async (): Promise<boolean> => {
     if (!isSupported) return false;
+    if (isNative()) {
+      const result = await getNativePushPermission();
+      setPermission(result);
+      return result === "granted";
+    }
 
     try {
       const result = await Notification.requestPermission();
@@ -68,6 +82,16 @@ export const useNotifications = () => {
 
   const subscribeToPush = useCallback(async (): Promise<boolean> => {
     if (!isSupported || !user) return false;
+
+    if (isNative()) {
+      const registered = await registerNativePush(user.id);
+      if (registered) {
+        setIsSubscribed(true);
+        setPermission("granted");
+        localStorage.setItem("pushNotificationsEnabled", "true");
+      }
+      return registered;
+    }
 
     try {
       // Request browser permission first
@@ -90,6 +114,7 @@ export const useNotifications = () => {
           const subscriptionJson = subscription.toJSON();
           await supabase.from("push_subscriptions").upsert({
             user_id: user.id,
+            platform: "web",
             endpoint: subscriptionJson.endpoint!,
             p256dh: subscriptionJson.keys?.p256dh || "",
             auth: subscriptionJson.keys?.auth || "",
@@ -108,6 +133,13 @@ export const useNotifications = () => {
 
   const unsubscribeFromPush = useCallback(async (): Promise<boolean> => {
     if (!user) return false;
+
+    if (isNative()) {
+      await unregisterNativePush(user.id);
+      setIsSubscribed(false);
+      localStorage.removeItem("pushNotificationsEnabled");
+      return true;
+    }
 
     try {
       if (swRegistration) {
@@ -154,10 +186,12 @@ export const useNotifications = () => {
     [isSupported, permission]
   );
 
-  // Auto-subscribe if previously enabled
+  // Auto-subscribe if previously enabled. On native this re-registers on every
+  // launch (FCM tokens can rotate), so it isn't gated on isSubscribed there.
   useEffect(() => {
     const checkAutoSubscribe = async () => {
-      if (!user || !swRegistration || isSubscribed) return;
+      if (!user) return;
+      if (!isNative() && (!swRegistration || isSubscribed)) return;
 
       const enabled = localStorage.getItem("pushNotificationsEnabled") === "true";
       if (enabled && permission === "granted") {

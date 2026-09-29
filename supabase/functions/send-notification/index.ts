@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getServiceAccountFromEnv, sendFcmNotification } from "../_shared/fcm.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -69,6 +70,7 @@ serve(async (req) => {
     }
 
     const supabase = createClient(supabaseUrl, supabaseKey);
+    const fcmServiceAccount = getServiceAccountFromEnv();
 
     // Fetch all push subscriptions
     const { data: subscriptions, error: subError } = await supabase
@@ -78,7 +80,8 @@ serve(async (req) => {
         user_id,
         endpoint,
         p256dh,
-        auth
+        auth,
+        platform
       `);
 
     if (subError) {
@@ -162,6 +165,32 @@ serve(async (req) => {
         }
         title = "😴 Rest Day";
         body = "Today is your rest day. Recover and come back stronger!";
+      }
+
+      if (sub.platform === "android") {
+        if (!fcmServiceAccount) {
+          console.log(`Skipping Android push for ${sub.user_id}: FCM not configured`);
+          skipped++;
+          continue;
+        }
+        try {
+          const result = await sendFcmNotification(fcmServiceAccount, sub.endpoint, { title, body }, { url: "/" });
+          if (result.ok) {
+            sent++;
+            console.log(`FCM notification sent to user ${sub.user_id} (${notificationType}, tz: ${timezone})`);
+          } else if (result.invalid) {
+            await supabase.from("push_subscriptions").delete().eq("id", sub.id);
+            console.log(`Removed dead FCM token for user ${sub.user_id}`);
+            failed++;
+          } else {
+            console.error(`FCM send failed for ${sub.user_id}: ${result.error}`);
+            failed++;
+          }
+        } catch (pushError) {
+          console.error(`Error sending FCM push to ${sub.user_id}:`, pushError);
+          failed++;
+        }
+        continue;
       }
 
       const payload = JSON.stringify({

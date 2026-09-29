@@ -9,6 +9,7 @@ import { UpdatePrompt } from "@/components/pulse/UpdatePrompt";
 import { useNetworkStatus } from "@/hooks/useNetworkStatus";
 import { useSupabaseKeepAlive } from "@/hooks/useSupabaseKeepAlive";
 import { useAutoUpdate } from "@/hooks/useAutoUpdate";
+import { attachNativePushListeners, isNative } from "@/services/nativePush";
 import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import Splash from "./pages/Splash";
@@ -49,6 +50,10 @@ const OfflineRedirector = () => {
   useAutoUpdate(); // hard-reload when a new SW version takes control
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    attachNativePushListeners(); // no-op on web
+  }, []);
 
   useEffect(() => {
     if (!isOnline && location.pathname !== "/offline") {
@@ -92,7 +97,11 @@ const App = () => (
           <OfflineRedirector />
           <SessionWatcher />
           <OfflineIndicator />
-          <UpdatePrompt />
+          {/* Web/PWA-only: on native, useRegisterSW would register the Workbox
+              service worker inside the WebView and risk it intercepting
+              cross-origin fetches to Supabase (the exact bug hit on Mystry).
+              Native apps update via the Play Store / a new APK instead. */}
+          {!isNative() && <UpdatePrompt />}
           <Routes>
             <Route path="/" element={<Splash />} />
             <Route path="/auth" element={<Auth />} />
