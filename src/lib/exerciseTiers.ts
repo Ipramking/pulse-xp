@@ -66,14 +66,40 @@ export const ADVANCED_EXERCISES = [
   "Weighted Lunge", "Single Arm Row", "Snatch",
 ];
 
-/** Returns the allowed exercise pool for a given fitness level (progressive). */
-export function getExercisePool(fitnessLevel: string): string[] {
+/** Bodyweight skill-progression exercises, pulled from all three tiers above. */
+export const CALISTHENICS_EXERCISES = [
+  // foundations
+  "Push Up", "Knee Push Up", "Wall Push Up", "Plank", "Side Plank", "Hollow Hold",
+  "Superman", "Wall Sit", "Squat", "Lunge", "Glute Bridge", "Bird Dog", "Dead Bug",
+  // intermediate progressions
+  "Diamond Push Up", "Wide Push Up", "Decline Push Up", "Pike Push Up", "Pull Up",
+  "Chin Up", "Inverted Row", "Dip", "Hollow Rock", "V Up", "Hanging Knee Raise",
+  "Bear Crawl", "Crab Walk", "Plank Shoulder Tap", "Plank Hip Dip",
+  // advanced skills
+  "Pistol Squat", "Archer Push Up", "One Arm Push Up", "Handstand Push Up",
+  "L Sit", "Muscle Up", "Dragon Flag", "Front Lever", "Back Lever", "Ring Dip",
+  "Ring Push Up", "Toes To Bar", "Hanging Leg Raise", "Clapping Push Up",
+  "Typewriter Pull Up", "Archer Pull Up", "Handstand Walk", "Planche Push Up",
+  "Human Flag", "Ring Muscle Up", "Ring Row", "Front Lever Row", "Straddle Planche",
+];
+
+/** Returns the allowed exercise pool for a given fitness level (progressive),
+ * narrowed to bodyweight skill work when the user's goal/focus is calisthenics. */
+export function getExercisePool(fitnessLevel: string, goal?: string): string[] {
   const level = fitnessLevel?.toLowerCase() || "beginner";
+  let pool: string[];
   if (level === "advanced") {
-    return [...BEGINNER_EXERCISES, ...INTERMEDIATE_EXERCISES, ...ADVANCED_EXERCISES];
+    pool = [...BEGINNER_EXERCISES, ...INTERMEDIATE_EXERCISES, ...ADVANCED_EXERCISES];
+  } else if (level === "intermediate") {
+    pool = [...BEGINNER_EXERCISES, ...INTERMEDIATE_EXERCISES];
+  } else {
+    pool = [...BEGINNER_EXERCISES];
   }
-  if (level === "intermediate") {
-    return [...BEGINNER_EXERCISES, ...INTERMEDIATE_EXERCISES];
+
+  if (goal === "calisthenics") {
+    const calisthenicsPool = CALISTHENICS_EXERCISES.filter((name) => pool.includes(name));
+    if (calisthenicsPool.length > 0) return calisthenicsPool;
   }
-  return [...BEGINNER_EXERCISES];
+
+  return pool;
 }

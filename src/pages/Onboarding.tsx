@@ -6,7 +6,7 @@ import { PageAmbient } from "@/components/pulse/PageAmbient";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
-import { Dumbbell, Heart, Flame, Leaf, Target, Home, Building2, TreePine, ArrowRight, Check } from "lucide-react";
+import { Dumbbell, Heart, Flame, Leaf, Target, Home, Building2, TreePine, ArrowRight, Check, PersonStanding } from "lucide-react";
 
 type Step = "fitness" | "goal" | "location" | "days";
 
@@ -18,6 +18,7 @@ const fitnessLevels = [
 
 const workoutGoals = [
   { value: "strength", label: "Build Strength", description: "Get stronger & gain muscle", icon: Dumbbell, color: "text-primary", bg: "bg-primary/10" },
+  { value: "calisthenics", label: "Calisthenics", description: "Master bodyweight skills & control", icon: PersonStanding, color: "text-orange-400", bg: "bg-orange-500/10" },
   { value: "cardio", label: "Cardio & Endurance", description: "Improve stamina & heart health", icon: Heart, color: "text-rose-400", bg: "bg-rose-500/10" },
   { value: "flexibility", label: "Flexibility", description: "Move better & reduce injury", icon: Leaf, color: "text-green-400", bg: "bg-green-500/10" },
   { value: "weight_loss", label: "Weight Loss", description: "Burn calories & get lean", icon: Flame, color: "text-amber-400", bg: "bg-amber-500/10" },
@@ -108,7 +109,7 @@ const Onboarding = () => {
       setSaving(true);
       const { error } = await supabase.from("profiles").update({
         fitness_level: fitnessLevel as "beginner" | "intermediate" | "advanced",
-        workout_goal: goal as "strength" | "cardio" | "flexibility" | "weight_loss" | "general_fitness",
+        workout_goal: goal as "strength" | "calisthenics" | "cardio" | "flexibility" | "weight_loss" | "general_fitness",
         workout_location: location as "home" | "gym" | "outdoor",
         preferred_days: preferredDays,
         onboarding_completed: true,

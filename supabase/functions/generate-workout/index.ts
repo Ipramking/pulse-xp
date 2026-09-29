@@ -64,6 +64,11 @@ serve(async (req) => {
     if (intensity === "hard") intensityContext = "INTENSITY: HARD. High volume, supersets, or HIIT. RPE 8-9/10.";
     if (intensity === "balanced") intensityContext = "INTENSITY: MODERATE. Standard sets, good recovery. RPE 6-7/10.";
 
+    let goalContext = "";
+    if (goal === "calisthenics" || focus === "calisthenics") {
+      goalContext = "CALISTHENICS FOCUS: Prioritize bodyweight skill-progression exercises — push-up/pull-up/dip variations, static holds (plank, hollow hold, L-sit, wall handstand), and control work — over generic cardio drills. Frame benefits around building toward advanced skills (pistol squat, muscle-up, front lever, handstand push-up, planche) with sensible regressions for lower fitness levels.";
+    }
+
     let equipmentContext = "";
     if (location === "home") {
       equipmentContext = "LOCATION: HOME. **CRITICAL**: Use ONLY bodyweight exercises. NO dumbbells, barbells, machines, or gym equipment allowed. Examples: push-ups, squats, planks, lunges, burpees, mountain climbers.";
@@ -84,6 +89,7 @@ Context: TimeSlot=${timeSlot}, Duration=${duration}min.
 Preferences: ${intensityContext}
 Mood Adjustment: ${moodContext}
 ${equipmentContext}
+${goalContext}
 
 CRITICAL RULES:
 1. "difficulty": "beginner", "intermediate", "advanced".

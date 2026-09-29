@@ -29,6 +29,7 @@ interface ProfileData {
 
 const goalLabels: Record<string, string> = {
   strength: "Build Strength",
+  calisthenics: "Calisthenics",
   cardio: "Cardio & Endurance",
   flexibility: "Flexibility",
   weight_loss: "Weight Loss",

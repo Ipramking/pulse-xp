@@ -34,3 +34,6 @@ dist-ssr
 # Local tool config, not part of the project
 .claude/
 .agent/
+
+# Supabase CLI local cache
+supabase/.temp/

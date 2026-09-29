@@ -38,7 +38,7 @@ export const analyzeFood = async (imageBase64: string): Promise<FoodAnalysis | n
 export interface WorkoutPreferences {
   intensity: "light" | "balanced" | "hard";
   duration: number;
-  focus: "full_body" | "upper" | "lower" | "cardio" | "mobility";
+  focus: "full_body" | "upper" | "lower" | "cardio" | "mobility" | "calisthenics";
   mood: "energetic" | "tired" | "stressed" | "neutral";
 }
 
@@ -54,6 +54,7 @@ export interface WorkoutRequest {
 
 export const generateAIWorkout = async ({ userProfile, timeSlot, preferences }: WorkoutRequest) => {
   const level = userProfile?.fitness_level || "beginner";
+  const goal = preferences?.focus === "calisthenics" ? "calisthenics" : userProfile?.workout_goal;
 
   try {
     const { data, error } = await supabase.functions.invoke("generate-workout", {
@@ -62,7 +63,7 @@ export const generateAIWorkout = async ({ userProfile, timeSlot, preferences }: 
         preferences,
         // Progressive exercise pool for this fitness level — the server builds
         // the prompt but the tier list lives client-side in exerciseTiers.ts
-        allowedExercises: getExercisePool(level),
+        allowedExercises: getExercisePool(level, goal),
       },
     });
 

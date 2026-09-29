@@ -1,5 +1,5 @@
-import { ChevronDown, ChevronUp, Dumbbell, ListChecks, Play, Sparkles, X } from "lucide-react";
-import { useState, useEffect } from "react";
+import { ChevronDown, ChevronUp, Dumbbell, GripHorizontal, ListChecks, Maximize2, Minimize2, Play, Sparkles, X } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
 import { GlassCard } from "./GlassCard";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -11,34 +11,108 @@ interface ExerciseInfoProps {
   gifUrl?: string;
 }
 
-// ── In-app YouTube tutorial overlay ─────────────────────────────────────────
-function TutorialOverlay({ name, videoId, onClose }: { name: string; videoId: string; onClose: () => void }) {
-  const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`;
+const MINI_WIDTH = 176;
+const MINI_HEIGHT = 99; // 16:9
+const MINI_MARGIN = 12;
+const NAV_CLEARANCE = 96; // clears the fixed bottom nav
 
-  return (
-    <div className="fixed inset-0 z-[70] flex flex-col bg-background animate-fade-in"
-      style={{ paddingTop: "env(safe-area-inset-top)" }}>
-      {/* Header */}
-      <div className="flex items-center gap-3 px-4 py-3 border-b border-border flex-shrink-0">
-        <button onClick={onClose}
-          className="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-muted active:scale-95 transition-all">
-          <X className="w-5 h-5" />
-        </button>
-        <div className="flex-1 min-w-0">
-          <p className="font-semibold truncate">{name}</p>
-          <p className="text-xs text-muted-foreground">Workout paused · progress saved</p>
+// ── In-app YouTube tutorial: floats as a small draggable window by default,
+// like the mini-players other video/streaming apps use, and can expand to
+// full screen. Never navigates away from the app or the native YouTube app.
+function FloatingTutorial({ name, videoId, onClose }: { name: string; videoId: string; onClose: () => void }) {
+  const [expanded, setExpanded] = useState(false);
+  const [pos, setPos] = useState(() => ({
+    x: typeof window !== "undefined" ? window.innerWidth - MINI_WIDTH - MINI_MARGIN : MINI_MARGIN,
+    y: typeof window !== "undefined" ? window.innerHeight - MINI_HEIGHT - NAV_CLEARANCE : MINI_MARGIN,
+  }));
+  const dragState = useRef<{ dragging: boolean; offsetX: number; offsetY: number }>({ dragging: false, offsetX: 0, offsetY: 0 });
+
+  const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+
+  const clamp = (x: number, y: number) => ({
+    x: Math.min(Math.max(x, MINI_MARGIN), window.innerWidth - MINI_WIDTH - MINI_MARGIN),
+    y: Math.min(Math.max(y, MINI_MARGIN), window.innerHeight - MINI_HEIGHT - MINI_MARGIN),
+  });
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    (e.target as Element).setPointerCapture(e.pointerId);
+    dragState.current = { dragging: true, offsetX: e.clientX - pos.x, offsetY: e.clientY - pos.y };
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (!dragState.current.dragging) return;
+    setPos(clamp(e.clientX - dragState.current.offsetX, e.clientY - dragState.current.offsetY));
+  };
+  const onPointerUp = (e: React.PointerEvent) => {
+    dragState.current.dragging = false;
+    (e.target as Element).releasePointerCapture(e.pointerId);
+  };
+
+  if (expanded) {
+    return (
+      <div className="fixed inset-0 z-[70] flex flex-col bg-background animate-fade-in"
+        style={{ paddingTop: "env(safe-area-inset-top)" }}>
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-border flex-shrink-0">
+          <button onClick={() => setExpanded(false)}
+            className="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-muted active:scale-95 transition-all">
+            <Minimize2 className="w-5 h-5" />
+          </button>
+          <div className="flex-1 min-w-0">
+            <p className="font-semibold truncate">{name}</p>
+          </div>
+          <button onClick={onClose}
+            className="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-muted active:scale-95 transition-all">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+        <div className="flex-1 bg-black">
+          <iframe
+            src={embedUrl}
+            className="w-full h-full border-0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            title={`${name} tutorial`}
+          />
         </div>
       </div>
+    );
+  }
 
-      {/* Embedded YouTube video — works because we embed a specific video ID, not search */}
-      <div className="flex-1 bg-black">
-        <iframe
-          src={embedUrl}
-          className="w-full h-full border-0"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-          title={`${name} tutorial`}
-        />
+  return (
+    <div
+      className="fixed z-[70] rounded-xl overflow-hidden shadow-2xl border border-border bg-black animate-fade-in touch-none select-none"
+      style={{ left: pos.x, top: pos.y, width: MINI_WIDTH, height: MINI_HEIGHT }}
+    >
+      <iframe
+        src={embedUrl}
+        className="w-full h-full border-0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        title={`${name} tutorial`}
+      />
+
+      {/* Drag handle strip */}
+      <div
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        className="absolute top-0 left-0 right-0 h-6 flex items-center justify-center bg-gradient-to-b from-black/70 to-transparent cursor-grab active:cursor-grabbing"
+      >
+        <GripHorizontal className="w-4 h-4 text-white/70" />
+      </div>
+
+      {/* Controls */}
+      <div className="absolute top-0.5 right-0.5 flex items-center gap-0.5">
+        <button
+          onClick={() => setExpanded(true)}
+          className="w-6 h-6 flex items-center justify-center rounded-md bg-black/60 hover:bg-black/80 text-white active:scale-95 transition-all"
+        >
+          <Maximize2 className="w-3 h-3" />
+        </button>
+        <button
+          onClick={onClose}
+          className="w-6 h-6 flex items-center justify-center rounded-md bg-black/60 hover:bg-black/80 text-white active:scale-95 transition-all"
+        >
+          <X className="w-3.5 h-3.5" />
+        </button>
       </div>
     </div>
   );
@@ -205,7 +279,7 @@ export const ExerciseInfo = ({ name, description, instructions, benefits, gifUrl
 
       {/* In-app video overlay */}
       {showVideo && youtubeVideoId && (
-        <TutorialOverlay
+        <FloatingTutorial
           name={name}
           videoId={youtubeVideoId}
           onClose={() => setShowVideo(false)}

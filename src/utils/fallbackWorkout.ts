@@ -22,7 +22,7 @@ export const generateFallbackWorkout = (
     const settings = difficultySettings[level as keyof typeof difficultySettings] || difficultySettings.beginner;
 
     // Exercise pool
-    const exercises: Record<string, { name: string; type: string; isTime?: boolean }[]> = {
+    const exercises: Record<string, { name: string; type: string; isTime?: boolean; benefits?: string }[]> = {
         strength: [
             { name: "Push-ups", type: "upper" },
             { name: "Squats", type: "lower" },
@@ -30,6 +30,14 @@ export const generateFallbackWorkout = (
             { name: "Plank", type: "core", isTime: true },
             { name: "Glute Bridges", type: "lower" },
             { name: "Shoulder Taps", type: "upper" }
+        ],
+        calisthenics: [
+            { name: "Push Up", type: "upper", benefits: "Builds pressing strength through chest, shoulders, and triceps — the foundation for harder push-up progressions." },
+            { name: "Pull Up", type: "upper", benefits: "Builds back and grip strength, the single most important skill to progress toward a muscle-up." },
+            { name: "Dip", type: "upper", benefits: "Develops the tricep and chest strength needed for advanced pressing skills like the planche." },
+            { name: "Pistol Squat", type: "lower", benefits: "Builds unilateral leg strength, balance, and mobility far beyond what a regular squat offers." },
+            { name: "L Sit", type: "core", isTime: true, benefits: "Trains core compression and hip flexor strength required for holds like the front lever." },
+            { name: "Handstand Push Up", type: "upper", isTime: true, benefits: "Builds shoulder stability and overhead pressing strength — the base skill for a freestanding handstand." },
         ],
         cardio: [
             { name: "Jumping Jacks", type: "cardio" },
@@ -62,7 +70,7 @@ export const generateFallbackWorkout = (
         estimated_duration: ex.isTime ? 30 : settings.reps * 3,
         description: `A fundamental ${ex.type} exercise.`,
         instructions: "Focus on form and controlled breathing.",
-        benefits: `Improves ${ex.type} strength and stability.`
+        benefits: ex.benefits || `Improves ${ex.type} strength and stability.`
     }));
 
     const titles = {

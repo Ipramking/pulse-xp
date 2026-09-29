@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 export interface WorkoutPreferences {
     intensity: "light" | "balanced" | "hard";
     duration: number;
-    focus: "full_body" | "upper" | "lower" | "cardio" | "mobility";
+    focus: "full_body" | "upper" | "lower" | "cardio" | "mobility" | "calisthenics";
     mood: "energetic" | "tired" | "stressed" | "neutral";
 }
 
@@ -118,6 +118,7 @@ export const WorkoutGenerationDialog = ({
                                 { id: "lower", label: "Lower" },
                                 { id: "cardio", label: "Cardio" },
                                 { id: "mobility", label: "Mobility" },
+                                { id: "calisthenics", label: "Calisthenics" },
                             ].map((item) => (
                                 <button
                                     key={item.id}
