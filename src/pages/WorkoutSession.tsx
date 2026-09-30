@@ -12,6 +12,7 @@ import { useAudioCoaching } from "@/hooks/useAudioCoaching";
 import { calculateWorkoutXp } from "@/hooks/useProgression";
 import { ArrowLeft, Play, CheckCircle } from "@phosphor-icons/react";
 import { TimeSlot } from "@/components/pulse/TimeSlotIndicator";
+import { scheduleTimerNotification, cancelTimerNotification } from "@/services/nativeApp";
 
 interface Exercise {
   name: string;
@@ -95,6 +96,10 @@ const WorkoutSession = () => {
   const sessionRestoredRef = useRef(false);
   const completingRef = useRef(false);
   const lastAnnouncedCountdown = useRef<number | null>(null);
+  // A local notification scheduled to fire when the rest timer ends, so the
+  // user still gets pinged if they background the app mid-rest (e.g. to
+  // check their phone) instead of only relying on the in-app countdown.
+  const restNotificationId = useRef<number | null>(null);
 
   useEffect(() => {
     if (id) fetchWorkout();
@@ -238,6 +243,8 @@ const WorkoutSession = () => {
       setWorkoutState("rest");
       lastAnnouncedCountdown.current = null;
       audioCoaching.announceRest(restDuration);
+      scheduleTimerNotification("Rest's over 💪", "Back to it — next set is ready.", restDuration)
+        .then((id) => { restNotificationId.current = id; });
     } else {
       if (currentIndex < exercises.length - 1) {
         setTimer(restDuration);
@@ -245,6 +252,8 @@ const WorkoutSession = () => {
         setWorkoutState("rest");
         lastAnnouncedCountdown.current = null;
         audioCoaching.announceRest(restDuration);
+        scheduleTimerNotification("Rest's over 💪", "Time for your next exercise.", restDuration)
+          .then((id) => { restNotificationId.current = id; });
       } else {
         completeWorkout();
       }
@@ -253,6 +262,8 @@ const WorkoutSession = () => {
 
   const handleRestComplete = useCallback(() => {
     if (!exercise) return;
+    cancelTimerNotification(restNotificationId.current);
+    restNotificationId.current = null;
 
     if (currentSet < exercise.sets) {
       setCurrentSet((s) => s + 1);

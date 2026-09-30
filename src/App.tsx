@@ -14,6 +14,9 @@ import { useTheme } from "next-themes";
 import { useEffect, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import { CircleNotch } from "@phosphor-icons/react";
+import { ErrorBoundary } from "@/components/pulse/ErrorBoundary";
+import { requestNativeNotificationPermissions, scheduleDailyWorkoutReminder } from "@/services/nativeApp";
+import { App as CapacitorApp } from "@capacitor/app";
 // Splash and Auth are the entry funnel every session hits first, so they stay
 // in the main chunk. Everything past login is lazy-loaded per route to keep
 // the initial bundle small (this was previously a single ~1.5MB chunk).
@@ -79,6 +82,7 @@ const OfflineRedirector = () => {
 
   useEffect(() => {
     attachNativePushListeners(); // no-op on web
+    requestNativeNotificationPermissions().then(() => scheduleDailyWorkoutReminder());
   }, []);
 
   useEffect(() => {
@@ -88,6 +92,33 @@ const OfflineRedirector = () => {
       navigate(-1);
     }
   }, [isOnline, location.pathname, navigate]);
+
+  return null;
+};
+
+// ─── Native hardware back button ──────────────────────────────────────────────
+// Default Capacitor behavior exits the app on any back press. Instead: go back
+// within the SPA's own history when possible, and only minimize (never kill)
+// the app at a screen with nowhere left to go back to.
+const NativeBackButtonHandler = () => {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isNative()) return;
+
+    const listenerPromise = CapacitorApp.addListener("backButton", () => {
+      const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+      if (idx > 0) {
+        navigate(-1);
+      } else {
+        CapacitorApp.minimizeApp();
+      }
+    });
+
+    return () => {
+      listenerPromise.then((handle) => handle.remove());
+    };
+  }, [navigate]);
 
   return null;
 };
@@ -112,6 +143,41 @@ const SessionWatcher = () => {
   return null;
 };
 
+// ─── Routes, keyed by path so a crash on one screen resets on navigation ──────
+const AppRoutes = () => {
+  const location = useLocation();
+  return (
+    <ErrorBoundary key={location.pathname}>
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
+          <Route path="/" element={<Splash />} />
+          <Route path="/auth" element={<Auth />} />
+          <Route path="/install" element={<Install />} />
+          <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
+          <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+          <Route path="/workout/:id" element={<ProtectedRoute><WorkoutSession /></ProtectedRoute>} />
+          <Route path="/completion" element={<ProtectedRoute><Completion /></ProtectedRoute>} />
+          <Route path="/progress" element={<ProtectedRoute><Progress /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+          <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+          <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
+          <Route path="/calendar" element={<ProtectedRoute><Calendar /></ProtectedRoute>} />
+          <Route path="/workout-builder" element={<ProtectedRoute><WorkoutBuilder /></ProtectedRoute>} />
+          <Route path="/measurements" element={<ProtectedRoute><Measurements /></ProtectedRoute>} />
+          <Route path="/diet" element={<ProtectedRoute><Diet /></ProtectedRoute>} />
+          <Route path="/leaderboard" element={<ProtectedRoute><Leaderboard /></ProtectedRoute>} />
+          <Route path="/social" element={<ProtectedRoute><Social /></ProtectedRoute>} />
+          <Route path="/share/:shareCode" element={<SharedWorkout />} />
+          <Route path="/challenge/:shareCode" element={<SharedChallenge />} />
+          <Route path="/offline" element={<Offline />} />
+          <Route path="/apk" element={<ApkDownload />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+    </ErrorBoundary>
+  );
+};
+
 // ─── App ──────────────────────────────────────────────────────────────────────
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -123,38 +189,14 @@ const App = () => (
           <ThemeColorSync />
           <OfflineRedirector />
           <SessionWatcher />
+          <NativeBackButtonHandler />
           <OfflineIndicator />
           {/* Web/PWA-only: on native, useRegisterSW would register the Workbox
               service worker inside the WebView and risk it intercepting
               cross-origin fetches to Supabase (the exact bug hit on Mystry).
               Native apps update via the Play Store / a new APK instead. */}
           {!isNative() && <UpdatePrompt />}
-          <Suspense fallback={<RouteFallback />}>
-            <Routes>
-              <Route path="/" element={<Splash />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/install" element={<Install />} />
-              <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
-              <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
-              <Route path="/workout/:id" element={<ProtectedRoute><WorkoutSession /></ProtectedRoute>} />
-              <Route path="/completion" element={<ProtectedRoute><Completion /></ProtectedRoute>} />
-              <Route path="/progress" element={<ProtectedRoute><Progress /></ProtectedRoute>} />
-              <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-              <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
-              <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
-              <Route path="/calendar" element={<ProtectedRoute><Calendar /></ProtectedRoute>} />
-              <Route path="/workout-builder" element={<ProtectedRoute><WorkoutBuilder /></ProtectedRoute>} />
-              <Route path="/measurements" element={<ProtectedRoute><Measurements /></ProtectedRoute>} />
-              <Route path="/diet" element={<ProtectedRoute><Diet /></ProtectedRoute>} />
-              <Route path="/leaderboard" element={<ProtectedRoute><Leaderboard /></ProtectedRoute>} />
-              <Route path="/social" element={<ProtectedRoute><Social /></ProtectedRoute>} />
-              <Route path="/share/:shareCode" element={<SharedWorkout />} />
-              <Route path="/challenge/:shareCode" element={<SharedChallenge />} />
-              <Route path="/offline" element={<Offline />} />
-              <Route path="/apk" element={<ApkDownload />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
+          <AppRoutes />
         </BrowserRouter>
       </TooltipProvider>
     </AuthProvider>

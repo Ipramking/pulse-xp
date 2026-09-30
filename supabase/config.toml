@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.weekly-reset-notification]
 verify_jwt = false
+
+[functions.notify-user]
+verify_jwt = true

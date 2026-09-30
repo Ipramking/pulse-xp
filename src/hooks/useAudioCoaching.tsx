@@ -25,7 +25,17 @@ export const useAudioCoaching = () => {
   }, [enabled]);
 
   useEffect(() => {
-    setIsSupported("speechSynthesis" in window);
+    // Some Android WebViews (Capacitor's included) don't implement the Web
+    // Speech Synthesis API at all — window.speechSynthesis is undefined there,
+    // so touching it unguarded threw inside this effect and blanked the page.
+    const supported = "speechSynthesis" in window && !!window.speechSynthesis;
+    setIsSupported(supported);
+
+    if (user) {
+      fetchSettings();
+    }
+
+    if (!supported) return;
 
     const loadVoices = () => {
       window.speechSynthesis.getVoices();
@@ -33,10 +43,6 @@ export const useAudioCoaching = () => {
 
     window.speechSynthesis.onvoiceschanged = loadVoices;
     loadVoices();
-
-    if (user) {
-      fetchSettings();
-    }
 
     return () => {
       window.speechSynthesis.onvoiceschanged = null;

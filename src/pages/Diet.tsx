@@ -14,6 +14,8 @@ import {
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { Camera as NativeCamera, CameraResultType, CameraSource } from "@capacitor/camera";
+import { isNative } from "@/services/nativePush";
 
 const MEAL_LABELS: Record<typeof MEAL_TYPES[number], string> = {
   breakfast: "Breakfast",
@@ -60,31 +62,54 @@ const AnalyseModal = ({ onClose, onSave }: AnalyseModalProps) => {
   const [manualCarbs, setManualCarbs] = useState("");
   const [manualFats, setManualFats] = useState("");
 
+  const processDataUrl = useCallback(async (dataUrl: string) => {
+    setPreview(dataUrl);
+    setStep("analysing");
+
+    // strip the data:image/jpeg;base64, prefix
+    const base64 = dataUrl.split(",")[1];
+    const result = await analyzeFood(base64);
+    if (result) {
+      setAnalysis(result);
+      setStep("confirm");
+    } else {
+      setStep("pick");
+      setPreview(null);
+    }
+  }, []);
+
   const processFile = useCallback(async (file: File) => {
     if (!file.type.startsWith("image/")) { toast.error("Please pick an image"); return; }
     const reader = new FileReader();
-    reader.onload = async (e) => {
-      const dataUrl = e.target?.result as string;
-      setPreview(dataUrl);
-      setStep("analysing");
-
-      // strip the data:image/jpeg;base64, prefix
-      const base64 = dataUrl.split(",")[1];
-      const result = await analyzeFood(base64);
-      if (result) {
-        setAnalysis(result);
-        setStep("confirm");
-      } else {
-        setStep("pick");
-        setPreview(null);
-      }
-    };
+    reader.onload = (e) => processDataUrl(e.target?.result as string);
     reader.readAsDataURL(file);
-  }, []);
+  }, [processDataUrl]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) processFile(file);
+  };
+
+  // Goes through @capacitor/camera rather than a bare <input capture> - its
+  // plugin-call bridge survives the app process being killed while the system
+  // camera is in the foreground (very common on Android under memory
+  // pressure), which a raw web file input does not, so this was resetting
+  // the whole app and losing the in-progress meal log.
+  const handleTakePhoto = async () => {
+    if (!isNative()) {
+      fileRef.current?.click();
+      return;
+    }
+    try {
+      const photo = await NativeCamera.getPhoto({
+        resultType: CameraResultType.DataUrl,
+        source: CameraSource.Camera,
+        quality: 80,
+      });
+      if (photo.dataUrl) processDataUrl(photo.dataUrl);
+    } catch {
+      // user cancelled - nothing to do
+    }
   };
 
   const uploadPhoto = async (dataUrl: string): Promise<string | null> => {
@@ -155,7 +180,7 @@ const AnalyseModal = ({ onClose, onSave }: AnalyseModalProps) => {
         {step === "pick" && (
           <div className="space-y-3">
             <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFileChange} />
-            <GlowButton className="w-full" onClick={() => fileRef.current?.click()}>
+            <GlowButton className="w-full" onClick={handleTakePhoto}>
               <Camera className="w-4 h-4 mr-2" /> Take Photo
             </GlowButton>
             <GlowButton variant="secondary" className="w-full" onClick={() => {

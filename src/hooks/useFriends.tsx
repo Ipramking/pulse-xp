@@ -227,11 +227,11 @@ export const useFriends = () => {
         return false;
       }
 
-      const { error } = await supabase.from("friends").insert({
-        user_id: user.id,
-        friend_id: friendId,
-        status: "pending",
-      });
+      const { data: inserted, error } = await supabase
+        .from("friends")
+        .insert({ user_id: user.id, friend_id: friendId, status: "pending" })
+        .select("id")
+        .single();
 
       if (error) {
         console.error("Insert error:", error);
@@ -241,6 +241,12 @@ export const useFriends = () => {
 
       toast.success(`Friend request sent${friendDisplayName ? ` to ${friendDisplayName}` : ""}!`);
       fetchFriends();
+
+      // Best-effort - the request itself already succeeded either way.
+      supabase.functions
+        .invoke("notify-user", { body: { type: "friend_request", friendshipId: inserted.id } })
+        .catch(() => {});
+
       return true;
     } catch (error) {
       console.error("Error sending friend request:", error);
