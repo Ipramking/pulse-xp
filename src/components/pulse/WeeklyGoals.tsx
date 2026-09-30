@@ -52,6 +52,13 @@ interface GoalCtx {
   morningSessionsThisWeek: number;
   nightSessionsThisWeek: number;
   currentLevel: number;
+  // Daily-goal derivation - real activity, not a localStorage checkbox
+  todayWorkoutCompleted: boolean;
+  todayXp: number;
+  todayDurationMinutes: number;
+  todayTimeSlot: string | null;
+  yesterdayDurationMinutes: number;
+  dailyActionsToday: Set<string>;
 }
 
 const WEEKLY_GOAL_POOL: GoalDef[] = [
@@ -234,27 +241,32 @@ const WEEKLY_GOAL_POOL: GoalDef[] = [
 ];
 
 // ── Daily goal definitions (reset every day) ──────────────────────────────────
+// completed() derives from real activity for every goal except drink_water,
+// which has no app signal to derive from and stays an honest self-report
+// (writes to daily_actions, not localStorage, so it syncs across devices).
 interface DailyGoalDef {
   id: string;
   title: string;
   description: string;
   icon: React.ElementType;
   color: string;
+  completed: (ctx: GoalCtx) => boolean;
+  selfReport?: boolean;
 }
 
 const DAILY_GOAL_POOL: DailyGoalDef[] = [
-  { id: "complete_workout", title: "Complete today's workout", description: "Finish your scheduled session", icon: Barbell, color: "cyan" },
-  { id: "log_meal", title: "Log a meal in Diet", description: "Track what you eat today", icon: ForkKnife, color: "green" },
-  { id: "drink_water", title: "Stay hydrated", description: "Drink at least 8 glasses of water", icon: Drop, color: "blue" },
-  { id: "morning_session", title: "Morning workout", description: "Train before noon today", icon: Sun, color: "yellow" },
-  { id: "no_skip", title: "No excuses today", description: "Don't skip your session", icon: Target, color: "red" },
-  { id: "earn_50xp", title: "Earn 50 XP today", description: "Complete a workout to earn XP", icon: Lightning, color: "amber" },
-  { id: "two_meals", title: "Log 2 meals", description: "Track both lunch and dinner", icon: ForkKnife, color: "green" },
-  { id: "streak_protect", title: "Protect your streak", description: "Keep your streak alive today", icon: Fire, color: "orange" },
-  { id: "full_body", title: "Full body session", description: "Do a full-body workout today", icon: Barbell, color: "cyan" },
-  { id: "beat_yesterday", title: "Beat yesterday", description: "Work out longer than your last session", icon: TrendUp, color: "violet" },
-  { id: "share_win", title: "Share your progress", description: "Share a completed workout today", icon: Sparkle, color: "pink" },
-  { id: "night_session", title: "Evening session", description: "Get a workout in after 6 PM", icon: Moon, color: "indigo" },
+  { id: "complete_workout", title: "Complete today's workout", description: "Finish your scheduled session", icon: Barbell, color: "cyan", completed: (c) => c.todayWorkoutCompleted },
+  { id: "log_meal", title: "Log a meal in Diet", description: "Track what you eat today", icon: ForkKnife, color: "green", completed: (c) => c.mealsLoggedToday >= 1 },
+  { id: "drink_water", title: "Stay hydrated", description: "Drink at least 8 glasses of water (self-reported)", icon: Drop, color: "blue", completed: (c) => c.dailyActionsToday.has("drink_water"), selfReport: true },
+  { id: "morning_session", title: "Morning workout", description: "Train before noon today", icon: Sun, color: "yellow", completed: (c) => c.todayWorkoutCompleted && c.todayTimeSlot === "morning" },
+  { id: "no_skip", title: "No excuses today", description: "Don't skip your session", icon: Target, color: "red", completed: (c) => c.todayWorkoutCompleted },
+  { id: "earn_50xp", title: "Earn 50 XP today", description: "Complete a workout to earn XP", icon: Lightning, color: "amber", completed: (c) => c.todayXp >= 50 },
+  { id: "two_meals", title: "Log 2 meals", description: "Track both lunch and dinner", icon: ForkKnife, color: "green", completed: (c) => c.mealsLoggedToday >= 2 },
+  { id: "streak_protect", title: "Protect your streak", description: "Keep your streak alive today", icon: Fire, color: "orange", completed: (c) => c.todayWorkoutCompleted && c.currentStreak > 0 },
+  { id: "full_body", title: "Full body session", description: "Do a full-body workout today", icon: Barbell, color: "cyan", completed: (c) => c.todayWorkoutCompleted },
+  { id: "beat_yesterday", title: "Beat yesterday", description: "Work out longer than your last session", icon: TrendUp, color: "violet", completed: (c) => c.yesterdayDurationMinutes > 0 && c.todayDurationMinutes > c.yesterdayDurationMinutes },
+  { id: "share_win", title: "Share your progress", description: "Share a completed workout today", icon: Sparkle, color: "pink", completed: (c) => c.dailyActionsToday.has("share_win") },
+  { id: "night_session", title: "Evening session", description: "Get a workout in after 6 PM", icon: Moon, color: "indigo", completed: (c) => c.todayWorkoutCompleted && c.todayTimeSlot === "night" },
 ];
 
 // ── Color utility ─────────────────────────────────────────────────────────────
@@ -273,19 +285,12 @@ const colorMap: Record<string, { bg: string; text: string; bar: string }> = {
 
 const getColor = (color: string) => colorMap[color] ?? colorMap.cyan;
 
-// ── Daily goal storage helpers ────────────────────────────────────────────────
-const getDailyKey = () => `pulse_daily_goals_${new Date().toLocaleDateString("en-CA")}`;
-
-const getDailyCompleted = (): string[] => {
-  try { return JSON.parse(localStorage.getItem(getDailyKey()) || "[]"); }
-  catch { return []; }
-};
-
-const toggleDailyCompleted = (id: string): string[] => {
-  const current = getDailyCompleted();
-  const next = current.includes(id) ? current.filter((x) => x !== id) : [...current, id];
-  localStorage.setItem(getDailyKey(), JSON.stringify(next));
-  return next;
+// ── Self-report logging (drink_water only - see DAILY_GOAL_POOL comment) ──────
+const logDailyAction = async (userId: string, action: string) => {
+  await supabase.from("daily_actions").upsert(
+    { user_id: userId, action, date: new Date().toLocaleDateString("en-CA") },
+    { onConflict: "user_id,action,date", ignoreDuplicates: true }
+  );
 };
 
 // ── Weekly Goal Card ──────────────────────────────────────────────────────────
@@ -343,17 +348,23 @@ const WeeklyGoalCard = ({ def, ctx }: { def: GoalDef; ctx: GoalCtx }) => {
 };
 
 // ── Daily Goal Card ───────────────────────────────────────────────────────────
+// Only selfReport goals (drink_water) take a click - everything else is
+// derived from real activity and shown read-only, so there's nothing to
+// "toggle" (onToggle is undefined and the card renders as a plain div).
 const DailyGoalCard = ({
   def, completed, onToggle,
-}: { def: DailyGoalDef; completed: boolean; onToggle: () => void }) => {
+}: { def: DailyGoalDef; completed: boolean; onToggle?: () => void }) => {
   const c    = getColor(def.color);
   const Icon = def.icon;
+  const interactive = !!onToggle && !completed;
+  const Tag = interactive ? "button" : "div";
 
   return (
-    <button
-      onClick={onToggle}
+    <Tag
+      onClick={interactive ? onToggle : undefined}
       className={cn(
-        "w-full glass-card p-3.5 flex items-center gap-3 text-left transition-all duration-200 card-lift",
+        "w-full glass-card p-3.5 flex items-center gap-3 text-left transition-all duration-200",
+        interactive && "card-lift",
         completed && "opacity-70"
       )}
     >
@@ -377,7 +388,7 @@ const DailyGoalCard = ({
       )}>
         {completed && <Check className="w-3 h-3 text-green-400" />}
       </div>
-    </button>
+    </Tag>
   );
 };
 
@@ -404,7 +415,6 @@ export const WeeklyGoals = forwardRef<HTMLDivElement>((_, ref) => {
   const [ctx, setCtx]               = useState<GoalCtx | null>(null);
   const [weeklyDefs, setWeeklyDefs]  = useState<GoalDef[]>([]);
   const [dailyDefs, setDailyDefs]    = useState<DailyGoalDef[]>([]);
-  const [dailyDone, setDailyDone]    = useState<string[]>([]);
   const [loading, setLoading]        = useState(true);
 
   // Pick goals deterministically by week / day
@@ -428,7 +438,6 @@ export const WeeklyGoals = forwardRef<HTMLDivElement>((_, ref) => {
 
     setWeeklyDefs(picked3.length === 3 ? picked3 : pickN(filtered, 3, weekSeed));
     setDailyDefs(pickN(DAILY_GOAL_POOL, 3, daySeed));
-    setDailyDone(getDailyCompleted());
   }, []);
 
   useEffect(() => {
@@ -440,8 +449,9 @@ export const WeeklyGoals = forwardRef<HTMLDivElement>((_, ref) => {
     const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
     const weekEnd   = endOfWeek(new Date(), { weekStartsOn: 1 });
     const today     = new Date().toLocaleDateString("en-CA");
+    const yesterday = new Date(Date.now() - 86400000).toLocaleDateString("en-CA");
 
-    const [historyRes, profileRes, streakRes, progressionRes, foodRes] = await Promise.all([
+    const [historyRes, profileRes, streakRes, progressionRes, foodRes, todayHistoryRes, yesterdayHistoryRes, actionsRes] = await Promise.all([
       supabase.from("workout_history")
         .select("xp_earned, duration_seconds, exercises_completed, time_slot")
         .eq("user_id", user!.id)
@@ -454,9 +464,22 @@ export const WeeklyGoals = forwardRef<HTMLDivElement>((_, ref) => {
         .eq("user_id", user!.id)
         .gte("logged_at", `${today}T00:00:00`)
         .lte("logged_at", `${today}T23:59:59`),
+      supabase.from("workout_history")
+        .select("xp_earned, duration_seconds, time_slot")
+        .eq("user_id", user!.id)
+        .gte("completed_at", `${today}T00:00:00`)
+        .lte("completed_at", `${today}T23:59:59`),
+      supabase.from("workout_history")
+        .select("duration_seconds")
+        .eq("user_id", user!.id)
+        .gte("completed_at", `${yesterday}T00:00:00`)
+        .lte("completed_at", `${yesterday}T23:59:59`),
+      supabase.from("daily_actions").select("action").eq("user_id", user!.id).eq("date", today),
     ]);
 
     const history = historyRes.data ?? [];
+    const todayHistory = todayHistoryRes.data ?? [];
+    const yesterdayHistory = yesterdayHistoryRes.data ?? [];
 
     setCtx({
       workoutsThisWeek:      history.length,
@@ -469,12 +492,20 @@ export const WeeklyGoals = forwardRef<HTMLDivElement>((_, ref) => {
       morningSessionsThisWeek: history.filter((h) => h.time_slot === "morning").length,
       nightSessionsThisWeek:   history.filter((h) => h.time_slot === "night").length,
       currentLevel:          progressionRes.data?.current_level ?? 1,
+      todayWorkoutCompleted: todayHistory.length > 0,
+      todayXp:               todayHistory.reduce((s, h) => s + (h.xp_earned ?? 0), 0),
+      todayDurationMinutes:  Math.round(todayHistory.reduce((s, h) => s + ((h.duration_seconds ?? 0) / 60), 0)),
+      todayTimeSlot:         todayHistory[0]?.time_slot ?? null,
+      yesterdayDurationMinutes: Math.round(yesterdayHistory.reduce((s, h) => s + ((h.duration_seconds ?? 0) / 60), 0)),
+      dailyActionsToday:     new Set((actionsRes.data ?? []).map((a) => a.action)),
     });
     setLoading(false);
   };
 
-  const handleDailyToggle = (id: string) => {
-    setDailyDone(toggleDailyCompleted(id));
+  const handleSelfReport = async (id: string) => {
+    if (!user) return;
+    await logDailyAction(user.id, id);
+    fetchContext();
   };
 
   if (loading) {
@@ -488,7 +519,7 @@ export const WeeklyGoals = forwardRef<HTMLDivElement>((_, ref) => {
   }
 
   const weeklyDone  = weeklyDefs.filter((d) => ctx && d.current(ctx) >= d.target(ctx)).length;
-  const dailyDoneN  = dailyDefs.filter((d) => dailyDone.includes(d.id)).length;
+  const dailyDoneN  = ctx ? dailyDefs.filter((d) => d.completed(ctx)).length : 0;
   const weekLabel   = `${format(startOfWeek(new Date(), { weekStartsOn: 1 }), "MMM d")} – ${format(endOfWeek(new Date(), { weekStartsOn: 1 }), "MMM d")}`;
 
   return (
@@ -519,12 +550,12 @@ export const WeeklyGoals = forwardRef<HTMLDivElement>((_, ref) => {
         </div>
 
         <div className="space-y-2">
-          {dailyDefs.map((def) => (
+          {ctx && dailyDefs.map((def) => (
             <DailyGoalCard
               key={def.id}
               def={def}
-              completed={dailyDone.includes(def.id)}
-              onToggle={() => handleDailyToggle(def.id)}
+              completed={def.completed(ctx)}
+              onToggle={def.selfReport ? () => handleSelfReport(def.id) : undefined}
             />
           ))}
         </div>

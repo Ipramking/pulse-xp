@@ -455,6 +455,40 @@ const WorkoutSession = () => {
         });
       }
 
+      // Update streak-type challenge progress. Separate from the
+      // workouts/xp/duration pass above because it needs newStreak, which
+      // isn't known until the streak update just above runs - streak
+      // challenges were previously never incremented at all (dead type).
+      try {
+        const { data: streakChallenges } = await supabase
+          .from("challenge_participants")
+          .select("*, challenges(*)")
+          .eq("user_id", user?.id)
+          .is("completed_at", null);
+
+        if (streakChallenges) {
+          for (const participation of streakChallenges) {
+            const challenge = participation.challenges;
+            if (!challenge || challenge.challenge_type !== "streak") continue;
+
+            const isStreakCompleted = newStreak >= challenge.target_value;
+            await supabase
+              .from("challenge_participants")
+              .update({
+                current_progress: newStreak,
+                completed_at: isStreakCompleted ? new Date().toISOString() : null,
+              })
+              .eq("id", participation.id);
+
+            if (isStreakCompleted) {
+              toast.success(`Challenge Completed: ${challenge.title}!`);
+            }
+          }
+        }
+      } catch {
+        // non-critical
+      }
+
       // Fetch stats for achievement checking
       const { count: totalWorkouts } = await supabase
         .from("workout_history")
