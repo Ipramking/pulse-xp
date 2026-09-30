@@ -717,6 +717,7 @@ export type Database = {
           xp_to_next: number
         }[]
       }
+      check_ss_eligibility: { Args: never; Returns: Json }
       claim_challenge_reward: {
         Args: { p_challenge_id: string }
         Returns: Json

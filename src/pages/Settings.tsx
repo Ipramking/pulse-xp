@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   User, Barbell, Bell, ArrowCounterClockwise, CaretRight,
   DownloadSimple, BellSlash, Globe, Timer, Scales, Hammer, SpeakerHigh, SpeakerSlash,
-  Trophy, Warning, Sun, Moon,
+  Trophy, Warning, Sun, Moon, ShieldStar,
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
@@ -52,11 +52,17 @@ const Settings = () => {
   const [notifications, setNotifications] = useState(false);
   const [timezone, setTimezone] = useState<string>("");
   const [defaultRestTime, setDefaultRestTime] = useState<number>(30);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     setNotifications(isSubscribed);
     if (user) fetchUserSettings();
   }, [isSubscribed, user]);
+
+  useEffect(() => {
+    if (!user) return;
+    supabase.rpc("am_i_admin").then(({ data }) => setIsAdmin(!!data));
+  }, [user]);
 
   const fetchUserSettings = async () => {
     const { data } = await supabase
@@ -181,6 +187,18 @@ const Settings = () => {
             </SettingRow>
           </GlassCard>
         </div>
+
+        {/* Admin (only rendered for accounts in admin_users) */}
+        {isAdmin && (
+          <div className="animate-slide-up" style={{ animationDelay: "125ms" }}>
+            <SectionLabel>Admin</SectionLabel>
+            <GlassCard hover onClick={() => navigate("/admin")} className="cursor-pointer">
+              <SettingRow icon={ShieldStar} iconColor="text-rose-400" title="Admin Panel" subtitle="Manage SSS rank grants">
+                <CaretRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+              </SettingRow>
+            </GlassCard>
+          </div>
+        )}
 
         {/* Tools */}
         <div className="animate-slide-up" style={{ animationDelay: "130ms" }}>

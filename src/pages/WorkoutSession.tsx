@@ -482,6 +482,18 @@ const WorkoutSession = () => {
         nightWorkouts: nightWorkouts || 0,
       });
 
+      // Check SS-rank eligibility (S-rank level + sustained effort) - the
+      // RPC re-verifies everything server-side and only ever affects the
+      // caller's own row, so it's safe to call on every completion.
+      try {
+        const { data: ssResult } = await supabase.rpc("check_ss_eligibility");
+        if (ssResult?.awarded) {
+          toast.success("SS-Rank Awakened! You've surpassed S-Rank.");
+        }
+      } catch {
+        // non-critical
+      }
+
       // Announce workout complete
       audioCoaching.announceComplete(xpResult.totalXp);
 

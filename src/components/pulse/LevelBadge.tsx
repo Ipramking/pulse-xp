@@ -3,6 +3,7 @@ import { getHunterRank } from "@/lib/rank";
 
 interface LevelBadgeProps {
   level: number;
+  specialRank?: "SS" | "SSS" | null;
   size?: "sm" | "md" | "lg";
   className?: string;
   showLabel?: boolean;
@@ -12,11 +13,13 @@ const HEX_CLIP = "polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%)";
 
 export const LevelBadge = ({
   level,
+  specialRank,
   size = "md",
   className,
   showLabel = true,
 }: LevelBadgeProps) => {
-  const rank = getHunterRank(level);
+  const rank = getHunterRank(level, specialRank);
+  const isMultiChar = rank.letter.length > 1;
 
   const sizeClasses = {
     sm: "w-9 h-9",
@@ -24,7 +27,9 @@ export const LevelBadge = ({
     lg: "w-[4.5rem] h-[4.5rem]",
   };
 
-  const rankTextSize = { sm: "text-[10px]", md: "text-base", lg: "text-xl" };
+  const rankTextSize = isMultiChar
+    ? { sm: "text-[7px]", md: "text-xs", lg: "text-base" }
+    : { sm: "text-[10px]", md: "text-base", lg: "text-xl" };
   const levelTextSize = { sm: "text-[7px]", md: "text-[9px]", lg: "text-[11px]" };
 
   return (

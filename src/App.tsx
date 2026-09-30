@@ -41,6 +41,7 @@ const SharedWorkout = lazy(() => import("./pages/SharedWorkout"));
 const SharedChallenge = lazy(() => import("./pages/SharedChallenge"));
 const Offline = lazy(() => import("./pages/Offline"));
 const ApkDownload = lazy(() => import("./pages/ApkDownload"));
+const Admin = lazy(() => import("./pages/Admin"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const RouteFallback = () => (
@@ -171,6 +172,7 @@ const AppRoutes = () => {
           <Route path="/challenge/:shareCode" element={<SharedChallenge />} />
           <Route path="/offline" element={<Offline />} />
           <Route path="/apk" element={<ApkDownload />} />
+          <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
