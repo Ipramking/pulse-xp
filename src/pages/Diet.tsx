@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { BottomNav } from "@/components/pulse/BottomNav";
 import { PageAmbient } from "@/components/pulse/PageAmbient";
 import { GlassCard } from "@/components/pulse/GlassCard";
@@ -10,7 +10,7 @@ import { useAuth } from "@/hooks/useAuth";
 import {
   Camera, UploadSimple, X, Check, CircleNotch, Fire, Trash,
   CaretDown, CaretUp, Plus, Sliders, Orange,
-  Cow, Grains, Drop, Leaf
+  Cow, Grains, Drop, Leaf, CaretLeft, CaretRight, PencilSimple,
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -320,10 +320,11 @@ const AnalyseModal = ({ onClose, onSave }: AnalyseModalProps) => {
 };
 
 // ── Meal section ───────────────────────────────────────────────────────────────
-const MealSection = ({ meal, logs, onDelete }: {
+const MealSection = ({ meal, logs, onDelete, onEdit }: {
   meal: typeof MEAL_TYPES[number];
   logs: FoodLog[];
   onDelete: (id: string) => void;
+  onEdit: (log: FoodLog) => void;
 }) => {
   const [open, setOpen] = useState(true);
   const total = logs.reduce((s, l) => s + l.calories, 0);
@@ -345,18 +346,21 @@ const MealSection = ({ meal, logs, onDelete }: {
           : <div className="space-y-2 pt-1">
             {logs.map((log) => (
               <div key={log.id} className="flex items-center gap-3">
-                {log.photo_url
-                  ? <img src={log.photo_url} className="w-10 h-10 rounded-xl object-cover flex-shrink-0" alt={log.food_name} />
-                  : <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center flex-shrink-0">
-                      <Orange className="w-4 h-4 text-muted-foreground" />
-                    </div>}
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate">{log.food_name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {log.calories} kcal · P{Math.round(Number(log.protein))}g · C{Math.round(Number(log.carbs))}g · F{Math.round(Number(log.fats))}g
-                  </p>
-                </div>
-                <button onClick={() => onDelete(log.id)} className="p-1.5 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors">
+                <button onClick={() => onEdit(log)} className="flex items-center gap-3 flex-1 min-w-0 text-left">
+                  {log.photo_url
+                    ? <img src={log.photo_url} className="w-10 h-10 rounded-xl object-cover flex-shrink-0" alt={log.food_name} />
+                    : <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center flex-shrink-0">
+                        <Orange className="w-4 h-4 text-muted-foreground" />
+                      </div>}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium truncate">{log.food_name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {log.calories} kcal · P{Math.round(Number(log.protein))}g · C{Math.round(Number(log.carbs))}g · F{Math.round(Number(log.fats))}g
+                    </p>
+                  </div>
+                  <PencilSimple className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0" />
+                </button>
+                <button onClick={() => onDelete(log.id)} className="p-1.5 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors flex-shrink-0">
                   <Trash className="w-4 h-4" />
                 </button>
               </div>
@@ -389,11 +393,137 @@ const GoalModal = ({ current, onSave, onClose }: { current: number; onSave: (v: 
   );
 };
 
+// ── Edit entry modal ──────────────────────────────────────────────────────────
+const EditLogModal = ({ log, onSave, onClose }: {
+  log: FoodLog; onSave: (updates: Partial<FoodLog>) => Promise<void>; onClose: () => void;
+}) => {
+  const [name, setName] = useState(log.food_name);
+  const [cals, setCals] = useState(String(log.calories));
+  const [protein, setProtein] = useState(String(log.protein));
+  const [carbs, setCarbs] = useState(String(log.carbs));
+  const [fats, setFats] = useState(String(log.fats));
+  const [saving, setSaving] = useState(false);
+
+  const handleSave = async () => {
+    setSaving(true);
+    await onSave({
+      food_name: name,
+      calories: parseInt(cals) || 0,
+      protein: parseFloat(protein) || 0,
+      carbs: parseFloat(carbs) || 0,
+      fats: parseFloat(fats) || 0,
+    });
+    setSaving(false);
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
+      <div className="w-full max-w-sm bg-background rounded-3xl p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold">Edit Entry</h2>
+          <button onClick={onClose} className="p-2 rounded-full hover:bg-muted"><X className="w-5 h-5" /></button>
+        </div>
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Food name"
+          className="w-full bg-muted rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/50" />
+        <div className="grid grid-cols-2 gap-3">
+          <input type="number" value={cals} onChange={(e) => setCals(e.target.value)} placeholder="Calories"
+            className="bg-muted rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/50" />
+          <input type="number" value={protein} onChange={(e) => setProtein(e.target.value)} placeholder="Protein (g)"
+            className="bg-muted rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/50" />
+          <input type="number" value={carbs} onChange={(e) => setCarbs(e.target.value)} placeholder="Carbs (g)"
+            className="bg-muted rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/50" />
+          <input type="number" value={fats} onChange={(e) => setFats(e.target.value)} placeholder="Fats (g)"
+            className="bg-muted rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/50" />
+        </div>
+        <div className="flex gap-3">
+          <GlowButton variant="secondary" className="flex-1" onClick={onClose}>Cancel</GlowButton>
+          <GlowButton className="flex-1" onClick={handleSave} disabled={saving}>
+            {saving ? <CircleNotch className="w-4 h-4 animate-spin" /> : "Save"}
+          </GlowButton>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ── History strip ─────────────────────────────────────────────────────────────
+interface DayTotal { date: string; calories: number; }
+
+const HistoryStrip = ({ selectedDate, onSelect }: { selectedDate: string; onSelect: (date: string) => void }) => {
+  const { user } = useAuth();
+  const [days, setDays] = useState<DayTotal[]>([]);
+
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const dates: string[] = [];
+      for (let i = 6; i >= 0; i--) {
+        dates.push(new Date(Date.now() - i * 86400000).toLocaleDateString("en-CA"));
+      }
+      const { data } = await supabase
+        .from("food_logs")
+        .select("calories, logged_at")
+        .eq("user_id", user.id)
+        .gte("logged_at", `${dates[0]}T00:00:00`)
+        .lte("logged_at", `${dates[dates.length - 1]}T23:59:59`);
+
+      const totals = new Map<string, number>();
+      (data ?? []).forEach((row) => {
+        const d = new Date(row.logged_at).toLocaleDateString("en-CA");
+        totals.set(d, (totals.get(d) || 0) + row.calories);
+      });
+      setDays(dates.map((date) => ({ date, calories: totals.get(date) || 0 })));
+    })();
+  }, [user, selectedDate]);
+
+  if (days.length === 0) {
+    return (
+      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+        {[...Array(7)].map((_, i) => (
+          <div key={i} className="flex-shrink-0 w-14 h-[58px] rounded-xl bg-muted/40 animate-pulse" style={{ animationDelay: `${i * 60}ms` }} />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+      {days.map(({ date, calories }) => {
+        const d = new Date(`${date}T12:00:00`);
+        const isSelected = date === selectedDate;
+        const isToday = date === new Date().toLocaleDateString("en-CA");
+        return (
+          <button
+            key={date}
+            onClick={() => onSelect(date)}
+            className={cn(
+              "flex-shrink-0 w-14 py-2 rounded-xl flex flex-col items-center gap-0.5 transition-all",
+              isSelected ? "bg-primary text-primary-foreground" : "glass-card text-muted-foreground"
+            )}
+          >
+            <span className="text-[9px] font-semibold uppercase">
+              {isToday ? "Today" : d.toLocaleDateString("en-US", { weekday: "short" })}
+            </span>
+            <span className="text-xs font-bold">{d.getDate()}</span>
+            <span className="text-[9px]">{calories || "–"}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
 // ── Main Diet page ─────────────────────────────────────────────────────────────
+const TODAY = () => new Date().toLocaleDateString("en-CA");
+
 const Diet = () => {
-  const { logs, byMeal, totals, calorieGoal, loading, addLog, deleteLog, updateCalorieGoal } = useFood();
+  const [selectedDate, setSelectedDate] = useState(TODAY());
+  const isToday = selectedDate === TODAY();
+  const { logs, byMeal, totals, calorieGoal, loading, addLog, deleteLog, updateLog, updateCalorieGoal } = useFood(selectedDate);
   const [showAnalyse, setShowAnalyse] = useState(false);
   const [showGoal, setShowGoal] = useState(false);
+  const [editingLog, setEditingLog] = useState<FoodLog | null>(null);
 
   const remaining = calorieGoal - totals.calories;
   const progress = Math.min((totals.calories / calorieGoal) * 100, 100);
@@ -404,23 +534,53 @@ const Diet = () => {
     if (ok) toast.success("Entry removed");
   };
 
+  const handleUpdate = async (updates: Partial<FoodLog>) => {
+    if (!editingLog) return;
+    const ok = await updateLog(editingLog.id, updates);
+    if (ok) toast.success("Entry updated");
+    else toast.error("Failed to update entry");
+  };
+
+  const shiftDay = (delta: number) => {
+    const d = new Date(`${selectedDate}T12:00:00`);
+    d.setDate(d.getDate() + delta);
+    const next = d.toLocaleDateString("en-CA");
+    if (next <= TODAY()) setSelectedDate(next);
+  };
+
   return (
     <div className="min-h-screen bg-background pb-28 px-4 pt-8">
       <PageAmbient variant="secondary" />
       {showAnalyse && <AnalyseModal onClose={() => setShowAnalyse(false)} onSave={addLog} />}
       {showGoal && <GoalModal current={calorieGoal} onSave={updateCalorieGoal} onClose={() => setShowGoal(false)} />}
+      {editingLog && (
+        <EditLogModal log={editingLog} onSave={handleUpdate} onClose={() => setEditingLog(null)} />
+      )}
 
       <div className="max-w-md mx-auto space-y-5">
         {/* header */}
         <div className="flex items-center justify-between animate-fade-in">
-          <div>
-            <h1 className="text-2xl font-semibold">Diet</h1>
-            <p className="text-sm text-muted-foreground">{new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</p>
+          <div className="flex items-center gap-1">
+            <button onClick={() => shiftDay(-1)} className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground">
+              <CaretLeft className="w-4 h-4" />
+            </button>
+            <div>
+              <h1 className="text-2xl font-semibold">Diet</h1>
+              <p className="text-sm text-muted-foreground">
+                {isToday ? "Today" : new Date(`${selectedDate}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+              </p>
+            </div>
+            <button onClick={() => shiftDay(1)} disabled={isToday} className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground disabled:opacity-30">
+              <CaretRight className="w-4 h-4" />
+            </button>
           </div>
           <button onClick={() => setShowGoal(true)} className="p-2 rounded-xl hover:bg-muted transition-colors">
             <Sliders className="w-5 h-5 text-muted-foreground" />
           </button>
         </div>
+
+        {/* history strip */}
+        <HistoryStrip selectedDate={selectedDate} onSelect={setSelectedDate} />
 
         {/* calorie ring summary */}
         <GlassCard className="animate-slide-up">
@@ -473,10 +633,12 @@ const Diet = () => {
           </div>
         </GlassCard>
 
-        {/* log meal button */}
-        <GlowButton className="w-full animate-slide-up" onClick={() => setShowAnalyse(true)}>
-          <Camera className="w-4 h-4 mr-2" /> Log a Meal
-        </GlowButton>
+        {/* log meal button - only for today, so entries land on the day being viewed */}
+        {isToday && (
+          <GlowButton className="w-full animate-slide-up" onClick={() => setShowAnalyse(true)}>
+            <Camera className="w-4 h-4 mr-2" /> Log a Meal
+          </GlowButton>
+        )}
 
         {/* meal sections */}
         {loading ? (
@@ -485,7 +647,7 @@ const Diet = () => {
           </GlassCard>
         ) : (
           MEAL_TYPES.map((meal) => (
-            <MealSection key={meal} meal={meal} logs={byMeal[meal] ?? []} onDelete={handleDelete} />
+            <MealSection key={meal} meal={meal} logs={byMeal[meal] ?? []} onDelete={handleDelete} onEdit={setEditingLog} />
           ))
         )}
       </div>

@@ -79,6 +79,18 @@ export const useFood = (date?: string) => {
     return !error;
   };
 
+  const updateLog = async (id: string, updates: Partial<Omit<FoodLog, "id" | "logged_at">>) => {
+    const { data, error } = await supabase
+      .from("food_logs")
+      .update(updates)
+      .eq("id", id)
+      .select()
+      .single();
+    if (error) return false;
+    setLogs((prev) => prev.map((l) => (l.id === id ? (data as FoodLog) : l)));
+    return true;
+  };
+
   const updateCalorieGoal = async (goal: number) => {
     if (!user) return;
     await supabase.from("profiles").update({ daily_calorie_goal: goal }).eq("user_id", user.id);
@@ -101,5 +113,5 @@ export const useFood = (date?: string) => {
     return acc;
   }, {} as Record<typeof MEAL_TYPES[number], FoodLog[]>);
 
-  return { logs, byMeal, totals, calorieGoal, loading, addLog, deleteLog, updateCalorieGoal, refetch: fetchLogs };
+  return { logs, byMeal, totals, calorieGoal, loading, addLog, deleteLog, updateLog, updateCalorieGoal, refetch: fetchLogs };
 };
