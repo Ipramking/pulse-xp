@@ -8,10 +8,18 @@ import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 import {
   Barbell, Heart, Fire, Leaf, Target, House, Buildings, Tree, ArrowRight,
-  Check, PersonSimple, Sparkle, Crown,
+  Check, PersonSimple, Sparkle, Crown, GenderMale, GenderFemale,
 } from "@phosphor-icons/react";
 
-type Step = "rank" | "goals" | "location" | "equipment" | "days";
+type Step = "gender" | "rank" | "goals" | "location" | "equipment" | "days";
+
+// One input among many for the personalization engine (see
+// supabase/functions/_shared/personalization.ts) - never the sole
+// determinant of workout difficulty. Nullable/skippable by design.
+const GENDERS = [
+  { value: "male", label: "Male", icon: GenderMale, color: "text-blue-400", bg: "bg-blue-500/10" },
+  { value: "female", label: "Female", icon: GenderFemale, color: "text-pink-400", bg: "bg-pink-500/10" },
+] as const;
 
 // F-S rank preference. Purely a workout-difficulty starting point - never
 // touches earned rank/level/XP (see src/lib/rank.ts and user_progression,
@@ -72,6 +80,7 @@ const weekDays = [
 ];
 
 const stepMeta: Record<Step, { title: string; subtitle: string }> = {
+  gender:    { title: "Tell us about you",           subtitle: "Helps personalize your training alongside your goals, experience, and equipment — never the only factor" },
   rank:      { title: "Choose your starting rank",  subtitle: "How intense should your quests be? This shapes workout difficulty only — your hunter rank is still earned from zero." },
   goals:     { title: "What are your goals?",        subtitle: "Pick as many as apply — the System will combine them" },
   location:  { title: "Where do you train?",         subtitle: "We'll pick exercises that fit your setup" },
@@ -86,7 +95,7 @@ interface OptionCardProps {
   iconColor: string;
   iconBg: string;
   label: string;
-  description: string;
+  description?: string;
 }
 
 const OptionCard = ({ selected, onClick, icon: Icon, iconColor, iconBg, label, description }: OptionCardProps) => (
@@ -104,7 +113,7 @@ const OptionCard = ({ selected, onClick, icon: Icon, iconColor, iconBg, label, d
     </div>
     <div className="flex-1 min-w-0">
       <p className={cn("font-semibold text-sm transition-colors", selected && "text-primary")}>{label}</p>
-      <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
+      {description && <p className="text-xs text-muted-foreground mt-0.5">{description}</p>}
     </div>
     {selected && (
       <div className="w-2 h-2 rounded-full bg-primary flex-shrink-0" />
@@ -132,6 +141,7 @@ const EquipmentChip = ({ selected, onClick, label }: { selected: boolean; onClic
 const Onboarding = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const [gender, setGender] = useState("");
   const [rank, setRank] = useState("");
   const [goals, setGoals] = useState<string[]>([]);
   const [location, setLocation] = useState("");
@@ -143,10 +153,10 @@ const Onboarding = () => {
   // to home/outdoor - the step list (and progress bar) adapts accordingly.
   const needsEquipmentStep = location === "home" || location === "outdoor";
   const STEPS: Step[] = needsEquipmentStep
-    ? ["rank", "goals", "location", "equipment", "days"]
-    : ["rank", "goals", "location", "days"];
+    ? ["gender", "rank", "goals", "location", "equipment", "days"]
+    : ["gender", "rank", "goals", "location", "days"];
 
-  const [step, setStep] = useState<Step>("rank");
+  const [step, setStep] = useState<Step>("gender");
   const currentStepIndex = STEPS.indexOf(step);
   const meta = stepMeta[step];
 
@@ -164,6 +174,7 @@ const Onboarding = () => {
   const finish = async () => {
     setSaving(true);
     const { error } = await supabase.from("profiles").update({
+      gender: (gender || null) as "male" | "female" | null,
       starting_rank_preference: rank as "F" | "E" | "D" | "C" | "B" | "A" | "S",
       fitness_level: rankToFitnessLevel[rank],
       goals,
@@ -180,6 +191,7 @@ const Onboarding = () => {
   };
 
   const handleNext = async () => {
+    if (step === "gender") return setStep("rank"); // optional - proceeds with or without a selection
     if (step === "rank" && rank) return setStep("goals");
     if (step === "goals" && goals.length > 0) return setStep("location");
     if (step === "location" && location) {
@@ -190,6 +202,7 @@ const Onboarding = () => {
   };
 
   const canProceed =
+    step === "gender" ||
     (step === "rank" && !!rank) ||
     (step === "goals" && goals.length > 0) ||
     (step === "location" && !!location) ||
@@ -225,6 +238,28 @@ const Onboarding = () => {
 
         {/* Step content */}
         <div className="flex-1 space-y-3 animate-slide-up overflow-y-auto">
+
+          {step === "gender" && (
+            <>
+              {GENDERS.map((opt) => (
+                <OptionCard
+                  key={opt.value}
+                  selected={gender === opt.value}
+                  onClick={() => setGender(opt.value)}
+                  icon={opt.icon}
+                  iconColor={opt.color}
+                  iconBg={opt.bg}
+                  label={opt.label}
+                />
+              ))}
+              <button
+                onClick={() => setGender("")}
+                className="w-full text-sm text-muted-foreground hover:text-foreground py-2 transition-colors"
+              >
+                Prefer not to say
+              </button>
+            </>
+          )}
 
           {step === "rank" && RANKS.map((opt) => (
             <OptionCard

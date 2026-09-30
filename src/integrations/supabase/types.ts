@@ -379,6 +379,7 @@ export type Database = {
           display_name: string | null
           equipment: string[] | null
           fitness_level: string | null
+          gender: string | null
           goals: string[] | null
           id: string
           onboarding_completed: boolean | null
@@ -401,6 +402,7 @@ export type Database = {
           display_name?: string | null
           equipment?: string[] | null
           fitness_level?: string | null
+          gender?: string | null
           goals?: string[] | null
           id?: string
           onboarding_completed?: boolean | null
@@ -423,6 +425,7 @@ export type Database = {
           display_name?: string | null
           equipment?: string[] | null
           fitness_level?: string | null
+          gender?: string | null
           goals?: string[] | null
           id?: string
           onboarding_completed?: boolean | null
