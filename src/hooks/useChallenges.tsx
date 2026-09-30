@@ -333,7 +333,9 @@ export const useChallenges = () => {
   };
 
   const getShareUrl = (shareCode: string) => {
-    return `${window.location.origin}/challenge/${shareCode}`;
+    // Never window.location.origin - on native this resolves to Capacitor's
+    // internal https://localhost WebView origin, not a real reachable URL.
+    return `https://pulse-xp.vercel.app/challenge/${shareCode}`;
   };
 
   const copyShareLink = async (shareCode: string) => {

@@ -62,7 +62,10 @@ export const useShareWorkout = () => {
   };
 
   const getShareUrl = (shareCode: string) => {
-    return `${window.location.origin}/share/${shareCode}`;
+    // Never window.location.origin - on native this resolves to Capacitor's
+    // internal https://localhost WebView origin, not a real reachable URL,
+    // so every shared link pointed nowhere useful for the recipient.
+    return `https://pulse-xp.vercel.app/share/${shareCode}`;
   };
 
   const copyShareLink = async (shareCode: string) => {

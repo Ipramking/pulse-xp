@@ -5,7 +5,8 @@ import { GlassCard } from "@/components/pulse/GlassCard";
 import { useLeaderboard, LeaderboardPeriod } from "@/hooks/useLeaderboard";
 import { useFriends } from "@/hooks/useFriends";
 import { getHunterRank } from "@/lib/rank";
-import { Trophy, Medal, Certificate, Fire } from "@phosphor-icons/react";
+import { getPlayerClass } from "@/lib/playerClass";
+import { Trophy, Medal, Certificate, Fire, CaretDown } from "@phosphor-icons/react";
 import { PageAmbient } from "@/components/pulse/PageAmbient";
 import { PageHeader } from "@/components/pulse/PageHeader";
 import { SkeletonCard } from "@/components/pulse/SkeletonCard";
@@ -17,6 +18,7 @@ const Leaderboard = () => {
     const [friendsOnly, setFriendsOnly] = useState(false);
     const { leaderboard, loading, currentUserRank } = useLeaderboard(period);
     const { friends } = useFriends();
+    const [expandedId, setExpandedId] = useState<string | null>(null);
 
     const friendIds = useMemo(() => new Set(friends.map((f) => f.friendId)), [friends]);
     const visibleLeaders = useMemo(() => {
@@ -114,13 +116,17 @@ const Leaderboard = () => {
                         const rankNum = index + 1;
                         const isCurrentUser = leader.userId === user?.id;
                         const hunterRank = getHunterRank(leader.currentLevel, leader.specialRank);
+                        const playerClass = getPlayerClass(leader.goals, leader.workoutGoal);
+                        const ClassIcon = playerClass.icon;
+                        const isExpanded = expandedId === leader.userId;
 
                         return (
                             <GlassCard
                                 key={leader.userId}
-                                className={`animate-slide-up ${isCurrentUser ? "ring-2 ring-primary mystical-glow mystical-glow-primary" : ""
+                                className={`animate-slide-up cursor-pointer transition-all ${isCurrentUser ? "ring-2 ring-primary mystical-glow mystical-glow-primary" : ""
                                     }`}
                                 style={{ animationDelay: `${index * 30}ms` }}
+                                onClick={() => setExpandedId(isExpanded ? null : leader.userId)}
                             >
                                 <div className="flex items-center gap-3">
                                     {/* Rank */}
@@ -167,7 +173,30 @@ const Leaderboard = () => {
                                               : `${leader.totalXp.toLocaleString()} XP`}
                                         </p>
                                     </div>
+
+                                    <CaretDown className={cn(
+                                        "w-4 h-4 text-muted-foreground flex-shrink-0 transition-transform",
+                                        isExpanded && "rotate-180"
+                                    )} />
                                 </div>
+
+                                {isExpanded && (
+                                    <div className="mt-3 pt-3 border-t border-border/50 grid grid-cols-3 gap-2 text-center">
+                                        <div>
+                                            <ClassIcon className={cn("w-4 h-4 mx-auto mb-1", playerClass.color)} />
+                                            <p className="text-xs font-semibold">{playerClass.name}</p>
+                                            <p className="text-[10px] text-muted-foreground">Class</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-sm font-bold">{leader.workoutCount}</p>
+                                            <p className="text-[10px] text-muted-foreground">Workouts</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-sm font-bold">{leader.currentStreak}d</p>
+                                            <p className="text-[10px] text-muted-foreground">Streak</p>
+                                        </div>
+                                    </div>
+                                )}
                             </GlassCard>
                         );
                     })

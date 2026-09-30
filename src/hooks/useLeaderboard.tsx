@@ -15,6 +15,8 @@ export interface LeaderboardEntry {
   currentStreak: number;
   rank: number;
   isCurrentUser: boolean;
+  goals: string[] | null;
+  workoutGoal: string | null;
 }
 
 export type LeaderboardPeriod = "weekly" | "alltime";
@@ -49,7 +51,7 @@ export const useLeaderboard = (period: LeaderboardPeriod = "weekly") => {
 
       const { data: profileData } = await supabase
         .from("profiles")
-        .select("user_id, display_name, avatar_url")
+        .select("user_id, display_name, avatar_url, goals, workout_goal")
         .in("user_id", userIds);
 
       const { data: streakData } = await supabase
@@ -92,6 +94,8 @@ export const useLeaderboard = (period: LeaderboardPeriod = "weekly") => {
           currentStreak: streak?.current_streak || 0,
           rank: 0,
           isCurrentUser: prog.user_id === user.id,
+          goals: profile?.goals ?? null,
+          workoutGoal: profile?.workout_goal ?? null,
         };
       });
 

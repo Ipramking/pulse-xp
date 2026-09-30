@@ -20,6 +20,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useFriends } from "@/hooks/useFriends";
 import { useLeaderboard } from "@/hooks/useLeaderboard";
 import { getHunterRank } from "@/lib/rank";
+import { getPlayerClass } from "@/lib/playerClass";
 import { useChallenges } from "@/hooks/useChallenges";
 import {
   Trophy, Users, Target, UserPlus, Check, X, Fire, Medal,
@@ -99,6 +100,7 @@ const Social = () => {
     userId: string; displayName: string; avatarUrl?: string;
     currentStreak?: number; totalXp?: number; currentLevel?: number;
     fitnessLevel?: string; weeklyXp?: number; gatesCompleted?: number;
+    goals?: string[] | null; workoutGoal?: string | null;
   } | null>(null);
   const [challengeInviteeId, setChallengeInviteeId] = useState<string | null>(null);
   const [newChallenge, setNewChallenge] = useState({
@@ -237,11 +239,17 @@ const Social = () => {
                     <GlassCard
                       key={entry.userId}
                       className={cn(
-                        "transition-all duration-300",
+                        "transition-all duration-300 cursor-pointer",
                         entry.isCurrentUser && "ring-2 ring-primary/60",
                         mystical
                       )}
                       glow={entry.rank <= 3}
+                      onClick={() => !entry.isCurrentUser && setProfilePreview({
+                        userId: entry.userId, displayName: entry.displayName,
+                        avatarUrl: entry.avatarUrl, currentStreak: entry.currentStreak,
+                        totalXp: entry.totalXp, currentLevel: entry.currentLevel,
+                        weeklyXp: entry.weeklyXp, goals: entry.goals, workoutGoal: entry.workoutGoal,
+                      })}
                     >
                       <div className="flex items-center gap-3 relative z-10">
                         <div className="w-7 flex items-center justify-center flex-shrink-0">
@@ -446,6 +454,16 @@ const Social = () => {
                           ? <span className="text-primary font-semibold uppercase tracking-wide text-xs">{profilePreview.fitnessLevel}</span>
                           : `Level ${profilePreview.currentLevel ?? 1}`}
                       </p>
+                      {(() => {
+                        const pc = getPlayerClass(profilePreview.goals, profilePreview.workoutGoal);
+                        const PcIcon = pc.icon;
+                        return (
+                          <div className="flex items-center justify-center gap-1 mt-1">
+                            <PcIcon className={cn("w-3.5 h-3.5", pc.color)} />
+                            <span className={cn("text-xs font-medium", pc.color)}>{pc.name}</span>
+                          </div>
+                        );
+                      })()}
                     </div>
 
                     <div className="grid grid-cols-3 gap-2 w-full">

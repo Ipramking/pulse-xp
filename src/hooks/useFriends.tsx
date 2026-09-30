@@ -18,6 +18,8 @@ export interface Friend {
   rank?: number;
   lastWorkoutDate?: string;
   gatesCompleted?: number;
+  goals?: string[] | null;
+  workoutGoal?: string | null;
 }
 
 export interface UserSearchResult {
@@ -78,7 +80,7 @@ export const useFriends = () => {
       // Fetch profiles (note: may be restricted by RLS; we fall back to "Unknown User")
       const { data: profiles } = await supabase
         .from("profiles")
-        .select("user_id, display_name, avatar_url, fitness_level") // Added fitness_level
+        .select("user_id, display_name, avatar_url, fitness_level, goals, workout_goal")
         .in("user_id", ids);
 
       // Fetch stats directly from DB (since we fixed RLS)
@@ -158,6 +160,8 @@ export const useFriends = () => {
           rank: undefined, // Rank is hard to calc globally here without heavy query
           lastWorkoutDate,
           gatesCompleted: gatesCompletedMap.get(friendUserId) || 0,
+          goals: profile?.goals ?? null,
+          workoutGoal: profile?.workout_goal ?? null,
         };
 
         if (friendship.status === "accepted") {
@@ -332,13 +336,15 @@ export const useFriends = () => {
         fitnessLevel: existingFriend.fitnessLevel,
         weeklyXp: existingFriend.weeklyXp,
         gatesCompleted: existingFriend.gatesCompleted || 0,
+        goals: existingFriend.goals ?? null,
+        workoutGoal: existingFriend.workoutGoal ?? null,
       };
     }
 
     try {
       const { data: profile } = await supabase
         .from("profiles")
-        .select("display_name, avatar_url, fitness_level")
+        .select("display_name, avatar_url, fitness_level, goals, workout_goal")
         .eq("user_id", userId)
         .single();
 
@@ -371,6 +377,8 @@ export const useFriends = () => {
         fitnessLevel: profile?.fitness_level || undefined,
         weeklyXp: 0, // Cannot easily fetch weekly XP for non-friends without another robust call
         gatesCompleted: gatesCompleted || 0,
+        goals: profile?.goals ?? null,
+        workoutGoal: profile?.workout_goal ?? null,
       };
     } catch (error) {
       console.error("Error fetching user stats:", error);

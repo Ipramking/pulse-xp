@@ -30,6 +30,7 @@ const GOAL_CONTEXT_MAP: Record<string, string> = {
   calisthenics: "CALISTHENICS FOCUS: Prioritize bodyweight skill-progression exercises — push-up/pull-up/dip variations, static holds (plank, hollow hold, L-sit, wall handstand), and control work — over generic cardio drills. Frame benefits around building toward advanced skills (pistol squat, muscle-up, front lever, handstand push-up, planche) with sensible regressions for lower fitness levels.",
   cardio: "CARDIO/ENDURANCE FOCUS: Include higher-rep or timed-interval work, shorter rests, and movement patterns that elevate heart rate.",
   flexibility: "FLEXIBILITY/MOBILITY FOCUS: Include dynamic stretches, controlled range-of-motion work, and mobility drills (hip openers, thoracic rotations, hamstring/calf stretches) alongside any strength work.",
+  yoga: "YOGA FOCUS: Prioritize yoga poses/flows (sun salutations, warrior sequences, balance poses, seated stretches), breath-linked pacing, and held static positions over conventional reps/sets. Favor longer holds and smooth transitions over explosive movement.",
   weight_loss: "FAT LOSS FOCUS: Favor higher-volume circuits, shorter rest periods, and a mix of resistance + cardio-style movements to maximize calorie expenditure while preserving muscle.",
   general_fitness: "GENERAL FITNESS FOCUS: Balanced mix of strength, mobility, and light cardio across major muscle groups.",
 };

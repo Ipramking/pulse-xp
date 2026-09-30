@@ -12,7 +12,7 @@ interface ShareWorkoutModalProps {
 }
 
 export const ShareWorkoutModal = ({ open, onOpenChange, workoutData }: ShareWorkoutModalProps) => {
-  const { createShare, copyShareLink, nativeShare, loading } = useShareWorkout();
+  const { createShare, copyShareLink, nativeShare, getShareUrl, loading } = useShareWorkout();
   const [shareCode, setShareCode] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -97,7 +97,7 @@ export const ShareWorkoutModal = ({ open, onOpenChange, workoutData }: ShareWork
             <div className="space-y-3">
               <div className="flex gap-2">
                 <div className="flex-1 bg-muted rounded-lg px-3 py-2 text-sm truncate">
-                  {`${window.location.origin}/share/${shareCode}`}
+                  {shareCode && getShareUrl(shareCode)}
                 </div>
                 <GlowButton variant="secondary" size="sm" onClick={handleCopy} className="px-3">
                   {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}

@@ -47,6 +47,7 @@ const workoutGoals = [
   { value: "calisthenics", label: "Calisthenics", description: "Master bodyweight skills & control", icon: PersonSimple, color: "text-orange-400", bg: "bg-orange-500/10" },
   { value: "cardio", label: "Cardio & Endurance", description: "Improve stamina & heart health", icon: Heart, color: "text-rose-400", bg: "bg-rose-500/10" },
   { value: "flexibility", label: "Flexibility & Mobility", description: "Move better & reduce injury", icon: Leaf, color: "text-green-400", bg: "bg-green-500/10" },
+  { value: "yoga", label: "Yoga", description: "Breath, balance & mindful movement", icon: Sparkle, color: "text-violet-400", bg: "bg-violet-500/10" },
   { value: "weight_loss", label: "Fat Loss", description: "Burn calories & get lean", icon: Fire, color: "text-amber-400", bg: "bg-amber-500/10" },
   { value: "general_fitness", label: "General Fitness", description: "Stay healthy & active", icon: Target, color: "text-cyan-400", bg: "bg-cyan-500/10" },
 ];
