@@ -6,22 +6,40 @@ import { PageAmbient } from "@/components/pulse/PageAmbient";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
-import { Barbell, Heart, Fire, Leaf, Target, House, Buildings, Tree, ArrowRight, Check, PersonSimple } from "@phosphor-icons/react";
+import {
+  Barbell, Heart, Fire, Leaf, Target, House, Buildings, Tree, ArrowRight,
+  Check, PersonSimple, Sparkle, Crown,
+} from "@phosphor-icons/react";
 
-type Step = "fitness" | "goal" | "location" | "days";
+type Step = "rank" | "goals" | "location" | "equipment" | "days";
 
-const fitnessLevels = [
-  { value: "beginner", label: "E-Rank Awakened", description: "Just starting your hunter journey", icon: Leaf, color: "text-green-400", bg: "bg-green-500/10" },
-  { value: "intermediate", label: "C-Rank Hunter", description: "Proven in battle, still climbing", icon: Fire, color: "text-amber-400", bg: "bg-amber-500/10" },
-  { value: "advanced", label: "S-Rank Monarch", description: "Peak human potential", icon: Target, color: "text-primary", bg: "bg-primary/10" },
-];
+// F-S rank preference. Purely a workout-difficulty starting point - never
+// touches earned rank/level/XP (see src/lib/rank.ts and user_progression,
+// both untouched by onboarding).
+const RANKS = [
+  { value: "F", label: "F-Rank — Novice", description: "Brand new to training. Bodyweight basics, longer rests, low volume.", icon: Leaf, color: "text-slate-400", bg: "bg-slate-500/10" },
+  { value: "E", label: "E-Rank — Awakened", description: "Some experience. Core bodyweight movements, moderate rest.", icon: Sparkle, color: "text-green-400", bg: "bg-green-500/10" },
+  { value: "D", label: "D-Rank — Trainee", description: "Comfortable with the basics, ready for more volume.", icon: PersonSimple, color: "text-teal-400", bg: "bg-teal-500/10" },
+  { value: "C", label: "C-Rank — Hunter", description: "Proven in training. Higher intensity, shorter rests.", icon: Fire, color: "text-amber-400", bg: "bg-amber-500/10" },
+  { value: "B", label: "B-Rank — Veteran", description: "Strong training history. High volume, complex movements.", icon: Barbell, color: "text-orange-400", bg: "bg-orange-500/10" },
+  { value: "A", label: "A-Rank — Elite", description: "Advanced athlete. Minimal rest, demanding compound work.", icon: Target, color: "text-rose-400", bg: "bg-rose-500/10" },
+  { value: "S", label: "S-Rank — Monarch", description: "Peak human potential. Maximal intensity and volume.", icon: Crown, color: "text-primary", bg: "bg-primary/10" },
+] as const;
+
+// fitness_level stays populated too (older code paths still read it) via
+// this coarse mapping from the finer F-S selection.
+const rankToFitnessLevel: Record<string, "beginner" | "intermediate" | "advanced"> = {
+  F: "beginner", E: "beginner",
+  D: "intermediate", C: "intermediate",
+  B: "advanced", A: "advanced", S: "advanced",
+};
 
 const workoutGoals = [
   { value: "strength", label: "Build Strength", description: "Get stronger & gain muscle", icon: Barbell, color: "text-primary", bg: "bg-primary/10" },
   { value: "calisthenics", label: "Calisthenics", description: "Master bodyweight skills & control", icon: PersonSimple, color: "text-orange-400", bg: "bg-orange-500/10" },
   { value: "cardio", label: "Cardio & Endurance", description: "Improve stamina & heart health", icon: Heart, color: "text-rose-400", bg: "bg-rose-500/10" },
-  { value: "flexibility", label: "Flexibility", description: "Move better & reduce injury", icon: Leaf, color: "text-green-400", bg: "bg-green-500/10" },
-  { value: "weight_loss", label: "Weight Loss", description: "Burn calories & get lean", icon: Fire, color: "text-amber-400", bg: "bg-amber-500/10" },
+  { value: "flexibility", label: "Flexibility & Mobility", description: "Move better & reduce injury", icon: Leaf, color: "text-green-400", bg: "bg-green-500/10" },
+  { value: "weight_loss", label: "Fat Loss", description: "Burn calories & get lean", icon: Fire, color: "text-amber-400", bg: "bg-amber-500/10" },
   { value: "general_fitness", label: "General Fitness", description: "Stay healthy & active", icon: Target, color: "text-cyan-400", bg: "bg-cyan-500/10" },
 ];
 
@@ -30,6 +48,18 @@ const workoutLocations = [
   { value: "gym", label: "At the Gym", description: "Full equipment access", icon: Buildings, color: "text-violet-400", bg: "bg-violet-500/10" },
   { value: "outdoor", label: "Outdoors", description: "Parks & open spaces", icon: Tree, color: "text-green-400", bg: "bg-green-500/10" },
 ];
+
+const equipmentByLocation: Record<"home" | "outdoor", string[]> = {
+  home: [
+    "No equipment / bodyweight only", "Dumbbells", "Barbell & weight plates",
+    "Resistance bands", "Pull-up bar", "Kettlebells", "Bench",
+    "Adjustable weights", "Cable equipment", "Treadmill or exercise bike",
+  ],
+  outdoor: [
+    "Bodyweight only", "Pull-up bars / calisthenics station", "Resistance bands",
+    "Dumbbells", "Kettlebells", "Weighted vest",
+  ],
+};
 
 const weekDays = [
   { value: 0, label: "S", full: "Sun" },
@@ -41,14 +71,13 @@ const weekDays = [
   { value: 6, label: "S", full: "Sat" },
 ];
 
-const stepMeta: Record<Step, { title: string; subtitle: string; step: number }> = {
-  fitness: { title: "What's your starting rank?", subtitle: "The System calibrates quests to your rank", step: 1 },
-  goal:    { title: "What's your primary goal?",  subtitle: "Choose what matters most to you",   step: 2 },
-  location:{ title: "Where do you work out?",     subtitle: "We'll pick the right exercises",     step: 3 },
-  days:    { title: "Which days work best?",       subtitle: "Pick your preferred workout days",   step: 4 },
+const stepMeta: Record<Step, { title: string; subtitle: string }> = {
+  rank:      { title: "Choose your starting rank",  subtitle: "How intense should your quests be? This shapes workout difficulty only — your hunter rank is still earned from zero." },
+  goals:     { title: "What are your goals?",        subtitle: "Pick as many as apply — the System will combine them" },
+  location:  { title: "Where do you train?",         subtitle: "We'll pick exercises that fit your setup" },
+  equipment: { title: "What do you have access to?", subtitle: "Pick everything available — more options, better workouts" },
+  days:      { title: "Which days work best?",       subtitle: "Pick your preferred workout days" },
 };
-
-const STEPS: Step[] = ["fitness", "goal", "location", "days"];
 
 interface OptionCardProps {
   selected: boolean;
@@ -83,48 +112,88 @@ const OptionCard = ({ selected, onClick, icon: Icon, iconColor, iconBg, label, d
   </button>
 );
 
+const EquipmentChip = ({ selected, onClick, label }: { selected: boolean; onClick: () => void; label: string }) => (
+  <button
+    onClick={onClick}
+    className={cn(
+      "px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition-all duration-200 border",
+      selected
+        ? "bg-primary/15 border-primary/50 text-primary"
+        : "glass-card border-transparent hover:border-primary/30"
+    )}
+  >
+    <span className="inline-flex items-center gap-2">
+      {selected && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
+      {label}
+    </span>
+  </button>
+);
+
 const Onboarding = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [step, setStep] = useState<Step>("fitness");
-  const [fitnessLevel, setFitnessLevel] = useState("");
-  const [goal, setGoal] = useState("");
+  const [rank, setRank] = useState("");
+  const [goals, setGoals] = useState<string[]>([]);
   const [location, setLocation] = useState("");
+  const [equipment, setEquipment] = useState<string[]>([]);
   const [preferredDays, setPreferredDays] = useState<number[]>([1, 2, 3, 4, 5]);
   const [saving, setSaving] = useState(false);
 
+  // Gym assumes full equipment access, so the equipment step only applies
+  // to home/outdoor - the step list (and progress bar) adapts accordingly.
+  const needsEquipmentStep = location === "home" || location === "outdoor";
+  const STEPS: Step[] = needsEquipmentStep
+    ? ["rank", "goals", "location", "equipment", "days"]
+    : ["rank", "goals", "location", "days"];
+
+  const [step, setStep] = useState<Step>("rank");
   const currentStepIndex = STEPS.indexOf(step);
   const meta = stepMeta[step];
+
+  const toggleGoal = (value: string) =>
+    setGoals((prev) => (prev.includes(value) ? prev.filter((g) => g !== value) : [...prev, value]));
+
+  const toggleEquipment = (value: string) =>
+    setEquipment((prev) => (prev.includes(value) ? prev.filter((e) => e !== value) : [...prev, value]));
 
   const toggleDay = (day: number) =>
     setPreferredDays((prev) =>
       prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
     );
 
+  const finish = async () => {
+    setSaving(true);
+    const { error } = await supabase.from("profiles").update({
+      starting_rank_preference: rank as "F" | "E" | "D" | "C" | "B" | "A" | "S",
+      fitness_level: rankToFitnessLevel[rank],
+      goals,
+      workout_goal: goals[0] as "strength" | "calisthenics" | "cardio" | "flexibility" | "weight_loss" | "general_fitness",
+      workout_location: location as "home" | "gym" | "outdoor",
+      equipment: needsEquipmentStep ? equipment : null,
+      preferred_days: preferredDays,
+      onboarding_completed: true,
+    }).eq("user_id", user?.id);
+    setSaving(false);
+    if (error) return;
+    sessionStorage.setItem("just_completed_onboarding", "true");
+    navigate("/home", { replace: true });
+  };
+
   const handleNext = async () => {
-    if (step === "fitness" && fitnessLevel) return setStep("goal");
-    if (step === "goal" && goal) return setStep("location");
-    if (step === "location" && location) return setStep("days");
-    if (step === "days") {
-      setSaving(true);
-      const { error } = await supabase.from("profiles").update({
-        fitness_level: fitnessLevel as "beginner" | "intermediate" | "advanced",
-        workout_goal: goal as "strength" | "calisthenics" | "cardio" | "flexibility" | "weight_loss" | "general_fitness",
-        workout_location: location as "home" | "gym" | "outdoor",
-        preferred_days: preferredDays,
-        onboarding_completed: true,
-      }).eq("user_id", user?.id);
-      setSaving(false);
-      if (error) return;
-      sessionStorage.setItem("just_completed_onboarding", "true");
-      navigate("/home", { replace: true });
+    if (step === "rank" && rank) return setStep("goals");
+    if (step === "goals" && goals.length > 0) return setStep("location");
+    if (step === "location" && location) {
+      return setStep(needsEquipmentStep ? "equipment" : "days");
     }
+    if (step === "equipment" && equipment.length > 0) return setStep("days");
+    if (step === "days") return finish();
   };
 
   const canProceed =
-    (step === "fitness" && !!fitnessLevel) ||
-    (step === "goal" && !!goal) ||
+    (step === "rank" && !!rank) ||
+    (step === "goals" && goals.length > 0) ||
     (step === "location" && !!location) ||
+    (step === "equipment" && equipment.length > 0) ||
     (step === "days" && preferredDays.length > 0);
 
   return (
@@ -144,7 +213,7 @@ const Onboarding = () => {
             </div>
           ))}
           <span className="text-xs text-muted-foreground font-medium flex-shrink-0">
-            {meta.step}/4
+            {currentStepIndex + 1}/{STEPS.length}
           </span>
         </div>
 
@@ -155,13 +224,13 @@ const Onboarding = () => {
         </div>
 
         {/* Step content */}
-        <div className="flex-1 space-y-3 animate-slide-up">
+        <div className="flex-1 space-y-3 animate-slide-up overflow-y-auto">
 
-          {step === "fitness" && fitnessLevels.map((opt) => (
+          {step === "rank" && RANKS.map((opt) => (
             <OptionCard
               key={opt.value}
-              selected={fitnessLevel === opt.value}
-              onClick={() => setFitnessLevel(opt.value)}
+              selected={rank === opt.value}
+              onClick={() => setRank(opt.value)}
               icon={opt.icon}
               iconColor={opt.color}
               iconBg={opt.bg}
@@ -170,11 +239,11 @@ const Onboarding = () => {
             />
           ))}
 
-          {step === "goal" && workoutGoals.map((opt) => (
+          {step === "goals" && workoutGoals.map((opt) => (
             <OptionCard
               key={opt.value}
-              selected={goal === opt.value}
-              onClick={() => setGoal(opt.value)}
+              selected={goals.includes(opt.value)}
+              onClick={() => toggleGoal(opt.value)}
               icon={opt.icon}
               iconColor={opt.color}
               iconBg={opt.bg}
@@ -195,6 +264,19 @@ const Onboarding = () => {
               description={opt.description}
             />
           ))}
+
+          {step === "equipment" && needsEquipmentStep && (
+            <div className="grid grid-cols-2 gap-2.5">
+              {equipmentByLocation[location as "home" | "outdoor"].map((item) => (
+                <EquipmentChip
+                  key={item}
+                  label={item}
+                  selected={equipment.includes(item)}
+                  onClick={() => toggleEquipment(item)}
+                />
+              ))}
+            </div>
+          )}
 
           {step === "days" && (
             <div className="space-y-4">

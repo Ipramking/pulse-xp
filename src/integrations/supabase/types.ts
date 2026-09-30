@@ -1,4 +1,3 @@
-Initialising login role...
 export type Json =
   | string
   | number
@@ -40,6 +39,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_users: {
+        Row: {
+          added_at: string
+          email: string
+          user_id: string
+        }
+        Insert: {
+          added_at?: string
+          email: string
+          user_id: string
+        }
+        Update: {
+          added_at?: string
+          email?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       api_rate_limits: {
         Row: {
           endpoint: string
@@ -216,6 +233,27 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_actions: {
+        Row: {
+          action: string
+          created_at: string
+          date: string
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          date: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          date?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       exercise_media: {
         Row: {
           created_at: string | null
@@ -339,11 +377,14 @@ export type Database = {
           daily_calorie_goal: number | null
           default_rest_time: number | null
           display_name: string | null
+          equipment: string[] | null
           fitness_level: string | null
+          goals: string[] | null
           id: string
           onboarding_completed: boolean | null
           preferred_days: number[] | null
           recovery_bias: boolean | null
+          starting_rank_preference: string | null
           timezone: string | null
           tutorial_completed: boolean | null
           user_id: string
@@ -358,11 +399,14 @@ export type Database = {
           daily_calorie_goal?: number | null
           default_rest_time?: number | null
           display_name?: string | null
+          equipment?: string[] | null
           fitness_level?: string | null
+          goals?: string[] | null
           id?: string
           onboarding_completed?: boolean | null
           preferred_days?: number[] | null
           recovery_bias?: boolean | null
+          starting_rank_preference?: string | null
           timezone?: string | null
           tutorial_completed?: boolean | null
           user_id: string
@@ -377,11 +421,14 @@ export type Database = {
           daily_calorie_goal?: number | null
           default_rest_time?: number | null
           display_name?: string | null
+          equipment?: string[] | null
           fitness_level?: string | null
+          goals?: string[] | null
           id?: string
           onboarding_completed?: boolean | null
           preferred_days?: number[] | null
           recovery_bias?: boolean | null
+          starting_rank_preference?: string | null
           timezone?: string | null
           tutorial_completed?: boolean | null
           user_id?: string
@@ -473,6 +520,33 @@ export type Database = {
           },
         ]
       }
+      sss_grants: {
+        Row: {
+          action: string
+          created_at: string
+          granted_by: string
+          id: string
+          reason: string | null
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          granted_by: string
+          id?: string
+          reason?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          granted_by?: string
+          id?: string
+          reason?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_achievements: {
         Row: {
           achievement_id: string
@@ -497,18 +571,21 @@ export type Database = {
       user_progression: {
         Row: {
           current_level: number | null
+          special_rank: string | null
           total_xp: number | null
           user_id: string
           xp_to_next_level: number | null
         }
         Insert: {
           current_level?: number | null
+          special_rank?: string | null
           total_xp?: number | null
           user_id: string
           xp_to_next_level?: number | null
         }
         Update: {
           current_level?: number | null
+          special_rank?: string | null
           total_xp?: number | null
           user_id?: string
           xp_to_next_level?: number | null
@@ -630,6 +707,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      am_i_admin: { Args: never; Returns: boolean }
       award_xp: {
         Args: { p_user_id: string; p_xp_amount: number }
         Returns: {
@@ -778,6 +856,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-<claude-code-hint v="1" type="plugin" value="supabase@claude-plugins-official" />
-A new version of Supabase CLI is available: v2.118.0 (currently installed v2.98.2)
-We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli
