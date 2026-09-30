@@ -667,6 +667,10 @@ const Social = () => {
               ))}
             </div>
 
+            <p className="text-[11px] text-muted-foreground text-center px-2">
+              Everyone in a Gate works toward the same target — each hunter reaches it through their own personalized workouts, not an identical one.
+            </p>
+
             {challengesLoading ? (
               <div className="space-y-3">
                 <SkeletonCard lines={3} />
