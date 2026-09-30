@@ -19,6 +19,7 @@ import {
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useFriends } from "@/hooks/useFriends";
 import { useLeaderboard } from "@/hooks/useLeaderboard";
+import { getHunterRank } from "@/lib/rank";
 import { useChallenges } from "@/hooks/useChallenges";
 import {
   Trophy, Users, Target, UserPlus, Check, X, Fire, Medal,
@@ -248,14 +249,19 @@ const Social = () => {
                         </div>
                         <UserAvatar src={entry.avatarUrl} name={entry.displayName} />
                         <div className="flex-1 min-w-0">
-                          <p className={cn(
-                            "font-semibold text-sm truncate",
-                            entry.rank === 1 && "text-yellow-400",
-                            entry.rank === 2 && "text-slate-300",
-                            entry.rank === 3 && "text-amber-600",
-                          )}>
-                            {entry.displayName}{entry.isCurrentUser && " (You)"}
-                          </p>
+                          <div className="flex items-center gap-1.5">
+                            <p className={cn(
+                              "font-semibold text-sm truncate",
+                              entry.rank === 1 && "text-yellow-400",
+                              entry.rank === 2 && "text-slate-300",
+                              entry.rank === 3 && "text-amber-600",
+                            )}>
+                              {entry.displayName}{entry.isCurrentUser && " (You)"}
+                            </p>
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary/15 text-primary flex-shrink-0">
+                              {getHunterRank(entry.currentLevel, entry.specialRank).letter}
+                            </span>
+                          </div>
                           <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
                             <span>{entry.workoutCount} workouts</span>
                             <span>·</span>
@@ -520,7 +526,7 @@ const Social = () => {
                   return (
                     <button
                       key={friend.id}
-                      className="w-full glass-card p-4 flex items-center gap-3 text-left card-lift group relative overflow-hidden"
+                      className="w-full glass-card p-6 flex items-center gap-3 text-left card-lift group relative overflow-hidden"
                       onClick={() => setProfilePreview({
                         userId: friend.friendId, displayName: friend.displayName,
                         avatarUrl: friend.avatarUrl, currentStreak: friend.currentStreak,

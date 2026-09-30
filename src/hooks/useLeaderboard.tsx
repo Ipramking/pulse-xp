@@ -7,14 +7,19 @@ export interface LeaderboardEntry {
   userId: string;
   displayName: string;
   avatarUrl?: string;
+  totalXp: number;
   weeklyXp: number;
+  currentLevel: number;
+  specialRank: "SS" | "SSS" | null;
   workoutCount: number;
   currentStreak: number;
   rank: number;
   isCurrentUser: boolean;
 }
 
-export const useLeaderboard = () => {
+export type LeaderboardPeriod = "weekly" | "alltime";
+
+export const useLeaderboard = (period: LeaderboardPeriod = "weekly") => {
   const { user } = useAuth();
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -25,12 +30,11 @@ export const useLeaderboard = () => {
     setLoading(true);
 
     try {
-      // Fetch all users' progression data (total XP)
       const { data: progressionData, error: progressionError } = await supabase
         .from("user_progression")
-        .select("user_id, total_xp, current_level")
+        .select("user_id, total_xp, current_level, special_rank")
         .order("total_xp", { ascending: false })
-        .limit(100); // Top 100 users
+        .limit(100);
 
       if (progressionError) throw progressionError;
 
@@ -43,32 +47,36 @@ export const useLeaderboard = () => {
 
       const userIds = progressionData.map((p) => p.user_id);
 
-      // Fetch profile data
       const { data: profileData } = await supabase
         .from("profiles")
         .select("user_id, display_name, avatar_url")
         .in("user_id", userIds);
 
-      // Fetch streak data
       const { data: streakData } = await supabase
         .from("user_streaks")
         .select("user_id, current_streak")
         .in("user_id", userIds);
 
-      // Count workouts for each user (all time)
-      const { data: workoutCounts } = await supabase
+      // All-time workout counts (used for both periods as a stat, not the ranking metric)
+      const { data: workoutRows } = await supabase
         .from("workout_history")
-        .select("user_id")
+        .select("user_id, xp_earned, completed_at")
         .in("user_id", userIds);
 
-      // Aggregate workout counts
       const workoutCountMap = new Map<string, number>();
-      workoutCounts?.forEach((w) => {
+      const weeklyXpMap = new Map<string, number>();
+      const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
+      const weekEnd = endOfWeek(new Date(), { weekStartsOn: 1 });
+
+      workoutRows?.forEach((w) => {
         workoutCountMap.set(w.user_id, (workoutCountMap.get(w.user_id) || 0) + 1);
+        const completedAt = new Date(w.completed_at);
+        if (completedAt >= weekStart && completedAt <= weekEnd) {
+          weeklyXpMap.set(w.user_id, (weeklyXpMap.get(w.user_id) || 0) + (w.xp_earned || 0));
+        }
       });
 
-      // Combine all data
-      const entries: LeaderboardEntry[] = progressionData.map((prog, index) => {
+      let entries: LeaderboardEntry[] = progressionData.map((prog) => {
         const profile = profileData?.find((p) => p.user_id === prog.user_id);
         const streak = streakData?.find((s) => s.user_id === prog.user_id);
 
@@ -76,17 +84,26 @@ export const useLeaderboard = () => {
           userId: prog.user_id,
           displayName: profile?.display_name || "Anonymous",
           avatarUrl: profile?.avatar_url,
-          weeklyXp: prog.total_xp, // Using total XP (not actually weekly)
+          totalXp: prog.total_xp,
+          weeklyXp: weeklyXpMap.get(prog.user_id) || 0,
+          currentLevel: prog.current_level,
+          specialRank: (prog as { special_rank?: "SS" | "SSS" | null }).special_rank ?? null,
           workoutCount: workoutCountMap.get(prog.user_id) || 0,
           currentStreak: streak?.current_streak || 0,
-          rank: index + 1,
+          rank: 0,
           isCurrentUser: prog.user_id === user.id,
         };
       });
 
+      // Re-sort and re-rank by the selected period's metric - total_xp order
+      // from the query above is only correct for the all-time view.
+      if (period === "weekly") {
+        entries = entries.sort((a, b) => b.weeklyXp - a.weeklyXp);
+      }
+      entries = entries.map((e, i) => ({ ...e, rank: i + 1 }));
+
       setLeaderboard(entries);
 
-      // Find current user's rank
       const userEntry = entries.find((e) => e.userId === user.id);
       setCurrentUserRank(userEntry?.rank || null);
     } catch (error) {
@@ -96,7 +113,7 @@ export const useLeaderboard = () => {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [user, period]);
 
   useEffect(() => {
     fetchLeaderboard();
