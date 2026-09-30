@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { TextToSpeech } from "@capacitor-community/text-to-speech";
+import { isNative } from "@/services/nativePush";
 
 const MOTIVATIONAL_PHRASES = [
   "You're doing amazing!",
@@ -25,6 +27,16 @@ export const useAudioCoaching = () => {
   }, [enabled]);
 
   useEffect(() => {
+    if (isNative()) {
+      // The plugin wraps Android's native TextToSpeech engine, which is
+      // present on virtually every device - no separate capability probe
+      // needed. A missing/broken engine surfaces as a speak() rejection,
+      // caught per-call below rather than disabling the feature globally.
+      setIsSupported(true);
+      if (user) fetchSettings();
+      return;
+    }
+
     // Some Android WebViews (Capacitor's included) don't implement the Web
     // Speech Synthesis API at all — window.speechSynthesis is undefined there,
     // so touching it unguarded threw inside this effect and blanked the page.
@@ -85,6 +97,13 @@ export const useAudioCoaching = () => {
   const updateEnabled = async (value: boolean) => {
     setEnabled(value);
     enabledRef.current = value;
+    if (!value) {
+      // Silence immediately rather than letting whatever's mid-utterance finish
+      if (isNative()) TextToSpeech.stop().catch(() => {});
+      else if (isSupported) speechSynthesis.cancel();
+      speechQueue.current = [];
+      isSpeaking.current = false;
+    }
     if (user) {
       await supabase
         .from("profiles")
@@ -100,6 +119,19 @@ export const useAudioCoaching = () => {
 
     const text = speechQueue.current.shift();
     if (!text) return;
+
+    if (isNative()) {
+      isSpeaking.current = true;
+      TextToSpeech.speak({ text, rate: 1.0, pitch: 1.1, volume: 1.0 })
+        .catch(() => {
+          // Engine unavailable/interrupted - drop this line and keep going
+        })
+        .finally(() => {
+          isSpeaking.current = false;
+          processQueue();
+        });
+      return;
+    }
 
     setTimeout(() => {
       if (!enabledRef.current) return; // Double check
@@ -129,7 +161,11 @@ export const useAudioCoaching = () => {
     if (!isSupported || !enabledRef.current) return;
 
     if (priority) {
-      window.speechSynthesis.cancel();
+      if (isNative()) {
+        TextToSpeech.stop().catch(() => {});
+      } else {
+        window.speechSynthesis.cancel();
+      }
       speechQueue.current = [];
       isSpeaking.current = false;
       speechQueue.current.push(text);
@@ -180,11 +216,14 @@ export const useAudioCoaching = () => {
   }, [speak]);
 
   const stop = useCallback(() => {
-    if (isSupported) {
+    if (!isSupported) return;
+    if (isNative()) {
+      TextToSpeech.stop().catch(() => {});
+    } else {
       speechSynthesis.cancel();
-      speechQueue.current = [];
-      isSpeaking.current = false;
     }
+    speechQueue.current = [];
+    isSpeaking.current = false;
   }, [isSupported]);
 
   return {

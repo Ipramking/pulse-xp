@@ -6,7 +6,7 @@ import { APP_VERSION, WHATS_NEW } from "@/lib/version";
 import { DownloadSimple, AndroidLogo, Warning, ShieldCheck } from "@phosphor-icons/react";
 
 const APK_PATH = "/downloads/pulse-xp.apk";
-const APK_SIZE = "~10 MB";
+const APK_SIZE = "~19 MB";
 
 const ApkDownload = () => {
   const navigate = useNavigate();

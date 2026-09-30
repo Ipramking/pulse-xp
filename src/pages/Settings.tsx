@@ -23,6 +23,8 @@ import {
   AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
   AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { NativeSettings, AndroidSettings } from "capacitor-native-settings";
+import { isNative } from "@/services/nativePush";
 
 const COMMON_TIMEZONES = [
   { value: "America/New_York", label: "Eastern Time (ET)" },
@@ -111,6 +113,16 @@ const Settings = () => {
     } else {
       const success = await unsubscribeFromPush();
       if (success) { setNotifications(false); toast.success("Notifications disabled"); }
+    }
+  };
+
+  const openNotificationSettings = () => {
+    if (isNative()) {
+      NativeSettings.openAndroid({ option: AndroidSettings.AppNotification }).catch(() => {
+        toast.error("Couldn't open system settings");
+      });
+    } else {
+      toast.info("Enable notifications for this site in your browser's settings.");
     }
   };
 
@@ -289,9 +301,19 @@ const Settings = () => {
               icon={isSupported ? Bell : BellSlash}
               iconColor={isSupported ? "text-primary" : "text-muted-foreground"}
               title="Workout reminders"
-              subtitle={isSupported ? "Get notified on workout days" : "Not supported in this browser"}
+              subtitle={
+                !isSupported ? "Not supported in this browser"
+                : permission === "denied" ? "Blocked at the system level"
+                : "Get notified on workout days"
+              }
             >
-              <Switch checked={notifications} onCheckedChange={handleNotificationToggle} disabled={!isSupported} />
+              {permission === "denied" ? (
+                <GlowButton variant="secondary" size="sm" onClick={openNotificationSettings}>
+                  Open Settings
+                </GlowButton>
+              ) : (
+                <Switch checked={notifications} onCheckedChange={handleNotificationToggle} disabled={!isSupported} />
+              )}
             </SettingRow>
           </GlassCard>
         </div>
