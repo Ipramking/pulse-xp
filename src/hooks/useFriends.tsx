@@ -17,6 +17,7 @@ export interface Friend {
   weeklyXp?: number;
   rank?: number;
   lastWorkoutDate?: string;
+  gatesCompleted?: number;
 }
 
 export interface UserSearchResult {
@@ -108,6 +109,17 @@ export const useFriends = () => {
         weeklyXpMap.set(w.user_id, (weeklyXpMap.get(w.user_id) || 0) + (w.xp_earned || 0));
       });
 
+      const { data: completedGates } = await supabase
+        .from("challenge_participants")
+        .select("user_id")
+        .in("user_id", ids)
+        .eq("status", "completed");
+
+      const gatesCompletedMap = new Map<string, number>();
+      completedGates?.forEach((g) => {
+        gatesCompletedMap.set(g.user_id, (gatesCompletedMap.get(g.user_id) || 0) + 1);
+      });
+
       const progressionMap = new Map(progressionData?.map((p) => [p.user_id, p]) || []);
       const streakMap = new Map(streaks?.map((s) => [s.user_id, s]) || []);
       const profileMap = new Map(profiles?.map((p) => [p.user_id, p]) || []);
@@ -145,6 +157,7 @@ export const useFriends = () => {
           weeklyXp,
           rank: undefined, // Rank is hard to calc globally here without heavy query
           lastWorkoutDate,
+          gatesCompleted: gatesCompletedMap.get(friendUserId) || 0,
         };
 
         if (friendship.status === "accepted") {
@@ -317,7 +330,8 @@ export const useFriends = () => {
         currentLevel: existingFriend.currentLevel || 1,
         currentStreak: existingFriend.currentStreak || 0,
         fitnessLevel: existingFriend.fitnessLevel,
-        weeklyXp: existingFriend.weeklyXp
+        weeklyXp: existingFriend.weeklyXp,
+        gatesCompleted: existingFriend.gatesCompleted || 0,
       };
     }
 
@@ -342,6 +356,12 @@ export const useFriends = () => {
         .eq("user_id", userId)
         .maybeSingle();
 
+      const { count: gatesCompleted } = await supabase
+        .from("challenge_participants")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId)
+        .eq("status", "completed");
+
       return {
         displayName: profile?.display_name || "Unknown",
         avatarUrl: profile?.avatar_url,
@@ -349,7 +369,8 @@ export const useFriends = () => {
         currentLevel: progression?.current_level || 1,
         currentStreak: streak?.current_streak || 0,
         fitnessLevel: profile?.fitness_level || undefined,
-        weeklyXp: 0 // Cannot easily fetch weekly XP for non-friends without another robust call
+        weeklyXp: 0, // Cannot easily fetch weekly XP for non-friends without another robust call
+        gatesCompleted: gatesCompleted || 0,
       };
     } catch (error) {
       console.error("Error fetching user stats:", error);

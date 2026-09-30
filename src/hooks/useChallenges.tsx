@@ -140,8 +140,12 @@ export const useChallenges = () => {
 
       // Separate user's challenges from public ones they haven't joined
       const myChallenges = formattedChallenges.filter(c => c.isCreator || c.hasJoined);
-      // Public view shows all public challenges, including user's own (per request)
-      const publicOnly = formattedChallenges.filter(c => c.isPublic && (!c.hasJoined || c.isCreator));
+      // Public tab is for *discovering* gates you're not already in - the
+      // creator is auto-joined at creation, so their own gate already lives
+      // in "My Gates" and doesn't need to also show here with a stray Join
+      // button that (with no isCreator/hasJoined check in the UI) let people
+      // insert duplicate participant rows into their own gate indefinitely.
+      const publicOnly = formattedChallenges.filter(c => c.isPublic && !c.hasJoined && !c.isCreator);
 
       setChallenges(myChallenges);
       setPublicChallenges(publicOnly);
@@ -247,6 +251,13 @@ export const useChallenges = () => {
   const joinChallenge = async (challengeId: string) => {
     if (!user) return false;
 
+    const target = challenges.find((c) => c.id === challengeId) ?? publicChallenges.find((c) => c.id === challengeId);
+    if (target?.hasJoined) return true; // already in - nothing to do
+    if (target && new Date(target.endDate) < new Date()) {
+      toast.error("This gate has already ended.");
+      return false;
+    }
+
     try {
       const { error } = await supabase.from("challenge_participants").insert({
         challenge_id: challengeId,
@@ -255,6 +266,13 @@ export const useChallenges = () => {
       });
 
       if (error) {
+        // 23505 = unique_violation - a race let two taps through, or the
+        // list was stale. Either way the user is already in - not a failure.
+        if (error.code === "23505") {
+          toast.success("You're already in this gate!");
+          fetchChallenges();
+          return true;
+        }
         console.error("Error joining challenge:", error);
         toast.error(error.message || "Failed to enter gate.");
         return false;

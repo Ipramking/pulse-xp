@@ -98,7 +98,7 @@ const Social = () => {
   const [profilePreview, setProfilePreview] = useState<{
     userId: string; displayName: string; avatarUrl?: string;
     currentStreak?: number; totalXp?: number; currentLevel?: number;
-    fitnessLevel?: string; weeklyXp?: number;
+    fitnessLevel?: string; weeklyXp?: number; gatesCompleted?: number;
   } | null>(null);
   const [challengeInviteeId, setChallengeInviteeId] = useState<string | null>(null);
   const [newChallenge, setNewChallenge] = useState({
@@ -448,7 +448,7 @@ const Social = () => {
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3 w-full">
+                    <div className="grid grid-cols-3 gap-2 w-full">
                       <GlassCard className="!p-3 text-center">
                         <Fire className="w-4 h-4 mx-auto text-primary mb-1" />
                         <p className="text-lg font-bold">{profilePreview.currentStreak ?? 0}</p>
@@ -460,6 +460,11 @@ const Social = () => {
                         <p className="text-xs text-muted-foreground">
                           {profilePreview.totalXp ? "Total XP" : "Weekly XP"}
                         </p>
+                      </GlassCard>
+                      <GlassCard className="!p-3 text-center">
+                        <Target className="w-4 h-4 mx-auto text-primary mb-1" />
+                        <p className="text-lg font-bold">{profilePreview.gatesCompleted ?? 0}</p>
+                        <p className="text-xs text-muted-foreground">Gates Won</p>
                       </GlassCard>
                     </div>
 
@@ -567,6 +572,12 @@ const Social = () => {
                             <Trophy className="w-3 h-3 text-amber-400" />
                             <span>{friend.weeklyXp ?? 0} XP</span>
                           </div>
+                          {!!friend.gatesCompleted && (
+                            <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                              <Target className="w-3 h-3 text-primary" />
+                              <span>{friend.gatesCompleted}</span>
+                            </div>
+                          )}
                         </div>
                       </div>
 
@@ -701,6 +712,9 @@ const Social = () => {
                         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                           <Calendar className="w-3.5 h-3.5" />
                           <span>{format(new Date(ch.startDate), "MMM d")} — {format(new Date(ch.endDate), "MMM d")}</span>
+                          {new Date(ch.endDate) < new Date() && ch.myStatus !== "completed" && (
+                            <span className="text-destructive font-medium">· Ended</span>
+                          )}
                         </div>
 
                         {ch.hasJoined && (
@@ -760,7 +774,9 @@ const Social = () => {
               publicChallenges.length === 0
                 ? <EmptyState icon={Globe} title="No public gates" subtitle="Open one and make it public to appear here" />
                 : <div className="space-y-3">
-                  {publicChallenges.map((ch) => (
+                  {publicChallenges.map((ch) => {
+                    const isExpired = new Date(ch.endDate) < new Date();
+                    return (
                     <GlassCard key={ch.id}>
                       <div className="space-y-3">
                         <div className="flex items-start justify-between gap-3">
@@ -775,16 +791,27 @@ const Social = () => {
                             {ch.targetValue} {getChallengeTypeLabel(ch.challengeType)}
                           </span>
                         </div>
+
+                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <Calendar className="w-3.5 h-3.5" />
+                          <span>
+                            {isExpired ? "Ended" : "Ends"} {format(new Date(ch.endDate), "MMM d")}
+                          </span>
+                        </div>
+
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                             <Users className="w-3.5 h-3.5" />
                             <span>{ch.participants.length} participant{ch.participants.length !== 1 ? "s" : ""}</span>
                           </div>
-                          <GlowButton size="sm" onClick={() => joinChallenge(ch.id)}>Join</GlowButton>
+                          {isExpired
+                            ? <span className="text-xs text-muted-foreground font-medium">Gate closed</span>
+                            : <GlowButton size="sm" onClick={() => joinChallenge(ch.id)}>Join</GlowButton>}
                         </div>
                       </div>
                     </GlassCard>
-                  ))}
+                    );
+                  })}
                 </div>
             )}
           </TabsContent>
