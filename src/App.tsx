@@ -42,6 +42,8 @@ const SharedChallenge = lazy(() => import("./pages/SharedChallenge"));
 const Offline = lazy(() => import("./pages/Offline"));
 const ApkDownload = lazy(() => import("./pages/ApkDownload"));
 const Admin = lazy(() => import("./pages/Admin"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+const Terms = lazy(() => import("./pages/Terms"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const RouteFallback = () => (
@@ -53,7 +55,7 @@ const RouteFallback = () => (
 const queryClient = new QueryClient();
 
 // Paths that are accessible without a session — never redirect these to /auth
-const PUBLIC_PATHS = ["/", "/auth", "/install", "/offline", "/apk"];
+const PUBLIC_PATHS = ["/", "/auth", "/install", "/offline", "/apk", "/privacy", "/terms"];
 const isPublicPath = (path: string) =>
   PUBLIC_PATHS.includes(path) ||
   path.startsWith("/share/") ||
@@ -172,6 +174,8 @@ const AppRoutes = () => {
           <Route path="/challenge/:shareCode" element={<SharedChallenge />} />
           <Route path="/offline" element={<Offline />} />
           <Route path="/apk" element={<ApkDownload />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
           <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
           <Route path="*" element={<NotFound />} />
         </Routes>

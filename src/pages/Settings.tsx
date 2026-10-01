@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   User, Barbell, Bell, ArrowCounterClockwise, CaretRight,
   DownloadSimple, BellSlash, Globe, Timer, Scales, Hammer, SpeakerHigh, SpeakerSlash,
-  Trophy, Warning, Sun, Moon, ShieldStar,
+  Trophy, Warning, Sun, Moon, ShieldStar, Export, Trash, FileText, Lock,
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
@@ -25,6 +25,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { NativeSettings, AndroidSettings } from "capacitor-native-settings";
 import { isNative } from "@/services/nativePush";
+import { exportMyData } from "@/lib/dataExport";
+import { DeleteAccountDialog } from "@/components/pulse/DeleteAccountDialog";
 
 const COMMON_TIMEZONES = [
   { value: "America/New_York", label: "Eastern Time (ET)" },
@@ -55,6 +57,22 @@ const Settings = () => {
   const [timezone, setTimezone] = useState<string>("");
   const [defaultRestTime, setDefaultRestTime] = useState<number>(30);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      const result = await exportMyData();
+      toast.success(result === "downloaded" ? "Your data was downloaded." : "Choose where to save your data.");
+    } catch (e) {
+      // The share sheet being dismissed is not an error
+      if (e instanceof Error && /cancel|dismiss/i.test(e.message)) return;
+      toast.error("Couldn't export your data. Please try again.");
+    } finally {
+      setExporting(false);
+    }
+  };
 
   useEffect(() => {
     setNotifications(isSubscribed);
@@ -352,6 +370,43 @@ const Settings = () => {
             </AlertDialog>
           </GlassCard>
         </div>
+
+        {/* Privacy & data rights */}
+        <div className="animate-slide-up" style={{ animationDelay: "300ms" }}>
+          <SectionLabel>Privacy &amp; account</SectionLabel>
+          <GlassCard className="space-y-4">
+            <button className="w-full text-left" onClick={handleExport} disabled={exporting}>
+              <SettingRow
+                icon={Export}
+                title="Download my data"
+                subtitle={exporting ? "Preparing your data..." : "Everything Pulse XP holds about you, as a file"}
+              >
+                <CaretRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+              </SettingRow>
+            </button>
+            <button className="w-full text-left" onClick={() => navigate("/privacy")}>
+              <SettingRow icon={Lock} title="Privacy Policy" subtitle="What we collect and why">
+                <CaretRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+              </SettingRow>
+            </button>
+            <button className="w-full text-left" onClick={() => navigate("/terms")}>
+              <SettingRow icon={FileText} title="Terms of Service">
+                <CaretRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+              </SettingRow>
+            </button>
+            <button className="w-full text-left" onClick={() => setDeleteOpen(true)}>
+              <SettingRow
+                icon={Trash}
+                iconColor="text-destructive"
+                title="Delete my account"
+                subtitle="Permanently erase your account and all data"
+              >
+                <CaretRight className="w-4 h-4 text-destructive flex-shrink-0" />
+              </SettingRow>
+            </button>
+          </GlassCard>
+        </div>
+        <DeleteAccountDialog open={deleteOpen} onOpenChange={setDeleteOpen} />
 
         {/* App Info */}
         <div className="text-center pt-4 animate-fade-in" style={{ animationDelay: "400ms" }}>

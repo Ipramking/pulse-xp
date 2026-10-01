@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { PulseLogo } from "@/components/pulse/PulseLogo";
 import { PageAmbient } from "@/components/pulse/PageAmbient";
 import { GlassCard } from "@/components/pulse/GlassCard";
@@ -10,7 +10,11 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 const emailSchema = z.string().email("Please enter a valid email");
-const passwordSchema = z.string().min(6, "Password must be at least 6 characters");
+// Stricter than the server minimum so new accounts start with a decent password
+// (existing accounts with shorter passwords can still sign in: the length rule
+// is only enforced on signup / password change, not on login).
+const passwordSchema = z.string().min(8, "Password must be at least 8 characters");
+const loginPasswordSchema = z.string().min(1, "Please enter your password");
 
 const Auth = () => {
   const navigate = useNavigate();
@@ -63,7 +67,7 @@ const Auth = () => {
     }
 
     if (view !== "reset") {
-      const passwordResult = passwordSchema.safeParse(password);
+      const passwordResult = (view === "login" ? loginPasswordSchema : passwordSchema).safeParse(password);
       if (!passwordResult.success) {
         newErrors.password = passwordResult.error.errors[0].message;
       }
@@ -150,7 +154,7 @@ const Auth = () => {
 
         const redirectUrl = `${window.location.origin}/`;
 
-        const { error } = await supabase.auth.signUp({
+        const { data: signUpData, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -167,6 +171,14 @@ const Auth = () => {
           } else {
             toast.error(error.message);
           }
+          return;
+        }
+
+        // With email confirmation switched on no session comes back yet: the
+        // user has to open the link we emailed them first.
+        if (!signUpData.session) {
+          toast.success("Check your email to confirm your account, then log in.");
+          setView("login");
           return;
         }
 
@@ -298,6 +310,13 @@ const Auth = () => {
           )}
         </div>
       </GlassCard>
+
+      <p className="mt-6 max-w-sm text-center text-xs text-muted-foreground">
+        {view === "signup" ? "By creating an account you agree to our " : "By using Pulse XP you agree to our "}
+        <Link to="/terms" className="underline underline-offset-2 hover:text-foreground">Terms</Link>
+        {" and "}
+        <Link to="/privacy" className="underline underline-offset-2 hover:text-foreground">Privacy Policy</Link>.
+      </p>
     </div>
   );
 };
