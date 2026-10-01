@@ -1,3 +1,4 @@
+import { findExerciseMedia } from "@/lib/exerciseMedia";
 import { CaretDown, CaretUp, Barbell, DotsSix, ListChecks, ArrowsOut, ArrowsIn, Play, Sparkle, VideoCamera, X } from "@phosphor-icons/react";
 import { useState, useEffect, useRef } from "react";
 import { GlassCard } from "./GlassCard";
@@ -134,28 +135,11 @@ export const ExerciseInfo = ({ name, description, instructions, benefits }: Exer
   const fetchMedia = async () => {
     setLoadingMedia(true);
     try {
-      // Try exact match first (Gemini now uses exact names from our list)
-      let { data } = await supabase
-        .from("exercise_media")
-        .select("youtube_video_id, thumbnail_url")
-        .ilike("exercise_name", name)
-        .maybeSingle();
-
-      // Fallback: substring match
-      if (!data) {
-        const { data: sub } = await supabase
-          .from("exercise_media")
-          .select("youtube_video_id, thumbnail_url")
-          .ilike("exercise_name", `%${name}%`)
-          .limit(1)
-          .maybeSingle();
-        data = sub;
-      }
-
-      if (data) {
-        if (data.youtube_video_id) setYoutubeVideoId(data.youtube_video_id);
-        if (data.thumbnail_url) setThumbnailUrl(data.thumbnail_url);
-      }
+      // Fuzzy match against the whole library (handles plurals, hyphens, apostrophes,
+      // "Pose" vs "Stretch"), so offline-fallback and AI names both find their video.
+      const row = await findExerciseMedia(name);
+      if (row?.youtube_video_id) setYoutubeVideoId(row.youtube_video_id);
+      if (row?.thumbnail_url) setThumbnailUrl(row.thumbnail_url);
     } catch { /* non-critical */ }
     finally {
       setLoadingMedia(false);

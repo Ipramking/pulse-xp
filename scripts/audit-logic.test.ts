@@ -2,6 +2,7 @@ import { normalizeExercise, formatReps } from "../src/lib/exerciseFormat.ts";
 import { classifyExercise, computeHunterStats } from "../src/lib/hunterStats.ts";
 import { buildPerformanceContext, summarisePerformance } from "../supabase/functions/_shared/performance.ts";
 import { compareVersions } from "../src/lib/semver.ts";
+import { bestMatch, nameTokens } from "../src/lib/exerciseMatch.ts";
 
 let failed = 0;
 const eq = (name: string, got: unknown, want: unknown) => {
@@ -64,6 +65,32 @@ eq("1.10.0 is newer than 1.9.0 (numeric, not string)", compareVersions("1.10.0",
 eq("equal versions", compareVersions("1.8.0", "1.8.0"), 0);
 eq("older", compareVersions("1.7.2", "1.8.0"), -1);
 eq("missing patch treated as 0", compareVersions("2.0", "2.0.0"), 0);
+
+
+// ── Matching exercise names to tutorial videos ───────────────────────────────
+const LIB = ["Push Up", "Squat", "Lunge", "Plank", "Glute Bridge", "Jumping Jack", "Mountain Climber", "Cat Cow",
+  "Child Pose", "Pigeon Stretch", "Plank Shoulder Tap", "Speed Skater", "Burpee", "Wall Push Up", "Diamond Push Up",
+  "Bench Press", "Incline Bench Press", "High Knees", "Downward Dog", "Crunch", "Bicycle Crunch", "Side Plank"].map((exercise_name) => ({ exercise_name }));
+const m = (n: string) => bestMatch(n, LIB)?.exercise_name ?? null;
+eq("plural: Squats -> Squat", m("Squats"), "Squat");
+eq("hyphen + plural: Push-ups -> Push Up", m("Push-ups"), "Push Up");
+eq("apostrophe + suffix: Child's Pose -> Child Pose", m("Child's Pose"), "Child Pose");
+eq("hyphen + suffix: Cat-Cow Stretch -> Cat Cow", m("Cat-Cow Stretch"), "Cat Cow");
+eq("pose vs stretch: Pigeon Pose -> Pigeon Stretch", m("Pigeon Pose"), "Pigeon Stretch");
+eq("subset: Shoulder Taps -> Plank Shoulder Tap", m("Shoulder Taps"), "Plank Shoulder Tap");
+eq("subset: Skaters -> Speed Skater", m("Skaters"), "Speed Skater");
+eq("plural: Jumping Jacks -> Jumping Jack", m("Jumping Jacks"), "Jumping Jack");
+eq("plural: Mountain Climbers -> Mountain Climber", m("Mountain Climbers"), "Mountain Climber");
+eq("plural: Burpees -> Burpee", m("Burpees"), "Burpee");
+eq("case/word order: push UP -> Push Up", m("push UP"), "Push Up");
+eq("exact beats subset: Plank -> Plank (not Side Plank)", m("Plank"), "Plank");
+eq("exact beats subset: Push Up -> Push Up (not Wall/Diamond)", m("Push Up"), "Push Up");
+eq("-ches plural: Crunches -> Crunch", m("Crunches"), "Crunch");
+eq("a different move is NOT matched: Pull Up", m("Pull Up"), null);
+eq("single shared word is not enough: Press -> null", m("Press"), null);
+eq("garbage -> null", m("Zzyzx Flurb"), null);
+eq("empty -> null", m(""), null);
+eq("tokens ignore generic words", nameTokens("Cat-Cow Stretch"), ["cat", "cow"]);
 
 console.log(failed === 0 ? "\nALL PASSED" : `\n${failed} FAILED`);
 Deno.exit(failed === 0 ? 0 : 1);

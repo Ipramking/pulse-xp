@@ -2,7 +2,7 @@
 // Bump APP_VERSION and update WHATS_NEW before every deploy.
 // The update banner shown to all users (web + PWA) reads from here.
 
-export const APP_VERSION = "1.9.0";
+export const APP_VERSION = "1.9.1";
 
 // Builds older than this are told the update is REQUIRED (non-dismissible).
 // Raise it only when an old build genuinely can't work any more (e.g. the server
@@ -13,6 +13,12 @@ export const MIN_SUPPORTED_VERSION = "1.9.0";
 export const VERSION_URL = "https://pulse-xp.vercel.app/version.json";
 
 export const WHATS_NEW = [
+  "Gates now have their own page: your progress, the top 3, who has finished and who's still going",
+  "Update bonus: a 1,000 XP reserve - the first players to update and join the Gate earn 50 XP each",
+  "New sign-up, email confirmation and password reset screens, with clear steps and resend",
+  "Workout generation fixed and more reliable, with automatic fallback if one AI model is down",
+  "Tutorial videos now match every exercise name, with many more videos added",
+  "More exercises: glute, Pilates and low-impact moves, plus Burpees",
   "Streak freezes: earn one every 7 days - it saves your streak if you miss a single day",
   "Weekly System Report every Monday: XP, rank movement and your next target",
   "Rivals & Shadows: race last week's you, or a friend of your choice",

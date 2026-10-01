@@ -13,6 +13,7 @@ import { useAutoUpdate } from "@/hooks/useAutoUpdate";
 import { attachNativePushListeners, isNative } from "@/services/nativePush";
 import { NativeUpdateBanner, PushVersionSync } from "@/components/pulse/NativeUpdateBanner";
 import { WhatsNewDialog } from "@/components/pulse/WhatsNewDialog";
+import { UpdateRewardPrompt } from "@/components/pulse/UpdateRewardPrompt";
 import { useTheme } from "next-themes";
 import { useEffect, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
@@ -48,6 +49,7 @@ const Admin = lazy(() => import("./pages/Admin"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Report = lazy(() => import("./pages/Report"));
+const GateDetail = lazy(() => import("./pages/GateDetail"));
 const EmailConfirmed = lazy(() => import("./pages/EmailConfirmed"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -176,6 +178,7 @@ const AppRoutes = () => {
           <Route path="/diet" element={<ProtectedRoute><Diet /></ProtectedRoute>} />
           <Route path="/leaderboard" element={<ProtectedRoute><Leaderboard /></ProtectedRoute>} />
           <Route path="/report" element={<ProtectedRoute><Report /></ProtectedRoute>} />
+          <Route path="/gate/:id" element={<ProtectedRoute><GateDetail /></ProtectedRoute>} />
           <Route path="/social" element={<ProtectedRoute><Social /></ProtectedRoute>} />
           <Route path="/share/:shareCode" element={<SharedWorkout />} />
           <Route path="/challenge/:shareCode" element={<SharedChallenge />} />
@@ -272,6 +275,7 @@ const App = () => (
           <RoutePrefetch />
           <PushVersionSync />
           <WhatsNewDialog />
+          <UpdateRewardPrompt />
           <AppRoutes />
         </BrowserRouter>
       </TooltipProvider>

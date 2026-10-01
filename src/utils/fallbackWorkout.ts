@@ -24,12 +24,12 @@ export const generateFallbackWorkout = (
     // Exercise pool
     const exercises: Record<string, { name: string; type: string; isTime?: boolean; benefits?: string }[]> = {
         strength: [
-            { name: "Push-ups", type: "upper" },
-            { name: "Squats", type: "lower" },
-            { name: "Lunges", type: "lower" },
+            { name: "Push Up", type: "upper" },
+            { name: "Squat", type: "lower" },
+            { name: "Lunge", type: "lower" },
             { name: "Plank", type: "core", isTime: true },
-            { name: "Glute Bridges", type: "lower" },
-            { name: "Shoulder Taps", type: "upper" }
+            { name: "Glute Bridge", type: "lower" },
+            { name: "Plank Shoulder Tap", type: "upper" }
         ],
         calisthenics: [
             { name: "Push Up", type: "upper", benefits: "Builds pressing strength through chest, shoulders, and triceps — the foundation for harder push-up progressions." },
@@ -40,22 +40,22 @@ export const generateFallbackWorkout = (
             { name: "Handstand Push Up", type: "upper", isTime: true, benefits: "Builds shoulder stability and overhead pressing strength — the base skill for a freestanding handstand." },
         ],
         cardio: [
-            { name: "Jumping Jacks", type: "cardio" },
-            { name: "Mountain Climbers", type: "cardio" },
-            { name: "Burpees", type: "cardio" },
+            { name: "Jumping Jack", type: "cardio" },
+            { name: "Mountain Climber", type: "cardio" },
+            { name: "Burpee", type: "cardio" },
             { name: "High Knees", type: "cardio" },
-            { name: "Skaters", type: "cardio" }
+            { name: "Speed Skater", type: "cardio" }
         ],
         flexibility: [
-            { name: "Cat-Cow Stretch", type: "flexibility", isTime: true },
-            { name: "Child's Pose", type: "flexibility", isTime: true },
+            { name: "Cat Cow", type: "flexibility", isTime: true },
+            { name: "Child Pose", type: "flexibility", isTime: true },
             { name: "Downward Dog", type: "flexibility", isTime: true },
-            { name: "Pigeon Pose", type: "flexibility", isTime: true }
+            { name: "Pigeon Stretch", type: "flexibility", isTime: true }
         ],
         general_fitness: [
-            { name: "Push-ups", type: "upper" },
-            { name: "Jumping Jacks", type: "cardio" },
-            { name: "Squats", type: "lower" },
+            { name: "Push Up", type: "upper" },
+            { name: "Jumping Jack", type: "cardio" },
+            { name: "Squat", type: "lower" },
             { name: "Plank", type: "core", isTime: true }
         ]
     };

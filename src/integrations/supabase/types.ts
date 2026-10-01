@@ -136,6 +136,7 @@ export type Database = {
           current_progress: number | null
           id: string
           joined_at: string | null
+          reward_claimed_at: string | null
           status: string | null
           user_id: string | null
         }
@@ -145,6 +146,7 @@ export type Database = {
           current_progress?: number | null
           id?: string
           joined_at?: string | null
+          reward_claimed_at?: string | null
           status?: string | null
           user_id?: string | null
         }
@@ -154,6 +156,7 @@ export type Database = {
           current_progress?: number | null
           id?: string
           joined_at?: string | null
+          reward_claimed_at?: string | null
           status?: string | null
           user_id?: string | null
         }
@@ -176,7 +179,13 @@ export type Database = {
           end_date: string
           id: string
           is_public: boolean | null
+          kind: string
+          min_app_version: string | null
+          required_platform: string | null
+          reward_per_user: number | null
+          reward_pool: number | null
           reward_xp: number | null
+          rewards_paid: number
           share_code: string | null
           start_date: string
           target_value: number
@@ -190,7 +199,13 @@ export type Database = {
           end_date: string
           id?: string
           is_public?: boolean | null
+          kind?: string
+          min_app_version?: string | null
+          required_platform?: string | null
+          reward_per_user?: number | null
+          reward_pool?: number | null
           reward_xp?: number | null
+          rewards_paid?: number
           share_code?: string | null
           start_date: string
           target_value: number
@@ -204,7 +219,13 @@ export type Database = {
           end_date?: string
           id?: string
           is_public?: boolean | null
+          kind?: string
+          min_app_version?: string | null
+          required_platform?: string | null
+          reward_per_user?: number | null
+          reward_pool?: number | null
           reward_xp?: number | null
+          rewards_paid?: number
           share_code?: string | null
           start_date?: string
           target_value?: number
@@ -692,6 +713,27 @@ export type Database = {
         }
         Relationships: []
       }
+      user_app_versions: {
+        Row: {
+          app_version: string
+          platform: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          app_version: string
+          platform: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          app_version?: string
+          platform?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_progression: {
         Row: {
           current_level: number | null
@@ -907,6 +949,23 @@ export type Database = {
       }
     }
     Functions: {
+      admin_create_gate: {
+        Args: {
+          p_days: number
+          p_description: string
+          p_kind: string
+          p_min_version?: string
+          p_platform?: string
+          p_public: boolean
+          p_reward_per_user?: number
+          p_reward_pool?: number
+          p_target: number
+          p_title: string
+        }
+        Returns: string
+      }
+      admin_end_gate: { Args: { p_challenge_id: string }; Returns: undefined }
+      admin_list_gates: { Args: never; Returns: Json }
       ai_budget_refund: { Args: never; Returns: undefined }
       ai_budget_take: { Args: { p_cap: number }; Returns: boolean }
       am_i_admin: { Args: never; Returns: boolean }
@@ -924,6 +983,7 @@ export type Database = {
         Args: { p_challenge_id: string }
         Returns: Json
       }
+      claim_update_reward: { Args: { p_challenge_id: string }; Returns: Json }
       complete_workout: {
         Args: { p_local_date: string; p_workout_id: string }
         Returns: Json
@@ -932,6 +992,11 @@ export type Database = {
       display_name_available: { Args: { p_name: string }; Returns: boolean }
       export_my_data: { Args: never; Returns: Json }
       finalize_season: { Args: { p_season_id: string }; Returns: string }
+      gate_details: { Args: { p_challenge_id: string }; Returns: Json }
+      gate_reward_for: {
+        Args: { p_target: number; p_type: string }
+        Returns: number
+      }
       get_shared_workout: { Args: { p_share_code: string }; Returns: Json }
       leaderboard_workout_stats: {
         Args: { p_user_ids: string[]; p_week_start: string }
@@ -942,6 +1007,11 @@ export type Database = {
         }[]
       }
       level_for_xp: { Args: { p_xp: number }; Returns: number }
+      my_update_reward_status: { Args: never; Returns: Json }
+      report_app_version: {
+        Args: { p_platform: string; p_version: string }
+        Returns: undefined
+      }
       rival_status: { Args: { p_week_start: string }; Returns: Json }
       season_leaderboard: {
         Args: { p_division?: string; p_limit?: number }
@@ -960,6 +1030,7 @@ export type Database = {
           workouts: number
         }[]
       }
+      semver_cmp: { Args: { a: string; b: string }; Returns: number }
       start_workout: { Args: { p_workout_id: string }; Returns: string }
       weekly_report: {
         Args: { p_tz?: string; p_week_start: string }

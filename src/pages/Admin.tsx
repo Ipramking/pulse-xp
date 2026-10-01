@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/pulse/PageHeader";
 import { GlassCard } from "@/components/pulse/GlassCard";
 import { GlowButton } from "@/components/pulse/GlowButton";
 import { LevelBadge } from "@/components/pulse/LevelBadge";
+import { AdminGates } from "@/components/pulse/AdminGates";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -125,6 +126,8 @@ const Admin = () => {
     <div className="min-h-screen bg-background px-4 py-8 pb-12">
       <div className="max-w-md mx-auto space-y-6">
         <PageHeader title="Admin" />
+
+        <AdminGates />
 
         {/* Search + grant/revoke SSS */}
         <div className="space-y-3">

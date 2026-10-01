@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { BottomNav } from "@/components/pulse/BottomNav";
@@ -73,6 +74,7 @@ const EmptyState = ({ icon: Icon, title, subtitle }: { icon: React.ElementType; 
 // ── Main component ─────────────────────────────────────────────────────────────
 
 const Social = () => {
+  const navigate = useNavigate();
   const {
     friends, pendingRequests, loading: friendsLoading,
     searchUsers, sendFriendRequest, acceptFriendRequest,
@@ -542,7 +544,7 @@ const Social = () => {
                 ? <EmptyState icon={Target} title="No gates opened yet" subtitle="Open one and invite hunters" />
                 : <div className="space-y-3">
                   {challenges.map((ch) => (
-                    <GlassCard key={ch.id}>
+                    <GlassCard key={ch.id} className="cursor-pointer active:scale-[0.99] transition-transform" onClick={() => navigate(`/gate/${ch.id}`)}>
                       <div className="space-y-3">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
@@ -597,7 +599,7 @@ const Social = () => {
                             )}
                           </div>
 
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                             {ch.hasJoined && (ch.myProgress || 0) >= ch.targetValue && ch.myStatus !== "completed" && (
                               <GlowButton size="sm" onClick={() => claimReward(ch.id)}>
                                 Claim {ch.rewardXp ?? 100} XP
@@ -627,7 +629,7 @@ const Social = () => {
                   {publicChallenges.map((ch) => {
                     const isExpired = new Date(ch.endDate) < new Date();
                     return (
-                    <GlassCard key={ch.id}>
+                    <GlassCard key={ch.id} className="cursor-pointer active:scale-[0.99] transition-transform" onClick={() => navigate(`/gate/${ch.id}`)}>
                       <div className="space-y-3">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
@@ -654,6 +656,7 @@ const Social = () => {
                             <Users className="w-3.5 h-3.5" />
                             <span>{ch.participants.length} participant{ch.participants.length !== 1 ? "s" : ""}</span>
                           </div>
+<div onClick={(e) => e.stopPropagation()}>
                           {ch.isCreator
                             ? <span className="text-xs text-primary font-semibold bg-primary/10 px-2 py-1 rounded-lg">Your gate</span>
                             : ch.hasJoined
@@ -661,6 +664,7 @@ const Social = () => {
                             : isExpired
                             ? <span className="text-xs text-muted-foreground font-medium">Gate closed</span>
                             : <GlowButton size="sm" onClick={() => joinChallenge(ch.id)}>Join</GlowButton>}
+                          </div>
                         </div>
                       </div>
                     </GlassCard>
