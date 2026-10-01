@@ -1,12 +1,13 @@
 import { forwardRef } from "react";
 import { cn } from "@/lib/utils";
 import { Achievement } from "@/hooks/useAchievements";
+import type { Icon } from "@phosphor-icons/react";
 import { Lock, Target, Barbell, Trophy, Lightning, Fire, Crown, Star, Certificate, SunHorizon, Moon } from "@phosphor-icons/react";
 
 // Keys match the `icon` strings stored in useAchievements.tsx's ACHIEVEMENTS
 // data (a stable data contract) - they don't need to match the icon
 // component's own identifier name.
-const ICON_MAP: Record<string, any> = {
+const ICON_MAP: Record<string, Icon> = {
   Target,
   Dumbbell: Barbell,
   Trophy,

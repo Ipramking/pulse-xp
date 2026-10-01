@@ -12,6 +12,23 @@ export interface SharedWorkoutData {
   message?: string;
 }
 
+/** Row returned by the get_shared_workout() database function. */
+interface SharedWorkoutRow {
+  id: string;
+  user_id: string;
+  share_code: string;
+  workout_title: string;
+  exercises_completed: number;
+  duration_seconds: number;
+  xp_earned: number;
+  message?: string;
+  created_at: string;
+  expires_at: string | null;
+  sharer_name: string | null;
+  sharer_avatar: string | null;
+  sharer_streak: number | null;
+}
+
 export const useShareWorkout = () => {
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
@@ -105,13 +122,13 @@ export const useShareWorkout = () => {
       if (error) throw error;
       if (!data) return null;
 
-      const row = data as Record<string, any>;
+      const row = data as unknown as SharedWorkoutRow;
       return {
         ...row,
         sharerName: row.sharer_name || "PULSE User",
-        sharerAvatar: row.sharer_avatar as string | null,
-        sharerStreak: (row.sharer_streak as number) || 0,
-      } as typeof row & { sharerName: string; sharerAvatar: string | null; sharerStreak: number };
+        sharerAvatar: row.sharer_avatar ?? undefined,
+        sharerStreak: row.sharer_streak || 0,
+      };
     } catch (error) {
       console.error("Error fetching shared workout:", error);
       return null;

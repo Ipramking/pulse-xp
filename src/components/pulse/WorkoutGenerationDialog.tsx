@@ -35,7 +35,7 @@ export const WorkoutGenerationDialog = ({
         onGenerate({
             intensity,
             duration: duration[0],
-            focus: focus as any,
+            focus: focus as WorkoutPreferences["focus"],
             mood: "neutral",
         });
         onOpenChange(false);
@@ -68,7 +68,7 @@ export const WorkoutGenerationDialog = ({
                                 return (
                                     <button
                                         key={item.id}
-                                        onClick={() => setIntensity(item.id as any)}
+                                        onClick={() => setIntensity(item.id as WorkoutPreferences["intensity"])}
                                         className={cn(
                                             "flex flex-col items-center justify-center p-3 sm:p-4 rounded-xl border transition-all duration-200 min-h-[80px] sm:min-h-[90px]",
                                             isSelected

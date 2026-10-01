@@ -76,6 +76,7 @@ export const WeeklyCalendar = ({ days, className, onDayClick }: WeeklyCalendarPr
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components -- exports a helper next to the component; only affects dev hot-reload
 export const generateWeekDays = (
   preferredDays: number[] = [1, 3, 5],
   completedWorkouts: { date: string; count: number; xp: number }[] = [],

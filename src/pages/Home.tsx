@@ -52,7 +52,7 @@ const Home = () => {
   const [showTutorial, setShowTutorial] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState("");
-  const [userProfile, setUserProfile] = useState<any>(null);
+  const [userProfile, setUserProfile] = useState<Record<string, unknown> | null>(null);
 
   // Dialog State
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -95,6 +95,7 @@ const Home = () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       clearInterval(interval);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the trigger changes; the helper it calls is re-created every render, so listing it would refetch on every render
   }, [user, location.key]);
 
   const checkTutorial = async () => {
@@ -234,7 +235,7 @@ const Home = () => {
             id: savedWorkout.id,
             title: savedWorkout.title,
             description: savedWorkout.description || "",
-            exercises: savedWorkout.exercises as any,
+            exercises: savedWorkout.exercises as unknown as Workout["exercises"],
             duration_minutes: savedWorkout.duration_minutes || 30,
             time_slot: slot,
             is_completed: false,

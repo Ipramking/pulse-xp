@@ -423,6 +423,7 @@ export const WeeklyGoals = forwardRef<HTMLDivElement>((_, ref) => {
   useEffect(() => {
     if (!user) return;
     fetchContext();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the trigger changes; the helper it calls is re-created every render, so listing it would refetch on every render
   }, [user, location.key]);
 
   const fetchContext = async () => {

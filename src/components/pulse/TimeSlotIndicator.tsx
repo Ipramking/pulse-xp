@@ -16,6 +16,7 @@ const slotConfig: Record<TimeSlot, { icon: typeof Sun; label: string; time: stri
   night: { icon: Moon, label: "Night", time: "6PM - 12AM" },
 };
 
+// eslint-disable-next-line react-refresh/only-export-components -- exports a helper next to the component; only affects dev hot-reload
 export const getCurrentTimeSlot = (): TimeSlot => {
   const hour = new Date().getHours();
   if (hour >= 5 && hour < 12) return "morning";

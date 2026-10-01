@@ -548,7 +548,7 @@ const Social = () => {
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs text-muted-foreground uppercase tracking-wider">Type</Label>
-                    <Select value={newChallenge.challengeType} onValueChange={(v) => setNewChallenge({ ...newChallenge, challengeType: v as any })}>
+                    <Select value={newChallenge.challengeType} onValueChange={(v) => setNewChallenge({ ...newChallenge, challengeType: v as typeof newChallenge.challengeType })}>
                       <SelectTrigger className="bg-muted/60 border-border/60"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="workouts">Complete Workouts</SelectItem>

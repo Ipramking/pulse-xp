@@ -1,19 +1,9 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { foodPhotoPath } from "@/lib/foodPhoto";
 
 const BUCKET = "food-photos";
 const SIGNED_URL_TTL = 60 * 60; // seconds
-
-/**
- * The food-photos bucket is private, so a stored photo can't be shown with its
- * plain URL any more. Meals logged before that stored a full public URL; new
- * ones store just the object path. Accept both and return the object path.
- */
-export function foodPhotoPath(urlOrPath: string): string {
-  const marker = `/${BUCKET}/`;
-  const i = urlOrPath.indexOf(marker);
-  return i >= 0 ? urlOrPath.slice(i + marker.length).split("?")[0] : urlOrPath;
-}
 
 // Signed links are valid for an hour; cache them for slightly less so a list
 // re-render doesn't re-request one per row.

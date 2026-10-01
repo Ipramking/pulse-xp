@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import type { PostgrestError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -14,7 +15,7 @@ export const useProgression = () => {
   const { user } = useAuth();
   const [progression, setProgression] = useState<Progression | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<any>(null);
+  const [error, setError] = useState<PostgrestError | null>(null);
 
   const fetchProgression = useCallback(async () => {
     setError(null);

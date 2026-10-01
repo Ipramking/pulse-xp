@@ -63,6 +63,7 @@ const Progress = () => {
       supabase.from("profiles").select("preferred_days").eq("user_id", user.id).maybeSingle()
         .then(({ data }) => { if (data?.preferred_days?.length) setWeeklyGoal(data.preferred_days.length); });
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the trigger changes; the helper it calls is re-created every render, so listing it would refetch on every render
   }, [user, location.key]);
 
   const fetchHistory = async () => {

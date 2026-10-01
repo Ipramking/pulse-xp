@@ -7,14 +7,14 @@ const PENDING_SYNC_STORE = 'pending-sync';
 
 interface CachedWorkout {
   id: string;
-  data: any;
+  data: unknown;
   cachedAt: number;
 }
 
 interface PendingSync {
   id: string;
   type: 'workout_complete';
-  data: any;
+  data: unknown;
   createdAt: number;
 }
 
@@ -46,7 +46,7 @@ export const useOfflineStorage = () => {
     openDB().then(() => setIsReady(true)).catch(console.error);
   }, []);
 
-  const cacheWorkout = useCallback(async (workout: any) => {
+  const cacheWorkout = useCallback(async (workout: unknown) => {
     try {
       const db = await openDB();
       const tx = db.transaction(WORKOUT_STORE, 'readwrite');
@@ -71,7 +71,7 @@ export const useOfflineStorage = () => {
     }
   }, []);
 
-  const getCachedWorkout = useCallback(async (id: string): Promise<any | null> => {
+  const getCachedWorkout = useCallback(async (id: string): Promise<unknown | null> => {
     try {
       const db = await openDB();
       const tx = db.transaction(WORKOUT_STORE, 'readonly');
@@ -88,7 +88,7 @@ export const useOfflineStorage = () => {
     }
   }, []);
 
-  const getAllCachedWorkouts = useCallback(async (): Promise<any[]> => {
+  const getAllCachedWorkouts = useCallback(async (): Promise<unknown[]> => {
     try {
       const db = await openDB();
       const tx = db.transaction(WORKOUT_STORE, 'readonly');
@@ -105,7 +105,7 @@ export const useOfflineStorage = () => {
     }
   }, []);
 
-  const addPendingSync = useCallback(async (type: 'workout_complete', data: any) => {
+  const addPendingSync = useCallback(async (type: 'workout_complete', data: unknown) => {
     try {
       const db = await openDB();
       const tx = db.transaction(PENDING_SYNC_STORE, 'readwrite');

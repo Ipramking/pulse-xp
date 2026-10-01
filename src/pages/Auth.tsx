@@ -30,7 +30,7 @@ const Auth = () => {
     // If already authenticated, skip this page and go where they came from (or home)
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user) {
-        const from = (location.state as any)?.from?.pathname || "/home";
+        const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || "/home";
         navigate(from, { replace: true });
       }
     });
@@ -47,7 +47,7 @@ const Auth = () => {
         setView("update_password");
       } else if ((event === "SIGNED_IN" || event === "TOKEN_REFRESHED") && session?.user) {
         // Successful login — go to intended destination or home
-        const from = (location.state as any)?.from?.pathname || "/home";
+        const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || "/home";
         navigate(from, { replace: true });
       }
     });

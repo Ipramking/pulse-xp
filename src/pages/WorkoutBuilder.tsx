@@ -42,6 +42,7 @@ const WorkoutBuilder = () => {
     } else {
       setSearchResults([]);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the trigger changes; the helper it calls is re-created every render, so listing it would refetch on every render
   }, [searchQuery]);
 
   const searchExercises = async () => {

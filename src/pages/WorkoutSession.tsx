@@ -121,6 +121,9 @@ const WorkoutSession = () => {
   // Tracks whether session state was restored from localStorage
   const sessionRestoredRef = useRef(false);
   const completingRef = useRef(false);
+  // Always points at the latest completeWorkout, so handleSetComplete (memoised) never
+  // calls a stale copy that captured old state.
+  const completeWorkoutRef = useRef<() => void>(() => {});
   const lastAnnouncedCountdown = useRef<number | null>(null);
   // A local notification scheduled to fire when the rest timer ends, so the
   // user still gets pinged if they background the app mid-rest (e.g. to
@@ -129,6 +132,7 @@ const WorkoutSession = () => {
 
   useEffect(() => {
     if (id) fetchWorkout();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the trigger changes; the helper it calls is re-created every render, so listing it would refetch on every render
   }, [id]);
 
   // ── Restore saved session after exercises are loaded ─────────────────────
@@ -181,6 +185,7 @@ const WorkoutSession = () => {
       handleRestComplete();
     }
     return () => clearInterval(interval);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the trigger changes; the helper it calls is re-created every render, so listing it would refetch on every render
   }, [workoutState, timer]);
 
   const fetchWorkout = async () => {
@@ -285,7 +290,7 @@ const WorkoutSession = () => {
         scheduleTimerNotification("Rest's over 💪", "Time for your next exercise.", restDuration)
           .then((id) => { restNotificationId.current = id; });
       } else {
-        completeWorkout();
+        completeWorkoutRef.current();
       }
     }
   }, [exercise, currentSet, currentIndex, exercises.length, audioCoaching, userRestTime]);
@@ -400,6 +405,8 @@ const WorkoutSession = () => {
       setIsCompleting(false);
     }
   };
+
+  completeWorkoutRef.current = completeWorkout;
 
   if (!exercise) {
     return (
