@@ -1,4 +1,4 @@
--- LOCKDOWN: after this, progress can only come from the server functions
+-- LOCKDOWN (applied with the v1.9.0 release): progress can only come from the server functions
 -- (complete_workout, claim_challenge_reward). DO NOT APPLY until every user is on
 -- an app version that calls complete_workout (>= 1.8.0). Older builds still write
 -- XP/history/streaks/Gate progress directly and would stop earning those things.
