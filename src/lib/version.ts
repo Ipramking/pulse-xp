@@ -2,9 +2,11 @@
 // Bump APP_VERSION and update WHATS_NEW before every deploy.
 // The update banner shown to all users (web + PWA) reads from here.
 
-export const APP_VERSION = "1.7.2";
+export const APP_VERSION = "1.8.0";
 
 export const WHATS_NEW = [
+  "XP, streaks and Gate progress are now verified by the server - fairer leaderboards for everyone",
+  "Workouts need to be done for real to count: finishing impossibly fast no longer earns XP",
   "Added STR / AGI / VIT attributes on your Progress page, built from your training",
   "Gate invites now notify your friends",
   "Public Gates are listed again, showing 'Your gate' / 'Joined' instead of a Join button",

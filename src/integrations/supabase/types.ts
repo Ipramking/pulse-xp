@@ -678,6 +678,32 @@ export type Database = {
           },
         ]
       }
+      workout_sessions: {
+        Row: {
+          started_at: string
+          user_id: string
+          workout_id: string
+        }
+        Insert: {
+          started_at?: string
+          user_id: string
+          workout_id: string
+        }
+        Update: {
+          started_at?: string
+          user_id?: string
+          workout_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_sessions_workout_id_fkey"
+            columns: ["workout_id"]
+            isOneToOne: true
+            referencedRelation: "workouts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workouts: {
         Row: {
           created_at: string | null
@@ -720,11 +746,33 @@ export type Database = {
         }
         Relationships: []
       }
+      xp_award_log: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      ai_budget_refund: { Args: never; Returns: undefined }
       ai_budget_take: { Args: { p_cap: number }; Returns: boolean }
       am_i_admin: { Args: never; Returns: boolean }
       award_xp: {
@@ -741,6 +789,10 @@ export type Database = {
         Args: { p_challenge_id: string }
         Returns: Json
       }
+      complete_workout: {
+        Args: { p_local_date: string; p_workout_id: string }
+        Returns: Json
+      }
       leaderboard_workout_stats: {
         Args: { p_user_ids: string[]; p_week_start: string }
         Returns: {
@@ -749,6 +801,7 @@ export type Database = {
           workout_count: number
         }[]
       }
+      start_workout: { Args: { p_workout_id: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never

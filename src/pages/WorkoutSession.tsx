@@ -9,7 +9,6 @@ import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useAchievements } from "@/hooks/useAchievements";
 import { useAudioCoaching } from "@/hooks/useAudioCoaching";
-import { calculateWorkoutXp } from "@/hooks/useProgression";
 import { ArrowLeft, Play, CheckCircle } from "@phosphor-icons/react";
 import { TimeSlot } from "@/components/pulse/TimeSlotIndicator";
 import { scheduleTimerNotification, cancelTimerNotification } from "@/services/nativeApp";
@@ -71,6 +70,27 @@ function getOrCreateStartTime(workoutId: string): number {
   const now = Date.now();
   try { localStorage.setItem(key, String(now)); } catch { /* ok */ }
   return now;
+}
+
+// Shape returned by the complete_workout() database function
+interface CompleteWorkoutResult {
+  already_completed: boolean;
+  workout_title?: string;
+  exercises: number;
+  duration_seconds: number;
+  xp_earned: number;
+  xp_breakdown: string[];
+  xp_capped: boolean;
+  leveled_up: boolean;
+  new_level: number;
+  new_streak: number;
+  was_penalized: boolean;
+  previous_streak: number;
+  total_workouts: number;
+  morning_workouts: number;
+  night_workouts: number;
+  completed_gates: string[];
+  ss_awarded: boolean;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -170,6 +190,10 @@ const WorkoutSession = () => {
         navigate("/home");
         return;
       }
+      // Record the real start on the server clock (idempotent: resuming a
+      // session keeps the original start). complete_workout() needs this.
+      const { error: startError } = await supabase.rpc("start_workout", { p_workout_id: id as string });
+      if (startError) console.error("start_workout failed:", startError);
       setWorkoutTitle(data.title);
       setWorkoutDifficulty(data.difficulty || "beginner");
       setWorkoutTimeSlot((data.time_slot as TimeSlot) || "morning");
@@ -294,256 +318,78 @@ const WorkoutSession = () => {
     setIsCompleting(true);
 
     try {
-      // Double-check database to prevent duplicates
-      const { data: existingWorkout } = await supabase
-        .from("workouts")
-        .select("is_completed")
-        .eq("id", id)
-        .single();
+      // The server is the source of truth for everything that earns rewards:
+      // it checks the workout is yours and unfinished, that real time passed,
+      // then computes XP + streak, writes history, advances Gates and checks
+      // SS rank in one transaction. The client only reports "I finished" and
+      // its local calendar day (streaks are per user-local day).
+      const { data, error } = await supabase.rpc("complete_workout", {
+        p_workout_id: id as string,
+        p_local_date: new Date().toLocaleDateString("en-CA"), // YYYY-MM-DD, local time
+      });
 
-      if (existingWorkout?.is_completed) {
-        navigate("/home");
+      if (error) {
+        const msg = error.message || "";
+        if (msg.includes("too_fast")) {
+          toast.error("That finished too quickly to count. Take your time with each set.");
+        } else if (msg.includes("no_active_session")) {
+          toast.error("This session wasn't started properly. Close the workout and open it again.");
+        } else if (msg.includes("invalid_date")) {
+          toast.error("Your device clock looks wrong. Fix the date and time, then try again.");
+        } else {
+          toast.error("Couldn't save your workout. Check your connection and try again.");
+        }
+        // Nothing was written server-side, and the saved session is intact,
+        // so the user can simply press finish again.
+        completingRef.current = false;
+        setIsCompleting(false);
         return;
       }
 
-      const duration = Math.floor((Date.now() - startTime) / 1000);
+      const result = data as unknown as CompleteWorkoutResult;
 
-      // Get current streak for XP calculation
-      const { data: streakData } = await supabase
-        .from("user_streaks")
-        .select("current_streak")
-        .eq("user_id", user?.id)
-        .single();
-
-      const streak = streakData?.current_streak || 0;
-
-      // Calculate XP
-      const xpResult = calculateWorkoutXp(
-        workoutDifficulty,
-        streak,
-        exercises.length,
-        exercises.length,
-        workoutTimeSlot
-      );
-
-      // Award XP using database function
-      const { data: xpData } = await supabase.rpc("award_xp", {
-        p_user_id: user?.id,
-        p_xp_amount: xpResult.totalXp,
-      });
-
-      const leveledUp = xpData?.[0]?.leveled_up || false;
-      const newLevel = xpData?.[0]?.new_level || 1;
-
-      // Update challenge progress
-      try {
-        const today = new Date().toISOString();
-        const { data: activeChallenges } = await supabase
-          .from("challenge_participants")
-          .select("*, challenges(*)")
-          .eq("user_id", user?.id)
-          .is("completed_at", null);
-
-        if (activeChallenges) {
-          for (const participation of activeChallenges) {
-            const challenge = participation.challenges;
-            if (!challenge) continue;
-
-            let increment = 0;
-            if (challenge.challenge_type === "workouts") increment = 1;
-            else if (challenge.challenge_type === "xp") increment = xpResult.totalXp;
-            else if (challenge.challenge_type === "duration") increment = Math.floor(duration / 60);
-
-            if (increment > 0) {
-              const newProgress = (participation.current_progress || 0) + increment;
-              const isCompleted = newProgress >= challenge.target_value;
-
-              await supabase
-                .from("challenge_participants")
-                .update({
-                  current_progress: newProgress,
-                  completed_at: isCompleted ? today : null
-                })
-                .eq("id", participation.id);
-
-              if (isCompleted) {
-                toast.success(`Challenge Completed: ${challenge.title}!`);
-              }
-            }
-          }
-        }
-      } catch {
-        // challenge progress update is non-critical
+      if (result.already_completed) {
+        if (id) clearSession(id);
+        navigate("/home");
+        return;
       }
 
       // Clear saved session — workout is done
       if (id) clearSession(id);
 
-      // Mark workout as completed FIRST to prevent race conditions
-      await supabase
-        .from("workouts")
-        .update({ is_completed: true })
-        .eq("id", id);
-
-      // Save workout history with XP - unique constraint will prevent duplicates
-      const { error: historyError } = await supabase.from("workout_history").insert({
-        user_id: user?.id,
-        workout_id: id,
-        duration_seconds: duration,
-        exercises_completed: exercises.length,
-        total_exercises: exercises.length,
-        xp_earned: xpResult.totalXp,
-        time_slot: workoutTimeSlot,
-      });
-
-      // If duplicate error (23505), just continue - workout already logged
-      if (historyError && !historyError.message.includes("duplicate")) {
-        toast.error("Failed to save workout stats");
+      result.completed_gates?.forEach((title) => toast.success(`Challenge Completed: ${title}!`));
+      if (result.xp_capped) {
+        toast.info("Daily XP limit reached - this workout was logged but earned no XP.");
+      }
+      if (result.ss_awarded) {
+        toast.success("SS-Rank Awakened! You've surpassed S-Rank.");
       }
 
-      // Update streak
-      const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in local time
-      const { data: existingStreak } = await supabase
-        .from("user_streaks")
-        .select("*")
-        .eq("user_id", user?.id)
-        .single();
-
-      let newStreak = 1;
-      let wasPenalized = false;
-      let previousStreak = 0;
-
-      if (existingStreak) {
-        const lastDateLine = existingStreak.last_workout_date; // YYYY-MM-DD
-
-        // Calculate yesterday correctly in local time
-        const d = new Date();
-        d.setDate(d.getDate() - 1);
-        const yesterday = d.toLocaleDateString("en-CA");
-
-        if (lastDateLine === today) {
-          // Already worked out today: keep current streak
-          newStreak = existingStreak.current_streak;
-        } else if (lastDateLine === yesterday) {
-          // Worked out yesterday: increment
-          newStreak = existingStreak.current_streak + 1;
-        } else {
-          // Missed a day (or new user): reset to 1 - a real streak, broken
-          if (existingStreak.current_streak > 1) {
-            wasPenalized = true;
-            previousStreak = existingStreak.current_streak;
-          }
-          newStreak = 1;
-        }
-
-        if (lastDateLine !== today) {
-          await supabase
-            .from("user_streaks")
-            .update({
-              current_streak: newStreak,
-              longest_streak: Math.max(newStreak, existingStreak.longest_streak || 0),
-              last_workout_date: today,
-            })
-            .eq("user_id", user?.id);
-        }
-      } else {
-        // First ever workout
-        await supabase.from("user_streaks").insert({
-          user_id: user?.id,
-          current_streak: 1,
-          longest_streak: 1,
-          last_workout_date: today
-        });
-      }
-
-      // Update streak-type challenge progress. Separate from the
-      // workouts/xp/duration pass above because it needs newStreak, which
-      // isn't known until the streak update just above runs - streak
-      // challenges were previously never incremented at all (dead type).
-      try {
-        const { data: streakChallenges } = await supabase
-          .from("challenge_participants")
-          .select("*, challenges(*)")
-          .eq("user_id", user?.id)
-          .is("completed_at", null);
-
-        if (streakChallenges) {
-          for (const participation of streakChallenges) {
-            const challenge = participation.challenges;
-            if (!challenge || challenge.challenge_type !== "streak") continue;
-
-            const isStreakCompleted = newStreak >= challenge.target_value;
-            await supabase
-              .from("challenge_participants")
-              .update({
-                current_progress: newStreak,
-                completed_at: isStreakCompleted ? new Date().toISOString() : null,
-              })
-              .eq("id", participation.id);
-
-            if (isStreakCompleted) {
-              toast.success(`Challenge Completed: ${challenge.title}!`);
-            }
-          }
-        }
-      } catch {
-        // non-critical
-      }
-
-      // Fetch stats for achievement checking
-      const { count: totalWorkouts } = await supabase
-        .from("workout_history")
-        .select("id", { count: "exact" })
-        .eq("user_id", user?.id);
-
-      const { count: morningWorkouts } = await supabase
-        .from("workout_history")
-        .select("id", { count: "exact" })
-        .eq("user_id", user?.id)
-        .eq("time_slot", "morning");
-
-      const { count: nightWorkouts } = await supabase
-        .from("workout_history")
-        .select("id", { count: "exact" })
-        .eq("user_id", user?.id)
-        .eq("time_slot", "night");
-
-      // Check for new achievements
+      // Achievements stay client-side: they grant no XP, and unlocking is
+      // idempotent. The inputs now come from the server's authoritative counts.
       const newAchievements = await checkAndUnlockAchievements({
-        totalWorkouts: totalWorkouts || 0,
-        currentStreak: newStreak,
-        currentLevel: newLevel,
-        morningWorkouts: morningWorkouts || 0,
-        nightWorkouts: nightWorkouts || 0,
+        totalWorkouts: result.total_workouts,
+        currentStreak: result.new_streak,
+        currentLevel: result.new_level,
+        morningWorkouts: result.morning_workouts,
+        nightWorkouts: result.night_workouts,
       });
-
-      // Check SS-rank eligibility (S-rank level + sustained effort) - the
-      // RPC re-verifies everything server-side and only ever affects the
-      // caller's own row, so it's safe to call on every completion.
-      try {
-        const { data: ssResult } = await supabase.rpc("check_ss_eligibility");
-        if (ssResult?.awarded) {
-          toast.success("SS-Rank Awakened! You've surpassed S-Rank.");
-        }
-      } catch {
-        // non-critical
-      }
 
       // Announce workout complete
-      audioCoaching.announceComplete(xpResult.totalXp);
+      audioCoaching.announceComplete(result.xp_earned);
 
       navigate("/completion", {
         state: {
-          exercises: exercises.length,
-          duration,
-          xpEarned: xpResult.totalXp,
-          xpBreakdown: xpResult.breakdown,
-          leveledUp,
-          newLevel,
+          exercises: result.exercises,
+          duration: result.duration_seconds,
+          xpEarned: result.xp_earned,
+          xpBreakdown: result.xp_breakdown,
+          leveledUp: result.leveled_up,
+          newLevel: result.new_level,
           newAchievements,
           workoutTitle,
-          wasPenalized,
-          previousStreak,
+          wasPenalized: result.was_penalized,
+          previousStreak: result.previous_streak,
         },
       });
     } catch {
