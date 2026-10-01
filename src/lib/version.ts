@@ -2,17 +2,25 @@
 // Bump APP_VERSION and update WHATS_NEW before every deploy.
 // The update banner shown to all users (web + PWA) reads from here.
 
-export const APP_VERSION = "1.8.0";
+export const APP_VERSION = "1.9.0";
 
 // Builds older than this are told the update is REQUIRED (non-dismissible).
 // Raise it only when an old build genuinely can't work any more (e.g. the server
 // dropped an API it relied on); otherwise leave it so updates stay optional.
-export const MIN_SUPPORTED_VERSION = "1.8.0";
+export const MIN_SUPPORTED_VERSION = "1.9.0";
 
 // Where the deployed site advertises its latest release (see scripts/gen-version.mjs)
 export const VERSION_URL = "https://pulse-xp.vercel.app/version.json";
 
 export const WHATS_NEW = [
+  "Streak freezes: earn one every 7 days - it saves your streak if you miss a single day",
+  "Weekly System Report every Monday: XP, rank movement and your next target",
+  "Rivals & Shadows: race last week's you, or a friend of your choice",
+  "Log your real weights and reps - workouts now build on what you actually lifted",
+  "Seasons: monthly rankings with Open and Rookie divisions, XP rewards and badges",
+  "Download or permanently delete your data any time in Settings; Privacy Policy and Terms added",
+  "The app now tells you when a new version is out, and what changed",
+  "More private and secure: profile details, food photos and shared links are locked down",
   "XP, streaks and Gate progress are now verified by the server - fairer leaderboards for everyone",
   "Workouts need to be done for real to count: finishing impossibly fast no longer earns XP",
   "Added STR / AGI / VIT attributes on your Progress page, built from your training",
@@ -36,4 +44,4 @@ export const WHATS_NEW = [
   "Diet tab: browse past days, see history totals, and edit logged meals",
 ];
 
-export const RELEASE_DATE = "September 2026";
+export const RELEASE_DATE = "October 2026";

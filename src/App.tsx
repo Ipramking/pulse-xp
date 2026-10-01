@@ -188,6 +188,30 @@ const AppRoutes = () => {
   );
 };
 
+// ─── Route prefetch ──────────────────────────────────────────────────────────
+// Every page is its own lazy chunk, downloaded the first time it's opened - on a
+// phone that is a visible spinner on each first tap. Once signed in, fetch the
+// main tabs quietly while the device is idle so they open instantly.
+const RoutePrefetch = () => {
+  const { user } = useAuth();
+  useEffect(() => {
+    if (!user) return;
+    const run = () => {
+      [
+        import("./pages/Progress"),
+        import("./pages/Diet"),
+        import("./pages/Social"),
+        import("./pages/Profile"),
+        import("./pages/Leaderboard"),
+      ].forEach((p) => p.catch(() => { /* offline: the tap will retry normally */ }));
+    };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(run);
+    else setTimeout(run, 2500);
+  }, [user]);
+  return null;
+};
+
 // ─── App ──────────────────────────────────────────────────────────────────────
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -210,6 +234,7 @@ const App = () => (
               site what the latest release is and announce it; PushVersionSync lets
               the server know this device's version for targeted announcements. */}
           <NativeUpdateBanner />
+          <RoutePrefetch />
           <PushVersionSync />
           <WhatsNewDialog />
           <AppRoutes />

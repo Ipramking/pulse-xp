@@ -351,3 +351,19 @@
     50%       { opacity: 1; }
   }
 }
+
+
+/* Phones/tablets: backdrop-filter blur on every card is very expensive on mobile
+   GPUs and WebViews (it forces an offscreen blur pass per card each frame while
+   scrolling). Use a slightly more opaque surface instead - same look, no blur. */
+@media (hover: none) and (pointer: coarse) {
+  .glass-card,
+  .glass-card-glow,
+  [class*="backdrop-blur"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .glass-card { background: hsl(var(--card) / 0.94); }
+  .dark .glass-card { background: hsl(222 22% 7% / 0.92); }
+  .glass-card-glow { background: hsl(var(--card) / 0.95); }
+}

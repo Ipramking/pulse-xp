@@ -104,7 +104,7 @@ export async function sendFcmNotification(
           token,
           notification,
           data,
-          android: { priority: "high" },
+          android: { priority: "high", notification: { icon: "ic_stat_pulse", color: "#0891B2" } },
         },
       }),
     }

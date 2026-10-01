@@ -357,94 +357,7 @@ const Social = () => {
               </Dialog>
             </div>
 
-            {/* Profile preview dialog */}
-            <Dialog open={!!profilePreview} onOpenChange={(o) => !o && setProfilePreview(null)}>
-              <DialogContent className="bg-background border-border max-w-sm">
-                <DialogHeader>
-                  <DialogTitle>Profile</DialogTitle>
-                </DialogHeader>
-                {profilePreview && (
-                  <div className="flex flex-col items-center gap-4 pt-2">
-                    <UserAvatar src={profilePreview.avatarUrl} name={profilePreview.displayName} size="lg" />
-                    <div className="text-center">
-                      <h3 className="text-lg font-bold">{profilePreview.displayName}</h3>
-                      <p className="text-sm text-muted-foreground mt-0.5">
-                        {profilePreview.fitnessLevel
-                          ? <span className="text-primary font-semibold uppercase tracking-wide text-xs">{profilePreview.fitnessLevel}</span>
-                          : `Level ${profilePreview.currentLevel ?? 1}`}
-                      </p>
-                      {(() => {
-                        const pc = getPlayerClass(profilePreview.goals, profilePreview.workoutGoal);
-                        const PcIcon = pc.icon;
-                        return (
-                          <div className="flex items-center justify-center gap-1 mt-1">
-                            <PcIcon className={cn("w-3.5 h-3.5", pc.color)} />
-                            <span className={cn("text-xs font-medium", pc.color)}>{pc.name}</span>
-                          </div>
-                        );
-                      })()}
-                    </div>
 
-                    <div className="grid grid-cols-3 gap-2 w-full">
-                      <GlassCard className="!p-3 text-center">
-                        <Fire className="w-4 h-4 mx-auto text-primary mb-1" />
-                        <p className="text-lg font-bold">{profilePreview.currentStreak ?? 0}</p>
-                        <p className="text-xs text-muted-foreground">Day Streak</p>
-                      </GlassCard>
-                      <GlassCard className="!p-3 text-center">
-                        <Trophy className="w-4 h-4 mx-auto text-amber-400 mb-1" />
-                        <p className="text-lg font-bold">{profilePreview.totalXp ?? profilePreview.weeklyXp ?? 0}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {profilePreview.totalXp ? "Total XP" : "Weekly XP"}
-                        </p>
-                      </GlassCard>
-                      <GlassCard className="!p-3 text-center">
-                        <Target className="w-4 h-4 mx-auto text-primary mb-1" />
-                        <p className="text-lg font-bold">{profilePreview.gatesCompleted ?? 0}</p>
-                        <p className="text-xs text-muted-foreground">Gates Won</p>
-                      </GlassCard>
-                    </div>
-
-                    {friends.find(f => f.friendId === profilePreview.userId) ? (
-                      <div className="flex w-full gap-2">
-                        <GlowButton className="flex-1" onClick={() => {
-                          setProfilePreview(null);
-                          setChallengeTab("my");
-                          setTabsValue("challenges");
-                          setCreateChallengeOpen(true);
-                          setChallengeInviteeId(profilePreview.userId);
-                          setNewChallenge(prev => ({ ...prev, title: `Challenge with ${profilePreview.displayName}`, description: "I'm challenging you to reach this goal!" }));
-                        }}>
-                          <Target className="w-4 h-4 mr-2" /> Challenge
-                        </GlowButton>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <GlowButton variant="secondary" className="px-3">
-                              <DotsThreeVertical className="w-4 h-4" />
-                            </GlowButton>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem
-                              className="text-destructive focus:text-destructive cursor-pointer"
-                              onClick={() => {
-                                const f = friends.find(f => f.friendId === profilePreview.userId);
-                                if (f) { removeFriend(f.id); setProfilePreview(null); }
-                              }}
-                            >
-                              <Trash className="w-4 h-4 mr-2" /> Unfriend
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    ) : (
-                      <GlowButton className="w-full" onClick={() => handleAddFriend(profilePreview.userId, profilePreview.displayName)}>
-                        <UserPlus className="w-4 h-4 mr-2" /> Add Friend
-                      </GlowButton>
-                    )}
-                  </div>
-                )}
-              </DialogContent>
-            </Dialog>
 
             {/* Friends list */}
             {friendsLoading ? (
@@ -757,6 +670,97 @@ const Social = () => {
             )}
           </TabsContent>
         </Tabs>
+
+        {/* Profile preview dialog - rendered at page level so it works from ANY tab
+            (it used to live inside the Friends tab, so 'View profile' did nothing
+            from the leaderboard until the Friends tab had been opened) */}
+            <Dialog open={!!profilePreview} onOpenChange={(o) => !o && setProfilePreview(null)}>
+              <DialogContent className="bg-background border-border max-w-sm">
+                <DialogHeader>
+                  <DialogTitle>Profile</DialogTitle>
+                </DialogHeader>
+                {profilePreview && (
+                  <div className="flex flex-col items-center gap-4 pt-2">
+                    <UserAvatar src={profilePreview.avatarUrl} name={profilePreview.displayName} size="lg" />
+                    <div className="text-center">
+                      <h3 className="text-lg font-bold">{profilePreview.displayName}</h3>
+                      <p className="text-sm text-muted-foreground mt-0.5">
+                        {profilePreview.fitnessLevel
+                          ? <span className="text-primary font-semibold uppercase tracking-wide text-xs">{profilePreview.fitnessLevel}</span>
+                          : `Level ${profilePreview.currentLevel ?? 1}`}
+                      </p>
+                      {(() => {
+                        const pc = getPlayerClass(profilePreview.goals, profilePreview.workoutGoal);
+                        const PcIcon = pc.icon;
+                        return (
+                          <div className="flex items-center justify-center gap-1 mt-1">
+                            <PcIcon className={cn("w-3.5 h-3.5", pc.color)} />
+                            <span className={cn("text-xs font-medium", pc.color)}>{pc.name}</span>
+                          </div>
+                        );
+                      })()}
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 w-full">
+                      <GlassCard className="!p-3 text-center">
+                        <Fire className="w-4 h-4 mx-auto text-primary mb-1" />
+                        <p className="text-lg font-bold">{profilePreview.currentStreak ?? 0}</p>
+                        <p className="text-xs text-muted-foreground">Day Streak</p>
+                      </GlassCard>
+                      <GlassCard className="!p-3 text-center">
+                        <Trophy className="w-4 h-4 mx-auto text-amber-400 mb-1" />
+                        <p className="text-lg font-bold">{profilePreview.totalXp ?? profilePreview.weeklyXp ?? 0}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {profilePreview.totalXp ? "Total XP" : "Weekly XP"}
+                        </p>
+                      </GlassCard>
+                      <GlassCard className="!p-3 text-center">
+                        <Target className="w-4 h-4 mx-auto text-primary mb-1" />
+                        <p className="text-lg font-bold">{profilePreview.gatesCompleted ?? 0}</p>
+                        <p className="text-xs text-muted-foreground">Gates Won</p>
+                      </GlassCard>
+                    </div>
+
+                    {friends.find(f => f.friendId === profilePreview.userId) ? (
+                      <div className="flex w-full gap-2">
+                        <GlowButton className="flex-1" onClick={() => {
+                          setProfilePreview(null);
+                          setChallengeTab("my");
+                          setTabsValue("challenges");
+                          setCreateChallengeOpen(true);
+                          setChallengeInviteeId(profilePreview.userId);
+                          setNewChallenge(prev => ({ ...prev, title: `Challenge with ${profilePreview.displayName}`, description: "I'm challenging you to reach this goal!" }));
+                        }}>
+                          <Target className="w-4 h-4 mr-2" /> Challenge
+                        </GlowButton>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <GlowButton variant="secondary" className="px-3">
+                              <DotsThreeVertical className="w-4 h-4" />
+                            </GlowButton>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem
+                              className="text-destructive focus:text-destructive cursor-pointer"
+                              onClick={() => {
+                                const f = friends.find(f => f.friendId === profilePreview.userId);
+                                if (f) { removeFriend(f.id); setProfilePreview(null); }
+                              }}
+                            >
+                              <Trash className="w-4 h-4 mr-2" /> Unfriend
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    ) : (
+                      <GlowButton className="w-full" onClick={() => handleAddFriend(profilePreview.userId, profilePreview.displayName)}>
+                        <UserPlus className="w-4 h-4 mr-2" /> Add Friend
+                      </GlowButton>
+                    )}
+                  </div>
+                )}
+              </DialogContent>
+            </Dialog>
       </div>
       <BottomNav />
     </div>
