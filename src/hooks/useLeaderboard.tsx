@@ -50,7 +50,7 @@ export const useLeaderboard = (period: LeaderboardPeriod = "weekly") => {
       const userIds = progressionData.map((p) => p.user_id);
 
       const { data: profileData } = await supabase
-        .from("profiles")
+        .from("public_profiles")
         .select("user_id, display_name, avatar_url, goals, workout_goal")
         .in("user_id", userIds);
 

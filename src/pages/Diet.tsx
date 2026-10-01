@@ -1,3 +1,4 @@
+import { FoodPhoto } from "@/components/pulse/FoodPhoto";
 import { useState, useRef, useCallback, useEffect } from "react";
 import { BottomNav } from "@/components/pulse/BottomNav";
 import { PageAmbient } from "@/components/pulse/PageAmbient";
@@ -120,7 +121,8 @@ const AnalyseModal = ({ onClose, onSave }: AnalyseModalProps) => {
       const path = `${user.id}/${Date.now()}.jpg`;
       const { error } = await supabase.storage.from("food-photos").upload(path, blob, { contentType: "image/jpeg" });
       if (error) return null;
-      return supabase.storage.from("food-photos").getPublicUrl(path).data.publicUrl;
+      // Private bucket: store the object path; <FoodPhoto> signs it when shown
+      return path;
     } catch { return null; }
   };
 
@@ -349,7 +351,7 @@ const MealSection = ({ meal, logs, onDelete, onEdit }: {
               <div key={log.id} className="flex items-center gap-3">
                 <button onClick={() => onEdit(log)} className="flex items-center gap-3 flex-1 min-w-0 text-left">
                   {log.photo_url
-                    ? <img src={log.photo_url} className="w-10 h-10 rounded-xl object-cover flex-shrink-0" alt={log.food_name} />
+                    ? <FoodPhoto src={log.photo_url} className="w-10 h-10 rounded-xl object-cover flex-shrink-0" alt={log.food_name} />
                     : <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center flex-shrink-0">
                         <Orange className="w-4 h-4 text-muted-foreground" />
                       </div>}

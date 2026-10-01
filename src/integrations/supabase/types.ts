@@ -457,32 +457,38 @@ export type Database = {
       }
       push_subscriptions: {
         Row: {
+          app_version: string | null
           auth: string | null
           created_at: string | null
           endpoint: string
           id: string
           p256dh: string | null
           platform: string
+          update_notified_for: string | null
           updated_at: string | null
           user_id: string
         }
         Insert: {
+          app_version?: string | null
           auth?: string | null
           created_at?: string | null
           endpoint: string
           id?: string
           p256dh?: string | null
           platform?: string
+          update_notified_for?: string | null
           updated_at?: string | null
           user_id: string
         }
         Update: {
+          app_version?: string | null
           auth?: string | null
           created_at?: string | null
           endpoint?: string
           id?: string
           p256dh?: string | null
           platform?: string
+          update_notified_for?: string | null
           updated_at?: string | null
           user_id?: string
         }
@@ -769,7 +775,33 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_profiles: {
+        Row: {
+          avatar_url: string | null
+          display_name: string | null
+          fitness_level: string | null
+          goals: string[] | null
+          user_id: string | null
+          workout_goal: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          display_name?: string | null
+          fitness_level?: string | null
+          goals?: string[] | null
+          user_id?: string | null
+          workout_goal?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          display_name?: string | null
+          fitness_level?: string | null
+          goals?: string[] | null
+          user_id?: string | null
+          workout_goal?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       ai_budget_refund: { Args: never; Returns: undefined }
@@ -793,6 +825,10 @@ export type Database = {
         Args: { p_local_date: string; p_workout_id: string }
         Returns: Json
       }
+      delete_account_data: { Args: { p_user_id: string }; Returns: undefined }
+      display_name_available: { Args: { p_name: string }; Returns: boolean }
+      export_my_data: { Args: never; Returns: Json }
+      get_shared_workout: { Args: { p_share_code: string }; Returns: Json }
       leaderboard_workout_stats: {
         Args: { p_user_ids: string[]; p_week_start: string }
         Returns: {

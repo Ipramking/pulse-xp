@@ -3,9 +3,14 @@ import { GlassCard } from "@/components/pulse/GlassCard";
 import { GlowButton } from "@/components/pulse/GlowButton";
 import { PulseLogo } from "@/components/pulse/PulseLogo";
 import { APP_VERSION, WHATS_NEW } from "@/lib/version";
+import { isNative } from "@/services/nativePush";
 import { DownloadSimple, AndroidLogo, Warning, ShieldCheck } from "@phosphor-icons/react";
 
 const APK_PATH = "/downloads/pulse-xp.apk";
+// Inside the installed app the page is served from the WebView's own origin, where
+// the APK doesn't exist. An absolute URL is handed to the system browser, which
+// downloads it and offers to install.
+const APK_ABSOLUTE = "https://pulse-xp.vercel.app/downloads/pulse-xp.apk";
 const APK_SIZE = "~10 MB";
 
 const ApkDownload = () => {
@@ -29,7 +34,10 @@ const ApkDownload = () => {
               <p className="text-sm text-muted-foreground mb-6">
                 Not on the Play Store yet — install it directly.
               </p>
-              <a href={APK_PATH} download>
+              <a
+                href={isNative() ? APK_ABSOLUTE : APK_PATH}
+                {...(isNative() ? { target: "_blank", rel: "noopener noreferrer" } : { download: true })}
+              >
                 <GlowButton className="w-full">
                   <DownloadSimple className="w-4 h-4 mr-2" />
                   Download APK
@@ -64,7 +72,7 @@ const ApkDownload = () => {
           </GlassCard>
 
           <GlowButton variant="secondary" onClick={() => navigate("/")} className="w-full">
-            Continue in Browser Instead
+            {isNative() ? "Back to the app" : "Continue in Browser Instead"}
           </GlowButton>
         </div>
       </div>

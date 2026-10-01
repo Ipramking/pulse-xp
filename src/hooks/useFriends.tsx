@@ -79,7 +79,7 @@ export const useFriends = () => {
 
       // Fetch profiles (note: may be restricted by RLS; we fall back to "Unknown User")
       const { data: profiles } = await supabase
-        .from("profiles")
+        .from("public_profiles")
         .select("user_id, display_name, avatar_url, fitness_level, goals, workout_goal")
         .in("user_id", ids);
 
@@ -193,7 +193,7 @@ export const useFriends = () => {
     try {
       // Changed from edge function to direct DB query for reliability
       const { data: profiles, error } = await supabase
-        .from("profiles")
+        .from("public_profiles")
         .select("user_id, display_name, avatar_url")
         .ilike("display_name", `%${term}%`)
         .limit(10);
@@ -345,7 +345,7 @@ export const useFriends = () => {
 
     try {
       const { data: profile } = await supabase
-        .from("profiles")
+        .from("public_profiles")
         .select("display_name, avatar_url, fitness_level, goals, workout_goal")
         .eq("user_id", userId)
         .single();

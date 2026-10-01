@@ -104,34 +104,20 @@ export const useShareWorkout = () => {
 
   const fetchSharedWorkout = async (shareCode: string) => {
     try {
-      const { data, error } = await supabase
-        .from("shared_workouts")
-        .select("*")
-        .eq("share_code", shareCode)
-        .single();
+      // One server-side lookup by link code (also returns the sharer's public
+      // card), so the whole table never has to be readable.
+      const { data, error } = await supabase.rpc("get_shared_workout", { p_share_code: shareCode });
 
       if (error) throw error;
+      if (!data) return null;
 
-      // Fetch the sharer's profile
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("display_name, avatar_url")
-        .eq("user_id", data.user_id)
-        .single();
-
-      // Fetch sharer's streak
-      const { data: streak } = await supabase
-        .from("user_streaks")
-        .select("current_streak")
-        .eq("user_id", data.user_id)
-        .single();
-
+      const row = data as Record<string, any>;
       return {
-        ...data,
-        sharerName: profile?.display_name || "PULSE User",
-        sharerAvatar: profile?.avatar_url,
-        sharerStreak: streak?.current_streak || 0,
-      };
+        ...row,
+        sharerName: row.sharer_name || "PULSE User",
+        sharerAvatar: row.sharer_avatar as string | null,
+        sharerStreak: (row.sharer_streak as number) || 0,
+      } as typeof row & { sharerName: string; sharerAvatar: string | null; sharerStreak: number };
     } catch (error) {
       console.error("Error fetching shared workout:", error);
       return null;

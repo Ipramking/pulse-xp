@@ -1,6 +1,7 @@
 import { Capacitor } from "@capacitor/core";
 import { PushNotifications } from "@capacitor/push-notifications";
 import { supabase } from "@/integrations/supabase/client";
+import { APP_VERSION } from "@/lib/version";
 
 export const isNative = () => Capacitor.isNativePlatform();
 
@@ -35,6 +36,8 @@ export const registerNativePush = (userId: string): Promise<boolean> => {
           endpoint: token.value,
           p256dh: null,
           auth: null,
+          // Lets the server target release announcements at devices still behind
+          app_version: APP_VERSION,
         },
         { onConflict: "user_id,endpoint" }
       );

@@ -82,18 +82,17 @@ const Auth = () => {
   };
 
   const checkDisplayName = async (name: string) => {
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("display_name")
-      .ilike("display_name", name)
-      .maybeSingle();
+    // Server-side exact check that works before the account (and any session)
+    // exists: the old direct query was blocked by RLS for logged-out users, so it
+    // always said "available".
+    const { data, error } = await supabase.rpc("display_name_available", { p_name: name });
 
     if (error) {
       console.error("Error checking display name:", error);
       return false;
     }
 
-    return !!data;
+    return data === false;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

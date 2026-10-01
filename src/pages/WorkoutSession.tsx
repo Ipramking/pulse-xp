@@ -90,6 +90,7 @@ interface CompleteWorkoutResult {
   morning_workouts: number;
   night_workouts: number;
   completed_gates: string[];
+  new_achievements: string[];
   ss_awarded: boolean;
 }
 
@@ -98,7 +99,7 @@ const WorkoutSession = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { checkAndUnlockAchievements } = useAchievements();
+  const { resolveAchievements } = useAchievements();
   const audioCoaching = useAudioCoaching();
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -365,15 +366,8 @@ const WorkoutSession = () => {
         toast.success("SS-Rank Awakened! You've surpassed S-Rank.");
       }
 
-      // Achievements stay client-side: they grant no XP, and unlocking is
-      // idempotent. The inputs now come from the server's authoritative counts.
-      const newAchievements = await checkAndUnlockAchievements({
-        totalWorkouts: result.total_workouts,
-        currentStreak: result.new_streak,
-        currentLevel: result.new_level,
-        morningWorkouts: result.morning_workouts,
-        nightWorkouts: result.night_workouts,
-      });
+      // Unlocked on the server inside complete_workout(); just resolve for display
+      const newAchievements = resolveAchievements(result.new_achievements ?? []);
 
       // Announce workout complete
       audioCoaching.announceComplete(result.xp_earned);

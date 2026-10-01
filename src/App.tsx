@@ -10,6 +10,8 @@ import { useNetworkStatus } from "@/hooks/useNetworkStatus";
 import { useSupabaseKeepAlive } from "@/hooks/useSupabaseKeepAlive";
 import { useAutoUpdate } from "@/hooks/useAutoUpdate";
 import { attachNativePushListeners, isNative } from "@/services/nativePush";
+import { NativeUpdateBanner, PushVersionSync } from "@/components/pulse/NativeUpdateBanner";
+import { WhatsNewDialog } from "@/components/pulse/WhatsNewDialog";
 import { useTheme } from "next-themes";
 import { useEffect, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
@@ -202,6 +204,12 @@ const App = () => (
               cross-origin fetches to Supabase (the exact bug hit on Mystry).
               Native apps update via the Play Store / a new APK instead. */}
           {!isNative() && <UpdatePrompt />}
+          {/* Native counterpart: installed APKs never auto-update, so they ask the
+              site what the latest release is and announce it; PushVersionSync lets
+              the server know this device's version for targeted announcements. */}
+          <NativeUpdateBanner />
+          <PushVersionSync />
+          <WhatsNewDialog />
           <AppRoutes />
         </BrowserRouter>
       </TooltipProvider>

@@ -55,7 +55,7 @@ const SharedChallenge = () => {
 
         // Get creator profile
         const { data: profile } = await supabase
-          .from("profiles")
+          .from("public_profiles")
           .select("display_name")
           .eq("user_id", data.creator_id)
           .single();

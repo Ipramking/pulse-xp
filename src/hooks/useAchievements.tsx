@@ -56,101 +56,30 @@ export const useAchievements = () => {
     return unlockedAchievements.some((a) => a.achievement_id === achievementId);
   }, [unlockedAchievements]);
 
-  const unlockAchievement = useCallback(async (achievementId: string): Promise<boolean> => {
-    if (!user || isUnlocked(achievementId)) return false;
-
-    const { error } = await supabase
-      .from("user_achievements")
-      .insert({ user_id: user.id, achievement_id: achievementId });
-
-    if (!error) {
+  // Achievements are unlocked by the complete_workout() database function from
+  // server-verified numbers; the client only displays them. Maps the ids it
+  // returns to the display definitions.
+  const resolveAchievements = useCallback((ids: string[]): Achievement[] => {
+    const found = ids
+      .map((id) => ACHIEVEMENTS.find((a) => a.id === id))
+      .filter((a): a is Achievement => !!a);
+    if (found.length > 0) {
       setUnlockedAchievements((prev) => [
         ...prev,
-        { achievement_id: achievementId, unlocked_at: new Date().toISOString() },
+        ...found
+          .filter((a) => !prev.some((p) => p.achievement_id === a.id))
+          .map((a) => ({ achievement_id: a.id, unlocked_at: new Date().toISOString() })),
       ]);
-      return true;
     }
-    return false;
-  }, [user, isUnlocked]);
-
-  const checkAndUnlockAchievements = useCallback(async (stats: {
-    totalWorkouts: number;
-    currentStreak: number;
-    currentLevel: number;
-    morningWorkouts: number;
-    nightWorkouts: number;
-  }): Promise<Achievement[]> => {
-    if (!user) return [];
-
-    const newlyUnlocked: Achievement[] = [];
-
-    // Workout count achievements
-    if (stats.totalWorkouts >= 1 && !isUnlocked("first_workout")) {
-      if (await unlockAchievement("first_workout")) {
-        newlyUnlocked.push(ACHIEVEMENTS.find((a) => a.id === "first_workout")!);
-      }
-    }
-    if (stats.totalWorkouts >= 10 && !isUnlocked("workouts_10")) {
-      if (await unlockAchievement("workouts_10")) {
-        newlyUnlocked.push(ACHIEVEMENTS.find((a) => a.id === "workouts_10")!);
-      }
-    }
-    if (stats.totalWorkouts >= 50 && !isUnlocked("workouts_50")) {
-      if (await unlockAchievement("workouts_50")) {
-        newlyUnlocked.push(ACHIEVEMENTS.find((a) => a.id === "workouts_50")!);
-      }
-    }
-
-    // Streak achievements
-    if (stats.currentStreak >= 3 && !isUnlocked("streak_3")) {
-      if (await unlockAchievement("streak_3")) {
-        newlyUnlocked.push(ACHIEVEMENTS.find((a) => a.id === "streak_3")!);
-      }
-    }
-    if (stats.currentStreak >= 7 && !isUnlocked("streak_7")) {
-      if (await unlockAchievement("streak_7")) {
-        newlyUnlocked.push(ACHIEVEMENTS.find((a) => a.id === "streak_7")!);
-      }
-    }
-    if (stats.currentStreak >= 30 && !isUnlocked("streak_30")) {
-      if (await unlockAchievement("streak_30")) {
-        newlyUnlocked.push(ACHIEVEMENTS.find((a) => a.id === "streak_30")!);
-      }
-    }
-
-    // Level achievements
-    if (stats.currentLevel >= 5 && !isUnlocked("level_5")) {
-      if (await unlockAchievement("level_5")) {
-        newlyUnlocked.push(ACHIEVEMENTS.find((a) => a.id === "level_5")!);
-      }
-    }
-    if (stats.currentLevel >= 10 && !isUnlocked("level_10")) {
-      if (await unlockAchievement("level_10")) {
-        newlyUnlocked.push(ACHIEVEMENTS.find((a) => a.id === "level_10")!);
-      }
-    }
-
-    // Time slot achievements
-    if (stats.morningWorkouts >= 5 && !isUnlocked("early_bird")) {
-      if (await unlockAchievement("early_bird")) {
-        newlyUnlocked.push(ACHIEVEMENTS.find((a) => a.id === "early_bird")!);
-      }
-    }
-    if (stats.nightWorkouts >= 5 && !isUnlocked("night_owl")) {
-      if (await unlockAchievement("night_owl")) {
-        newlyUnlocked.push(ACHIEVEMENTS.find((a) => a.id === "night_owl")!);
-      }
-    }
-
-    return newlyUnlocked;
-  }, [user, isUnlocked, unlockAchievement]);
+    return found;
+  }, []);
 
   return {
     achievements: ACHIEVEMENTS,
     unlockedAchievements,
     loading,
     isUnlocked,
-    checkAndUnlockAchievements,
+    resolveAchievements,
     refetch: fetchAchievements,
   };
 };

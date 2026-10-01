@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/gen-version.mjs",
+    "announce-update": "node scripts/announce-update.mjs",
     "build": "vite build && node -e \"require('fs').copyFileSync('vercel.json','dist/vercel.json')\"",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",

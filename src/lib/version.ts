@@ -4,6 +4,14 @@
 
 export const APP_VERSION = "1.8.0";
 
+// Builds older than this are told the update is REQUIRED (non-dismissible).
+// Raise it only when an old build genuinely can't work any more (e.g. the server
+// dropped an API it relied on); otherwise leave it so updates stay optional.
+export const MIN_SUPPORTED_VERSION = "1.8.0";
+
+// Where the deployed site advertises its latest release (see scripts/gen-version.mjs)
+export const VERSION_URL = "https://pulse-xp.vercel.app/version.json";
+
 export const WHATS_NEW = [
   "XP, streaks and Gate progress are now verified by the server - fairer leaderboards for everyone",
   "Workouts need to be done for real to count: finishing impossibly fast no longer earns XP",
