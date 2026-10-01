@@ -2,6 +2,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+import { checkRateLimit } from "../_shared/rateLimit.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -37,6 +39,14 @@ serve(async (req) => {
       });
     }
 
+    const rl = await checkRateLimit(supabaseAdmin, userData.user.id, "search-users", 60, 1);
+    if (!rl.allowed) {
+      return new Response(JSON.stringify({ error: "RATE_LIMIT" }), {
+        status: 429,
+        headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(rl.retryAfterSeconds ?? 60) },
+      });
+    }
+
     const body = (await req.json().catch(() => ({}))) as { query?: string; limit?: number };
     const query = (body.query ?? "").trim();
     const limit = Math.min(Math.max(body.limit ?? 10, 1), 20);
@@ -53,7 +63,8 @@ serve(async (req) => {
     const { data: users, error } = await supabaseAdmin
       .from("profiles")
       .select("user_id, display_name, avatar_url")
-      .ilike("display_name", `%${query}%`)
+      // Escape LIKE wildcards so "%" / "_" in the query match literally
+      .ilike("display_name", `%${query.replace(/[\\%_]/g, "\\$&")}%`)
       .neq("user_id", userData.user.id)
       .order("display_name", { ascending: true })
       .limit(limit);

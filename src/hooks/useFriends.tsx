@@ -291,9 +291,11 @@ export const useFriends = () => {
 
   const declineFriendRequest = async (friendshipId: string) => {
     try {
+      // Delete rather than mark "declined": a lingering declined row made the
+      // requester see "already pending" forever and blocked any future request.
       const { error } = await supabase
         .from("friends")
-        .update({ status: "declined" })
+        .delete()
         .eq("id", friendshipId);
 
       if (error) throw error;

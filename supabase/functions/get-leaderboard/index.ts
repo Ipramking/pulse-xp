@@ -46,10 +46,15 @@ serve(async (req: Request) => {
       });
     }
 
-    const { scope = "global", lookupUserIds = [] } = (await req.json().catch(() => ({}))) as {
+    const body = (await req.json().catch(() => ({}))) as {
       scope?: "global" | "friends";
       lookupUserIds?: string[];
     };
+    const scope = body.scope ?? "global";
+    // Caller-supplied; cap and sanitise so a huge list can't be used to blow up the query
+    const lookupUserIds = (Array.isArray(body.lookupUserIds) ? body.lookupUserIds : [])
+      .filter((id): id is string => typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id))
+      .slice(0, 100);
 
     const viewerId = userData.user.id;
 

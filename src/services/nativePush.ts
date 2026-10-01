@@ -71,7 +71,9 @@ export const attachNativePushListeners = () => {
 
   PushNotifications.addListener("pushNotificationActionPerformed", (action) => {
     const url = action.notification.data?.url;
-    if (typeof url === "string" && url.startsWith("/")) {
+    // Same-site paths only: "//host" and "/\host" start with "/" but are
+    // treated by the browser as off-site URLs.
+    if (typeof url === "string" && /^\/(?![/\\])/.test(url)) {
       window.location.href = url;
     }
   });

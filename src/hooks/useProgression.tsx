@@ -20,7 +20,6 @@ export const useProgression = () => {
     setError(null);
     if (!user) return;
 
-    console.log("Fetching progression for user:", user?.id);
     const { data, error } = await supabase
       .from("user_progression")
       .select("*")
