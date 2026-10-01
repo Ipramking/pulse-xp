@@ -11,7 +11,12 @@
 //     Cap = AI_DAILY_CAP secret (default 3000). Fails OPEN if the counter is
 //     unreachable - a counter outage must not take the feature down.
 
-const MODEL = "gemini-2.5-flash";
+// Tried in this order. Google retires model names without warning (gemini-2.5-flash
+// now answers 404 "no longer available to new users" for newer API keys), so we
+// lead with the self-updating alias and keep older/lighter models as fallbacks.
+const MODELS = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-flash-lite-latest"];
+const ATTEMPT_TIMEOUT_MS = 25_000;
+const TOTAL_BUDGET_MS = 70_000;
 const DEFAULT_DAILY_CAP = 3000;
 
 export type GeminiResult =
@@ -58,43 +63,58 @@ export async function callGemini(supabaseAdmin: any, parts: unknown[]): Promise<
   }
 
   let sawRateLimit = false;
-  for (const key of keys) {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${key}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts }] }),
-      }
-    );
+  const deadline = Date.now() + TOTAL_BUDGET_MS;
 
-    if (res.ok) {
-      const data = await res.json();
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) {
+  // Best model first, across every key; only then fall back to the next model.
+  for (const model of MODELS) {
+    for (const key of keys) {
+      if (Date.now() > deadline) break;
+
+      let res: Response;
+      try {
+        res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts }] }),
+            signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS),
+          },
+        );
+      } catch (e) {
+        console.error("Gemini request failed (%s, key ...%s):", model, key.slice(-4), e instanceof Error ? e.message : e);
+        continue; // timeout / network blip: try the next key or model
+      }
+
+      if (res.ok) {
+        const data = await res.json();
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) {
+          await refundBudget(supabaseAdmin);
+          return { ok: false, status: 502, error: "NO_JSON_IN_RESPONSE" };
+        }
+        return { ok: true, text };
+      }
+
+      const errText = await res.text();
+      console.error("Gemini error (%s, key ...%s):", model, key.slice(-4), res.status, errText.slice(0, 200));
+
+      if (res.status === 429) sawRateLimit = true;
+      // Worth trying another key/model: quota (429), server trouble or "high demand"
+      // (5xx), a bad/revoked key (401/403, or 400 API_KEY_INVALID), and a retired or
+      // unavailable model (404). Any other 400 means OUR request is wrong, so no
+      // key or model will help.
+      const badKey = res.status === 400 && /API_KEY_INVALID|API key not valid|API key expired/i.test(errText);
+      const retryable =
+        res.status === 429 || res.status === 404 || res.status >= 500 || res.status === 401 || res.status === 403 || badKey;
+      if (!retryable) {
         await refundBudget(supabaseAdmin);
-        return { ok: false, status: 502, error: "NO_JSON_IN_RESPONSE" };
+        return { ok: false, status: 502, error: "AI_UPSTREAM_ERROR" };
       }
-      return { ok: true, text };
-    }
-
-    const errText = await res.text();
-    console.error("Gemini error (key ...%s):", key.slice(-4), res.status, errText.slice(0, 200));
-
-    if (res.status === 429) sawRateLimit = true;
-    // Rotate on quota, server-side, and bad/revoked-key failures. Google
-    // reports an invalid/revoked key as HTTP 400 (API_KEY_INVALID), not
-    // 401/403, so that case is detected from the body. Any other 400 is a
-    // problem with our request, so another key won't help.
-    const badKey = res.status === 400 && /API_KEY_INVALID|API key not valid|API key expired/i.test(errText);
-    const rotatable = res.status === 429 || res.status >= 500 || res.status === 401 || res.status === 403 || badKey;
-    if (!rotatable) {
-      await refundBudget(supabaseAdmin);
-      return { ok: false, status: 502, error: "AI_UPSTREAM_ERROR" };
     }
   }
 
-  // Every key failed - nothing was served, so don't charge the daily budget
+  // Nothing worked - nothing was served, so don't charge the daily budget
   // (otherwise client retries during an outage would drain it for everyone).
   await refundBudget(supabaseAdmin);
   return sawRateLimit

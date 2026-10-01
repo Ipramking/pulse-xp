@@ -15,7 +15,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Typecheck
-        run: npx tsc --noEmit
+        run: npx tsc -p tsconfig.app.json --noEmit
       - name: Build
         run: npm run build
         env:

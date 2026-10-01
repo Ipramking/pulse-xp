@@ -26,5 +26,18 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src"]
+  "include": ["src"],
+  // Unused shadcn components whose lucide-react TYPE definitions don't resolve (the
+  // icons exist at runtime). Nothing imports them; delete or re-add when needed.
+  "exclude": [
+    "src/components/ui/accordion.tsx",
+    "src/components/ui/breadcrumb.tsx",
+    "src/components/ui/calendar.tsx",
+    "src/components/ui/command.tsx",
+    "src/components/ui/context-menu.tsx",
+    "src/components/ui/menubar.tsx",
+    "src/components/ui/navigation-menu.tsx",
+    "src/components/ui/pagination.tsx",
+    "src/components/ui/resizable.tsx"
+  ]
 }

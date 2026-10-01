@@ -21,7 +21,7 @@ interface WorkoutHistoryItem {
   workout: {
     title: string;
     difficulty: string;
-    exercises: Array<{ name: string; sets: number; reps: number }>;
+    exercises: Array<{ name: string; sets: number; reps: number | string }>;
   } | null;
 }
 
@@ -68,6 +68,7 @@ const History = () => {
     if (!error && data) {
       const historyData = data.map((item) => ({
         ...item,
+        time_slot: item.time_slot as WorkoutHistoryItem["time_slot"],
         workout: item.workout as WorkoutHistoryItem["workout"],
       }));
       setHistory(historyData);

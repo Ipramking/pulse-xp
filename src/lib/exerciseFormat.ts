@@ -12,7 +12,6 @@ interface LooseExercise {
   duration_seconds?: number | string;
   hold_seconds?: number | string;
   time?: number | string;
-  [key: string]: unknown;
 }
 
 const asNumber = (v: unknown): number | null => {

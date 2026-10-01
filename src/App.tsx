@@ -3,6 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 import { ProtectedRoute } from "@/components/pulse/ProtectedRoute";
 import { OfflineIndicator } from "@/components/pulse/OfflineIndicator";
 import { UpdatePrompt } from "@/components/pulse/UpdatePrompt";
@@ -47,6 +48,7 @@ const Admin = lazy(() => import("./pages/Admin"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Report = lazy(() => import("./pages/Report"));
+const EmailConfirmed = lazy(() => import("./pages/EmailConfirmed"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const RouteFallback = () => (
@@ -58,7 +60,7 @@ const RouteFallback = () => (
 const queryClient = new QueryClient();
 
 // Paths that are accessible without a session — never redirect these to /auth
-const PUBLIC_PATHS = ["/", "/auth", "/install", "/offline", "/apk", "/privacy", "/terms"];
+const PUBLIC_PATHS = ["/", "/auth", "/auth/confirmed", "/install", "/offline", "/apk", "/privacy", "/terms"];
 const isPublicPath = (path: string) =>
   PUBLIC_PATHS.includes(path) ||
   path.startsWith("/share/") ||
@@ -158,6 +160,7 @@ const AppRoutes = () => {
         <Routes>
           <Route path="/" element={<Splash />} />
           <Route path="/auth" element={<Auth />} />
+          <Route path="/auth/confirmed" element={<EmailConfirmed />} />
           <Route path="/install" element={<Install />} />
           <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
           <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
@@ -186,6 +189,37 @@ const AppRoutes = () => {
       </Suspense>
     </ErrorBoundary>
   );
+};
+
+// ─── Password-recovery safety net ────────────────────────────────────────────
+// A reset link signs the person in with a short-lived recovery session. If the
+// link lands on ANY page other than the new-password form (older app builds
+// build their link from a private address Supabase won't redirect to, so it falls
+// back to the site's home page), they would end up logged in without ever being
+// asked for a new password. Wherever the recovery event arrives, send them to the form.
+// Read synchronously at load: supabase-js consumes and clears the link's hash
+// shortly after, and its "password recovery" event can fire before React has
+// subscribed (events are not replayed), so neither can be relied on alone.
+const LANDED_ON_RECOVERY_LINK =
+  typeof window !== "undefined" && /[#&]type=recovery(&|$)/.test(window.location.hash);
+
+const RecoveryRedirect = () => {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const goToForm = () => {
+      if (!window.location.search.includes("view=update_password")) {
+        navigate("/auth?view=update_password", { replace: true });
+      }
+    };
+    if (LANDED_ON_RECOVERY_LINK) goToForm();
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") goToForm();
+    });
+    return () => subscription.unsubscribe();
+  }, [navigate]);
+  return null;
 };
 
 // ─── Route prefetch ──────────────────────────────────────────────────────────
@@ -223,6 +257,7 @@ const App = () => (
           <ThemeColorSync />
           <OfflineRedirector />
           <SessionWatcher />
+          <RecoveryRedirect />
           <NativeBackButtonHandler />
           <OfflineIndicator />
           {/* Web/PWA-only: on native, useRegisterSW would register the Workbox

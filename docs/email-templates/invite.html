@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>You're invited</title>
+<style>
+  @media (prefers-color-scheme: dark) {
+    .bg { background-color: #0b1220 !important; }
+    .card { background-color: #121b2e !important; border-color: #1f2c47 !important; }
+    .text { color: #e8eef7 !important; }
+    .muted { color: #9fb0c8 !important; }
+    .code { background-color: #0b1220 !important; color: #e8eef7 !important; }
+    .divider { border-top-color: #1f2c47 !important; }
+  }
+  @media only screen and (max-width: 480px) {
+    .card { border-radius: 0 !important; }
+    .pad { padding-left: 22px !important; padding-right: 22px !important; }
+  }
+</style>
+</head>
+<body class="bg" style="margin:0;padding:0;background-color:#eef3f7;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Accept your invitation to Pulse XP.</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="bg" style="background-color:#eef3f7;">
+  <tr><td align="center" style="padding:28px 12px;">
+    <table role="presentation" width="480" cellspacing="0" cellpadding="0" border="0" class="card" style="width:100%;max-width:480px;background-color:#ffffff;border:1px solid #dbe5ec;border-radius:20px;overflow:hidden;">
+      <tr><td align="center" style="background-color:#0b1220;padding:30px 24px 26px;">
+        <img src="https://pulse-xp.vercel.app/pwa-192.png" width="56" height="56" alt="Pulse XP" style="display:block;border:0;border-radius:14px;">
+        <div style="margin-top:12px;font-family:Arial,Helvetica,sans-serif;font-size:13px;letter-spacing:4px;font-weight:700;color:#7dd3e6;">PULSE XP</div>
+      </td></tr>
+      <tr><td class="pad" style="padding:34px 36px 8px;font-family:Arial,Helvetica,sans-serif;">
+        <h1 class="text" style="margin:0 0 14px;font-size:24px;line-height:1.25;color:#0b1220;">You're invited</h1>
+        <div class="muted" style="font-size:15px;line-height:1.6;color:#4a5a6f;">Someone invited you to join Pulse XP. Tap the button to accept and set up your account.</div>
+      </td></tr>
+      <tr><td class="pad" align="center" style="padding:24px 36px 8px;">
+        <table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr>
+          <td align="center" bgcolor="#0891B2" style="border-radius:12px;">
+            <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 34px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;">Accept invitation</a>
+          </td>
+        </tr></table>
+      </td></tr>
+      <tr><td class="pad" style="padding:18px 36px 6px;font-family:Arial,Helvetica,sans-serif;">
+        <div class="muted" style="font-size:12px;line-height:1.5;color:#7a8a9e;">Button not working? Copy and paste this link into your browser:<br>
+        <a href="{{ .ConfirmationURL }}" style="color:#0891B2;word-break:break-all;">{{ .ConfirmationURL }}</a></div>
+      </td></tr>
+      
+      <tr><td class="pad" style="padding:22px 36px 30px;font-family:Arial,Helvetica,sans-serif;">
+        <div class="muted divider" style="border-top:1px solid #e3ebf1;padding-top:18px;font-size:12px;line-height:1.6;color:#7a8a9e;">This link works once and expires soon.<br>If you didn&rsquo;t ask for this, you can safely ignore this email &mdash; nothing will change.</div>
+      </td></tr>
+    </table>
+    <div class="muted" style="max-width:480px;padding:18px 12px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#8a99ab;text-align:center;">
+      Pulse XP &middot; Train. Track. Level up.<br>
+      Questions? Write to <a href="mailto:inioluwasamuel.13@gmail.com" style="color:#8a99ab;">inioluwasamuel.13@gmail.com</a>
+    </div>
+  </td></tr>
+</table>
+</body>
+</html>

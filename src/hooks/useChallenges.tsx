@@ -383,12 +383,13 @@ export const useChallenges = () => {
 
       if (error) throw error;
 
-      if (data.success) {
-        toast.success(`Reward Claimed! +${data.xp_awarded} XP`);
+      const result = data as { success?: boolean; xp_awarded?: number; message?: string } | null;
+      if (result?.success) {
+        toast.success(`Reward Claimed! +${result.xp_awarded} XP`);
         fetchChallenges(); // Refresh to update status
-        return data;
+        return result;
       } else {
-        toast.error(data.message || "Failed to claim reward.");
+        toast.error(result?.message || "Failed to claim reward.");
         return null;
       }
     } catch (error) {

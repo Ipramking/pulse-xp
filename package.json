@@ -9,6 +9,7 @@
     "announce-update": "node scripts/announce-update.mjs",
     "build": "vite build && node -e \"require('fs').copyFileSync('vercel.json','dist/vercel.json')\"",
     "build:dev": "vite build --mode development",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit",
     "lint": "eslint .",
     "preview": "vite preview",
     "android:build": "npm run build && npx cap sync android",

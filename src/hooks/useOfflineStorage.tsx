@@ -46,7 +46,7 @@ export const useOfflineStorage = () => {
     openDB().then(() => setIsReady(true)).catch(console.error);
   }, []);
 
-  const cacheWorkout = useCallback(async (workout: unknown) => {
+  const cacheWorkout = useCallback(async (workout: { id: string } & Record<string, unknown>) => {
     try {
       const db = await openDB();
       const tx = db.transaction(WORKOUT_STORE, 'readwrite');
