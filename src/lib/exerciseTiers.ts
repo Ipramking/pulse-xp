@@ -23,6 +23,8 @@ export const BEGINNER_EXERCISES = [
   "Wall Push Up", "Low Back Stretch", "Torso Rotation", "Seated Leg Raise",
   "Overhead Press", "Neck Stretch", "Ankle Circle", "Pigeon Stretch",
   "Figure Four Stretch", "Chest Opener Stretch",
+  // Added with their tutorial videos (glute, Pilates, low-impact, posture and mobility)
+  "Single Leg Glute Bridge", "Banded Lateral Walk", "Squat Pulse", "Pilates Hundred", "Pilates Swimming", "Scissor Kick", "Toe Taps", "Reverse Crunch", "Side Lying Leg Lift", "Step Jack", "Pelvic Tilt", "Tricep Kickback", "Marching In Place", "Wall Angel", "Happy Baby Pose", "Single Leg Stretch", "Butterfly Stretch", "Incline Push Up",
 ];
 
 export const INTERMEDIATE_EXERCISES = [
@@ -42,6 +44,8 @@ export const INTERMEDIATE_EXERCISES = [
   "Lateral Bound", "Band Pull Apart", "Windshield Wiper",
   "Seated Row", "Hip Abduction", "Hip Adduction",
   "Resistance Band Curl", "Resistance Band Press", "Sumo Deadlift",
+  // Added with their tutorial videos (glute, Pilates, low-impact, posture and mobility)
+  "Burpee", "Dumbbell Hip Thrust", "Monster Walk", "Pilates Roll Up",
 ];
 
 export const ADVANCED_EXERCISES = [
