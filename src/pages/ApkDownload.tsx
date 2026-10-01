@@ -11,7 +11,7 @@ const APK_PATH = "/downloads/pulse-xp.apk";
 // the APK doesn't exist. An absolute URL is handed to the system browser, which
 // downloads it and offers to install.
 const APK_ABSOLUTE = "https://pulse-xp.vercel.app/downloads/pulse-xp.apk";
-const APK_SIZE = "~10 MB";
+const APK_SIZE = "~11.8 MB";
 
 const ApkDownload = () => {
   const navigate = useNavigate();
