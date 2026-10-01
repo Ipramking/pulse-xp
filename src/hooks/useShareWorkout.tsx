@@ -45,12 +45,6 @@ export const useShareWorkout = () => {
 
       if (error) throw error;
 
-      // Best-effort daily-goal signal - never blocks the share itself
-      supabase.from("daily_actions").upsert(
-        { user_id: user.id, action: "share_win", date: new Date().toLocaleDateString("en-CA") },
-        { onConflict: "user_id,action,date", ignoreDuplicates: true }
-      ).then();
-
       return shareCode;
     } catch (error) {
       console.error("Error creating share:", error);

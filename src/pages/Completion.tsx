@@ -7,7 +7,7 @@ import { ShareWorkoutModal } from "@/components/pulse/ShareWorkoutModal";
 import { SystemWindow } from "@/components/pulse/SystemWindow";
 import { Achievement } from "@/hooks/useAchievements";
 import { getHunterRank } from "@/lib/rank";
-import { ShareNetwork, House, Barbell, Clock, Lightning, TrendUp, Trophy } from "@phosphor-icons/react";
+import { ShareNetwork, House, Barbell, Clock, Lightning, TrendUp, Trophy, Snowflake } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 interface CompletionState {
@@ -21,6 +21,10 @@ interface CompletionState {
   workoutTitle?: string;
   wasPenalized?: boolean;
   previousStreak?: number;
+  freezeUsed?: boolean;
+  freezeEarned?: boolean;
+  freezesLeft?: number;
+  newStreak?: number;
 }
 
 const formatDuration = (seconds: number) => {
@@ -169,6 +173,35 @@ const Completion = () => {
                 </div>
               )}
 
+            </GlassCard>
+          </div>
+        )}
+
+        {/* Streak freeze: spent to save the streak, and/or a new one earned */}
+        {(state.freezeUsed || state.freezeEarned) && (
+          <div className={cn(
+            "transition-all duration-500",
+            showAchievements ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+          )}>
+            <GlassCard className="space-y-2 border-sky-400/30">
+              {state.freezeUsed && (
+                <p className="flex items-center gap-2 text-sm">
+                  <Snowflake className="w-5 h-5 text-sky-400 flex-shrink-0" weight="fill" />
+                  <span>
+                    <span className="font-semibold">Streak freeze used.</span> You missed a day, but your{" "}
+                    {state.newStreak}-day streak survived.
+                  </span>
+                </p>
+              )}
+              {state.freezeEarned && (
+                <p className="flex items-center gap-2 text-sm">
+                  <Snowflake className="w-5 h-5 text-sky-400 flex-shrink-0" />
+                  <span>
+                    <span className="font-semibold">Streak freeze earned!</span> {state.freezesLeft} banked. It covers
+                    one missed day automatically.
+                  </span>
+                </p>
+              )}
             </GlassCard>
           </div>
         )}

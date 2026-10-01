@@ -6,6 +6,7 @@ import { BottomNav } from "@/components/pulse/BottomNav";
 import { GlassCard } from "@/components/pulse/GlassCard";
 import { ProgressRing } from "@/components/pulse/ProgressRing";
 import { HunterStatSheet } from "@/components/pulse/HunterStatSheet";
+import { StrengthLog } from "@/components/pulse/StrengthLog";
 import { useProgression } from "@/hooks/useProgression";
 import { supabase } from "@/integrations/supabase/client";
 import { TrendUp, Calendar, Clock, Barbell, Lightning, Target, Sparkle } from "@phosphor-icons/react";
@@ -265,6 +266,9 @@ const Progress = () => {
         <div className="animate-slide-up" style={{ animationDelay: "125ms" }}>
           <HunterStatSheet />
         </div>
+
+        {/* Personal bests from sets logged during workouts */}
+        <StrengthLog />
 
         {/* Stats Grid */}
         <div className="grid grid-cols-2 gap-4 animate-slide-up" style={{ animationDelay: "150ms" }}>

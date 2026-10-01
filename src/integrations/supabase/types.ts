@@ -248,27 +248,6 @@ export type Database = {
         }
         Relationships: []
       }
-      daily_actions: {
-        Row: {
-          action: string
-          created_at: string
-          date: string
-          user_id: string
-        }
-        Insert: {
-          action: string
-          created_at?: string
-          date: string
-          user_id: string
-        }
-        Update: {
-          action?: string
-          created_at?: string
-          date?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       exercise_media: {
         Row: {
           created_at: string | null
@@ -494,6 +473,127 @@ export type Database = {
         }
         Relationships: []
       }
+      rivalries: {
+        Row: {
+          created_at: string
+          rival_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          rival_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          rival_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      season_results: {
+        Row: {
+          division: string
+          rank: number
+          reward_xp: number
+          season_id: string
+          season_xp: number
+          title: string | null
+          user_id: string
+          workouts: number
+        }
+        Insert: {
+          division: string
+          rank: number
+          reward_xp?: number
+          season_id: string
+          season_xp: number
+          title?: string | null
+          user_id: string
+          workouts: number
+        }
+        Update: {
+          division?: string
+          rank?: number
+          reward_xp?: number
+          season_id?: string
+          season_xp?: number
+          title?: string | null
+          user_id?: string
+          workouts?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "season_results_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seasons: {
+        Row: {
+          ends_at: string
+          finalized_at: string | null
+          id: string
+          starts_at: string
+        }
+        Insert: {
+          ends_at: string
+          finalized_at?: string | null
+          id: string
+          starts_at: string
+        }
+        Update: {
+          ends_at?: string
+          finalized_at?: string | null
+          id?: string
+          starts_at?: string
+        }
+        Relationships: []
+      }
+      set_logs: {
+        Row: {
+          created_at: string
+          exercise_name: string
+          id: string
+          reps: number
+          set_number: number
+          user_id: string
+          weight_kg: number | null
+          workout_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          exercise_name: string
+          id?: string
+          reps: number
+          set_number: number
+          user_id: string
+          weight_kg?: number | null
+          workout_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          exercise_name?: string
+          id?: string
+          reps?: number
+          set_number?: number
+          user_id?: string
+          weight_kg?: number | null
+          workout_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "set_logs_workout_id_fkey"
+            columns: ["workout_id"]
+            isOneToOne: false
+            referencedRelation: "workouts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shared_workouts: {
         Row: {
           created_at: string | null
@@ -619,6 +719,7 @@ export type Database = {
       user_streaks: {
         Row: {
           current_streak: number | null
+          freezes: number
           last_workout_date: string | null
           longest_streak: number | null
           updated_at: string | null
@@ -626,6 +727,7 @@ export type Database = {
         }
         Insert: {
           current_streak?: number | null
+          freezes?: number
           last_workout_date?: string | null
           longest_streak?: number | null
           updated_at?: string | null
@@ -633,6 +735,7 @@ export type Database = {
         }
         Update: {
           current_streak?: number | null
+          freezes?: number
           last_workout_date?: string | null
           longest_streak?: number | null
           updated_at?: string | null
@@ -828,6 +931,7 @@ export type Database = {
       delete_account_data: { Args: { p_user_id: string }; Returns: undefined }
       display_name_available: { Args: { p_name: string }; Returns: boolean }
       export_my_data: { Args: never; Returns: Json }
+      finalize_season: { Args: { p_season_id: string }; Returns: string }
       get_shared_workout: { Args: { p_share_code: string }; Returns: Json }
       leaderboard_workout_stats: {
         Args: { p_user_ids: string[]; p_week_start: string }
@@ -837,7 +941,30 @@ export type Database = {
           workout_count: number
         }[]
       }
+      level_for_xp: { Args: { p_xp: number }; Returns: number }
+      rival_status: { Args: { p_week_start: string }; Returns: Json }
+      season_leaderboard: {
+        Args: { p_division?: string; p_limit?: number }
+        Returns: {
+          avatar_url: string
+          current_level: number
+          current_streak: number
+          display_name: string
+          goals: string[]
+          is_me: boolean
+          rank: number
+          season_xp: number
+          special_rank: string
+          user_id: string
+          workout_goal: string
+          workouts: number
+        }[]
+      }
       start_workout: { Args: { p_workout_id: string }; Returns: string }
+      weekly_report: {
+        Args: { p_tz?: string; p_week_start: string }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

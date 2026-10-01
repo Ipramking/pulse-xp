@@ -8,6 +8,7 @@ import { GlowButton } from "@/components/pulse/GlowButton";
 import { LevelBadge } from "@/components/pulse/LevelBadge";
 import { XPBar } from "@/components/pulse/XPBar";
 import { AchievementBadge } from "@/components/pulse/AchievementBadge";
+import { SeasonBadges } from "@/components/pulse/SeasonBadges";
 import { PageHeader } from "@/components/pulse/PageHeader";
 import { PageAmbient } from "@/components/pulse/PageAmbient";
 import { SectionLabel } from "@/components/pulse/SectionLabel";
@@ -304,6 +305,8 @@ const Profile = () => {
             </div>
           )}
         </GlassCard>
+
+        <SeasonBadges />
 
         {/* Stats */}
         <GlassCard className="animate-slide-up" style={{ animationDelay: "200ms" }}>

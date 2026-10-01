@@ -1,5 +1,7 @@
 import { normalizeExercise, formatReps } from "../src/lib/exerciseFormat.ts";
 import { classifyExercise, computeHunterStats } from "../src/lib/hunterStats.ts";
+import { buildPerformanceContext, summarisePerformance } from "../supabase/functions/_shared/performance.ts";
+import { compareVersions } from "../src/lib/semver.ts";
 
 let failed = 0;
 const eq = (name: string, got: unknown, want: unknown) => {
@@ -41,6 +43,27 @@ const s = computeHunterStats([{ exercises: [{ name: "Squat", sets: 3, reps: 10 }
 eq("strength work raises STR above baseline", s.str > 10, true);
 eq("STR > VIT after a squat-heavy session", s.str > s.vit, true);
 eq("malformed exercises don't throw", computeHunterStats([{ exercises: "nope" }, { exercises: [null, {}, { name: "Squat" }] }] as never).str >= 10, true);
+
+
+// ── Performance context for the AI ───────────────────────────────────────────
+eq("no logs -> no prompt block", buildPerformanceContext([]), "");
+const L = (d: string, name: string, reps: number, kg: number | null) => ({ exercise_name: name, reps, weight_kg: kg, created_at: `${d}T08:00:00Z` });
+const ctxA = buildPerformanceContext([L("2026-09-30", "Squat", 10, 40), L("2026-09-30", "Squat", 8, 42.5), L("2026-09-20", "Squat", 6, 50)]);
+eq("heaviest set of the LAST session is used", ctxA.includes("last 42.5 kg x 8"), true);
+eq("best-ever heavier than last is mentioned", ctxA.includes("best ever 50 kg x 6"), true);
+eq("under 10 reps -> hold load, add reps", ctxA.includes("keep 42.5 kg and aim for 9-10 reps"), true);
+const ctxB = buildPerformanceContext([L("2026-09-30", "Bench Press", 12, 30)]);
+eq("10+ reps -> add 2.5 kg", ctxB.includes("target 32.5 kg for ~8-10 reps"), true);
+const ctxC = buildPerformanceContext([L("2026-09-30", "Push Up", 15, null)]);
+eq("bodyweight -> more reps, no invented weight", ctxC.includes("aim for 16-17 reps") && !ctxC.includes("kg"), true);
+eq("0-rep (missed) sets are ignored", summarisePerformance([L("2026-09-30", "Squat", 0, 40)]).length, 0);
+eq("capped at 12 exercises", summarisePerformance(Array.from({ length: 30 }, (_, i) => L("2026-09-30", `Ex${i}`, 5, 10))).length, 12);
+
+// ── Version comparison (drives the update prompt) ────────────────────────────
+eq("1.10.0 is newer than 1.9.0 (numeric, not string)", compareVersions("1.10.0", "1.9.0"), 1);
+eq("equal versions", compareVersions("1.8.0", "1.8.0"), 0);
+eq("older", compareVersions("1.7.2", "1.8.0"), -1);
+eq("missing patch treated as 0", compareVersions("2.0", "2.0.0"), 0);
 
 console.log(failed === 0 ? "\nALL PASSED" : `\n${failed} FAILED`);
 Deno.exit(failed === 0 ? 0 : 1);

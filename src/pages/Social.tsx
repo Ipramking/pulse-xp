@@ -18,13 +18,12 @@ import {
 } from "@/components/ui/select";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useFriends } from "@/hooks/useFriends";
-import { useLeaderboard } from "@/hooks/useLeaderboard";
-import { getHunterRank } from "@/lib/rank";
+import { RankingsPanel } from "@/components/pulse/RankingsPanel";
 import { getPlayerClass } from "@/lib/playerClass";
 import { useChallenges } from "@/hooks/useChallenges";
 import {
-  Trophy, Users, Target, UserPlus, Check, X, Fire, Medal,
-  Crown, CircleNotch, Plus, Calendar, Bell, ShareNetwork, Globe, Lock,
+  Trophy, Users, Target, UserPlus, Check, X, Fire,
+  CircleNotch, Plus, Calendar, Bell, ShareNetwork, Globe, Lock,
   CaretRight, DotsThreeVertical, Trash,
 } from "@phosphor-icons/react";
 import { Switch } from "@/components/ui/switch";
@@ -80,7 +79,6 @@ const Social = () => {
     declineFriendRequest, getUserStats, removeFriend,
   } = useFriends();
 
-  const { leaderboard, loading: leaderboardLoading, currentUserRank } = useLeaderboard();
   const {
     challenges, publicChallenges, loading: challengesLoading,
     createChallenge, joinChallenge, leaveChallenge, deleteChallenge,
@@ -158,13 +156,6 @@ const Social = () => {
   const getChallengeTypeLabel = (type: string) =>
     ({ workouts: "Workouts", streak: "Days", xp: "XP", duration: "Minutes" }[type] ?? "");
 
-  const getRankIcon = (rank: number) => {
-    if (rank === 1) return <Crown className="w-5 h-5 text-yellow-400" />;
-    if (rank === 2) return <Medal className="w-5 h-5 text-slate-400" />;
-    if (rank === 3) return <Medal className="w-5 h-5 text-amber-600" />;
-    return <span className="text-sm font-bold text-muted-foreground w-5 text-center">{rank}</span>;
-  };
-
   const incomingRequests = pendingRequests.filter(r => !r.isOutgoing);
   const outgoingRequests = pendingRequests.filter(r => r.isOutgoing);
 
@@ -204,89 +195,17 @@ const Social = () => {
             </TabsTrigger>
           </TabsList>
 
-          {/* ── Global Leaderboard ─────────────────────────────────────────── */}
-          <TabsContent value="leaderboard" className="space-y-3 mt-4">
-            {currentUserRank && (
-              <GlassCard className="mystical-glow mystical-glow-primary">
-                <div className="flex items-center justify-between relative z-10">
-                  <div className="flex items-center gap-2">
-                    {getRankIcon(currentUserRank)}
-                    <div>
-                      <p className="text-xs text-muted-foreground">Your rank</p>
-                      <p className="text-xl font-bold">#{currentUserRank}</p>
-                    </div>
-                  </div>
-                  <p className="text-xs text-muted-foreground">Weekly XP</p>
-                </div>
-              </GlassCard>
-            )}
-
-            {leaderboardLoading ? (
-              <div className="space-y-2">
-                {[...Array(5)].map((_, i) => <SkeletonCard key={i} showAvatar lines={1} />)}
-              </div>
-            ) : leaderboard.length === 0 ? (
-              <EmptyState icon={Trophy} title="No rankings yet" subtitle="Clear a quest to appear on the rankings" />
-            ) : (
-              <div className="space-y-2">
-                {leaderboard.map((entry) => {
-                  const mystical =
-                    entry.rank === 1 ? "mystical-glow mystical-glow-gold" :
-                    entry.rank === 2 ? "mystical-glow mystical-glow-silver" :
-                    entry.rank === 3 ? "mystical-glow mystical-glow-bronze" : "";
-
-                  return (
-                    <GlassCard
-                      key={entry.userId}
-                      className={cn(
-                        "transition-all duration-300 cursor-pointer",
-                        entry.isCurrentUser && "ring-2 ring-primary/60",
-                        mystical
-                      )}
-                      glow={entry.rank <= 3}
-                      onClick={() => !entry.isCurrentUser && setProfilePreview({
-                        userId: entry.userId, displayName: entry.displayName,
-                        avatarUrl: entry.avatarUrl, currentStreak: entry.currentStreak,
-                        totalXp: entry.totalXp, currentLevel: entry.currentLevel,
-                        weeklyXp: entry.weeklyXp, goals: entry.goals, workoutGoal: entry.workoutGoal,
-                      })}
-                    >
-                      <div className="flex items-center gap-3 relative z-10">
-                        <div className="w-7 flex items-center justify-center flex-shrink-0">
-                          {getRankIcon(entry.rank)}
-                        </div>
-                        <UserAvatar src={entry.avatarUrl} name={entry.displayName} />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <p className={cn(
-                              "font-semibold text-sm truncate",
-                              entry.rank === 1 && "text-yellow-400",
-                              entry.rank === 2 && "text-slate-300",
-                              entry.rank === 3 && "text-amber-600",
-                            )}>
-                              {entry.displayName}{entry.isCurrentUser && " (You)"}
-                            </p>
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary/15 text-primary flex-shrink-0">
-                              {getHunterRank(entry.currentLevel, entry.specialRank).letter}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
-                            <span>{entry.workoutCount} workouts</span>
-                            <span>·</span>
-                            <Fire className="w-3 h-3 text-primary" />
-                            <span>{entry.currentStreak}d</span>
-                          </div>
-                        </div>
-                        <div className="text-right flex-shrink-0">
-                          <p className="text-base font-bold text-primary">{entry.weeklyXp}</p>
-                          <p className="text-[10px] text-muted-foreground">XP / week</p>
-                        </div>
-                      </div>
-                    </GlassCard>
-                  );
-                })}
-              </div>
-            )}
+          {/* ── Rankings (shared with the Hunter Rankings page) ────────────── */}
+          <TabsContent value="leaderboard" className="mt-4">
+            <RankingsPanel
+              defaultPeriod="weekly"
+              onSelectUser={(entry) => setProfilePreview({
+                userId: entry.userId, displayName: entry.displayName,
+                avatarUrl: entry.avatarUrl, currentStreak: entry.currentStreak,
+                totalXp: entry.totalXp, currentLevel: entry.currentLevel,
+                weeklyXp: entry.weeklyXp, goals: entry.goals, workoutGoal: entry.workoutGoal,
+              })}
+            />
           </TabsContent>
 
           {/* ── Friends ───────────────────────────────────────────────────── */}

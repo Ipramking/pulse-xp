@@ -21,14 +21,14 @@ export interface LeaderboardEntry {
 
 export type LeaderboardPeriod = "weekly" | "alltime";
 
-export const useLeaderboard = (period: LeaderboardPeriod = "weekly") => {
+export const useLeaderboard = (period: LeaderboardPeriod = "weekly", enabled = true) => {
   const { user } = useAuth();
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentUserRank, setCurrentUserRank] = useState<number | null>(null);
 
   const fetchLeaderboard = useCallback(async () => {
-    if (!user) return;
+    if (!user || !enabled) return;
     setLoading(true);
 
     try {
@@ -115,7 +115,7 @@ export const useLeaderboard = (period: LeaderboardPeriod = "weekly") => {
     } finally {
       setLoading(false);
     }
-  }, [user, period]);
+  }, [user, period, enabled]);
 
   useEffect(() => {
     fetchLeaderboard();

@@ -13,6 +13,7 @@ import { ArrowLeft, Play, CheckCircle } from "@phosphor-icons/react";
 import { TimeSlot } from "@/components/pulse/TimeSlotIndicator";
 import { scheduleTimerNotification, cancelTimerNotification } from "@/services/nativeApp";
 import { normalizeExercise, formatReps } from "@/lib/exerciseFormat";
+import { SetLogger } from "@/components/pulse/SetLogger";
 
 interface Exercise {
   name: string;
@@ -86,6 +87,9 @@ interface CompleteWorkoutResult {
   new_streak: number;
   was_penalized: boolean;
   previous_streak: number;
+  freeze_used: boolean;
+  freeze_earned: boolean;
+  freezes_left: number;
   total_workouts: number;
   morning_workouts: number;
   night_workouts: number;
@@ -384,6 +388,10 @@ const WorkoutSession = () => {
           workoutTitle,
           wasPenalized: result.was_penalized,
           previousStreak: result.previous_streak,
+          freezeUsed: result.freeze_used,
+          freezeEarned: result.freeze_earned,
+          freezesLeft: result.freezes_left,
+          newStreak: result.new_streak,
         },
       });
     } catch {
@@ -478,16 +486,29 @@ const WorkoutSession = () => {
         )}
 
         {workoutState === "rest" && (
-          <WorkoutTimer
-            time={timer}
-            maxTime={maxTimer}
-            label="Rest Time"
-            onAddTime={handleAddTime}
-            onSubtractTime={handleSubtractTime}
-            onSkip={handleSkip}
-            onComplete={handleRestComplete}
-            isRest
-          />
+          <>
+            <WorkoutTimer
+              time={timer}
+              maxTime={maxTimer}
+              label="Rest Time"
+              onAddTime={handleAddTime}
+              onSubtractTime={handleSubtractTime}
+              onSkip={handleSkip}
+              onComplete={handleRestComplete}
+              isRest
+            />
+            {/* Optional: record what you actually did on the set you just finished */}
+            {user && id && exercise && (
+              <SetLogger
+                key={`${currentIndex}-${currentSet}`}
+                userId={user.id}
+                workoutId={id}
+                exerciseName={exercise.name}
+                setNumber={currentSet}
+                plannedReps={exercise.reps}
+              />
+            )}
+          </>
         )}
       </div>
 

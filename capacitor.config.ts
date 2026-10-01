@@ -4,12 +4,11 @@ const config: CapacitorConfig = {
   appId: 'com.pulseXP.app',
   appName: 'Pulse XP',
   webDir: 'dist',
-  // Without this, fetch/XHR from the WebView's https://localhost origin to the
-  // Supabase API (a different origin) can fail with a generic network error —
-  // this routes requests through Android's native HTTP stack instead.
-  plugins: {
-    CapacitorHttp: { enabled: true },
-  },
+  // CapacitorHttp (routing fetch/XHR through Android's native stack) was removed:
+  // Supabase answers CORS preflights for the WebView origin (https://localhost) on
+  // REST, auth, storage and functions, so plain fetch works and avoids the bridge
+  // overhead on every request. If network errors ever appear on a device, the
+  // revert is: plugins: { CapacitorHttp: { enabled: true } }.
 };
 
 export default config;

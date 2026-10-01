@@ -46,6 +46,7 @@ const ApkDownload = lazy(() => import("./pages/ApkDownload"));
 const Admin = lazy(() => import("./pages/Admin"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
+const Report = lazy(() => import("./pages/Report"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const RouteFallback = () => (
@@ -171,6 +172,7 @@ const AppRoutes = () => {
           <Route path="/measurements" element={<ProtectedRoute><Measurements /></ProtectedRoute>} />
           <Route path="/diet" element={<ProtectedRoute><Diet /></ProtectedRoute>} />
           <Route path="/leaderboard" element={<ProtectedRoute><Leaderboard /></ProtectedRoute>} />
+          <Route path="/report" element={<ProtectedRoute><Report /></ProtectedRoute>} />
           <Route path="/social" element={<ProtectedRoute><Social /></ProtectedRoute>} />
           <Route path="/share/:shareCode" element={<SharedWorkout />} />
           <Route path="/challenge/:shareCode" element={<SharedChallenge />} />

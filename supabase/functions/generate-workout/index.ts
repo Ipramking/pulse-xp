@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { buildPersonalizationContext } from "../_shared/personalization.ts";
 import { callGemini } from "../_shared/gemini.ts";
+import { buildPerformanceContext } from "../_shared/performance.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -49,6 +50,22 @@ serve(async (req) => {
       .eq("user_id", user.id)
       .maybeSingle();
 
+    // What they actually lifted/repped recently (self-logged during workouts)
+    let performanceBlock = "";
+    try {
+      const since = new Date(Date.now() - 90 * 86_400_000).toISOString();
+      const { data: logs } = await supabase
+        .from("set_logs")
+        .select("exercise_name, reps, weight_kg, created_at")
+        .eq("user_id", user.id)
+        .gte("created_at", since)
+        .order("created_at", { ascending: false })
+        .limit(300);
+      performanceBlock = buildPerformanceContext(logs ?? []);
+    } catch (e) {
+      console.error("performance context failed (continuing without it):", e);
+    }
+
     const intensity = preferences?.intensity || (timeSlot === "morning" ? "light" : "balanced");
     const duration = preferences?.duration || (timeSlot === "morning" ? 15 : 30);
     const focus = preferences?.focus || "full_body";
@@ -77,6 +94,7 @@ Context: TimeSlot=${timeSlot}, Duration=${duration}min.
 Preferences: ${intensityContext}
 Mood Adjustment: ${moodContext}
 ${contextBlock}
+${performanceBlock}
 
 CRITICAL RULES:
 1. "difficulty": "beginner", "intermediate", "advanced".

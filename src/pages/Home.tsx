@@ -11,12 +11,14 @@ import { WorkoutGenerationDialog, WorkoutPreferences } from "@/components/pulse/
 
 import { TimeSlotIndicator, getCurrentTimeSlot, TimeSlot } from "@/components/pulse/TimeSlotIndicator";
 import { WeeklyGoals } from "@/components/pulse/WeeklyGoals";
+import { ReportCard } from "@/components/pulse/ReportCard";
+import { RivalCard } from "@/components/pulse/RivalCard";
 import { Tutorial } from "@/components/pulse/Tutorial";
 import { useProgression } from "@/hooks/useProgression";
 import { supabase } from "@/integrations/supabase/client";
 import { WorkoutCard } from "@/components/pulse/WorkoutCard";
 import { PageAmbient } from "@/components/pulse/PageAmbient";
-import { Barbell, Fire, Calendar, ClockCounterClockwise, Bed, User, Plus, Warning } from "@phosphor-icons/react";
+import { Barbell, Fire, Calendar, ClockCounterClockwise, Bed, User, Plus, Warning, Snowflake } from "@phosphor-icons/react";
 import { toast } from "sonner";
 
 interface Workout {
@@ -41,6 +43,7 @@ const Home = () => {
   const { progression, error: xpError, loading: xpLoading } = useProgression();
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [streak, setStreak] = useState(0);
+  const [freezes, setFreezes] = useState(0);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [currentSlot, setCurrentSlot] = useState<TimeSlot>(getCurrentTimeSlot());
@@ -148,10 +151,13 @@ const Home = () => {
   const fetchStreak = async () => {
     const { data } = await supabase
       .from("user_streaks")
-      .select("current_streak")
+      .select("current_streak, freezes")
       .eq("user_id", user?.id)
       .maybeSingle();
-    if (data) setStreak(data.current_streak || 0);
+    if (data) {
+      setStreak(data.current_streak || 0);
+      setFreezes(data.freezes || 0);
+    }
   };
 
   const fetchTodayWorkouts = async () => {
@@ -331,6 +337,15 @@ const Home = () => {
                 Penalty zone — clear today's quest to keep your streak
               </p>
             )}
+            <p
+              className="flex items-center gap-1 text-xs text-sky-400 mt-1"
+              title="A streak freeze automatically covers one missed day. You earn one every 7-day streak (max 2)."
+            >
+              <Snowflake className="w-3 h-3 flex-shrink-0" weight={freezes > 0 ? "fill" : "regular"} />
+              {freezes > 0
+                ? `${freezes} streak freeze${freezes > 1 ? "s" : ""} banked`
+                : "Earn a streak freeze every 7 days"}
+            </p>
           </div>
           <div className="flex flex-col gap-2 relative z-10">
             <button
@@ -347,6 +362,12 @@ const Home = () => {
             </button>
           </div>
         </GlassCard>
+
+        {/* Monday System Report prompt (hides itself once opened) */}
+        <ReportCard />
+
+        {/* Race last week's you, and optionally a friend */}
+        <RivalCard />
 
         {/* Weekly Goals */}
         <div className="animate-slide-up" style={{ animationDelay: "125ms" }}>
