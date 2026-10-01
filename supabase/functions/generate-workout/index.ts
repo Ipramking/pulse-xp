@@ -3,6 +3,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { buildPersonalizationContext } from "../_shared/personalization.ts";
+import { callGemini } from "../_shared/gemini.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -15,14 +16,6 @@ serve(async (req) => {
   }
 
   try {
-    const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
-    if (!GEMINI_API_KEY) {
-      return new Response(JSON.stringify({ error: "AI_NOT_CONFIGURED" }), {
-        status: 503,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
     // Identify the caller from their JWT — never trust a userId from the body
     const authHeader = req.headers.get("Authorization") ?? "";
     const supabase = createClient(
@@ -88,7 +81,7 @@ ${contextBlock}
 CRITICAL RULES:
 1. "difficulty": "beginner", "intermediate", "advanced".
 2. "rest": ${intensity === "hard" ? "30s-45s" : intensity === "light" ? "60s-90s" : "60s"}.
-3. "exercises": Generate exercises to fill ${duration} minutes.
+3. "exercises": Generate exercises to fill ${duration} minutes. EVERY exercise MUST have "sets" (number) and "reps": a number for counted movements, or a string like "30s" for timed holds (planks, yoga poses, stretches). Never omit "reps" or leave it null.
 4. **INSTRUCTIONS**: Must be DETAILED. 3-4 steps. Numbered lines separated by \\n. NOT just "Do the exercise".
 5. **BENEFITS**: You MUST provide a "benefits" field. Explain 1 specific physiological benefit.
 6. **EQUIPMENT**: Follow the equipment rules given above exactly - do not assume bodyweight-only or full gym access beyond what was stated there.
@@ -113,28 +106,15 @@ RETURN STRICT JSON ONLY:
   ]
 }`;
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts: [{ text: systemPrompt }] }] }),
-      }
-    );
-
-    if (!response.ok) {
-      const status = response.status === 429 ? 429 : 502;
-      const errorText = await response.text();
-      console.error("Gemini API error:", response.status, errorText);
-      return new Response(JSON.stringify({ error: status === 429 ? "RATE_LIMIT" : "AI_UPSTREAM_ERROR" }), {
-        status,
+    const ai = await callGemini(supabaseAdmin, [{ text: systemPrompt }]);
+    if (!ai.ok) {
+      return new Response(JSON.stringify({ error: ai.error }), {
+        status: ai.status,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const data = await response.json();
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    const jsonMatch = text?.match(/\{[\s\S]*\}/);
+    const jsonMatch = ai.text.match(/\{[\s\S]*\}/);
     if (!jsonMatch) {
       return new Response(JSON.stringify({ error: "NO_JSON_IN_RESPONSE" }), {
         status: 502,

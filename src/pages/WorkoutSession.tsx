@@ -13,6 +13,7 @@ import { calculateWorkoutXp } from "@/hooks/useProgression";
 import { ArrowLeft, Play, CheckCircle } from "@phosphor-icons/react";
 import { TimeSlot } from "@/components/pulse/TimeSlotIndicator";
 import { scheduleTimerNotification, cancelTimerNotification } from "@/services/nativeApp";
+import { normalizeExercise, formatReps } from "@/lib/exerciseFormat";
 
 interface Exercise {
   name: string;
@@ -172,7 +173,7 @@ const WorkoutSession = () => {
       setWorkoutTitle(data.title);
       setWorkoutDifficulty(data.difficulty || "beginner");
       setWorkoutTimeSlot((data.time_slot as TimeSlot) || "morning");
-      setExercises(Array.isArray(data.exercises) ? (data.exercises as unknown as Exercise[]) : []);
+      setExercises(Array.isArray(data.exercises) ? (data.exercises as unknown as Exercise[]).map((e) => normalizeExercise(e)) : []);
     }
   };
 
@@ -587,9 +588,7 @@ const WorkoutSession = () => {
             <GlassCard className="text-center" glow>
               <h2 className="text-2xl font-bold mb-2">{exercise.name}</h2>
               <p className="text-4xl font-bold text-primary my-4">
-                {typeof exercise.reps === "string" && exercise.reps.includes("s")
-                  ? exercise.reps
-                  : `${exercise.reps} reps`}
+                {formatReps(exercise.reps)}
               </p>
               <p className="text-muted-foreground mb-4">
                 Set {currentSet} of {exercise.sets}

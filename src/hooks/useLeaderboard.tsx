@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { startOfWeek, endOfWeek } from "date-fns";
+import { startOfWeek } from "date-fns";
 
 export interface LeaderboardEntry {
   userId: string;
@@ -59,23 +59,21 @@ export const useLeaderboard = (period: LeaderboardPeriod = "weekly") => {
         .select("user_id, current_streak")
         .in("user_id", userIds);
 
-      // All-time workout counts (used for both periods as a stat, not the ranking metric)
-      const { data: workoutRows } = await supabase
-        .from("workout_history")
-        .select("user_id, xp_earned, completed_at")
-        .in("user_id", userIds);
+      // Aggregated in SQL (one row per user) - fetching raw history rows hit
+      // PostgREST's 1000-row cap and silently under-counted on busy boards.
+      const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
+      const { data: statRows, error: statsError } = await supabase.rpc("leaderboard_workout_stats", {
+        p_user_ids: userIds,
+        p_week_start: weekStart.toISOString(),
+      });
+      // Don't fail silently into a board full of zeros
+      if (statsError) console.error("leaderboard_workout_stats failed:", statsError);
 
       const workoutCountMap = new Map<string, number>();
       const weeklyXpMap = new Map<string, number>();
-      const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
-      const weekEnd = endOfWeek(new Date(), { weekStartsOn: 1 });
-
-      workoutRows?.forEach((w) => {
-        workoutCountMap.set(w.user_id, (workoutCountMap.get(w.user_id) || 0) + 1);
-        const completedAt = new Date(w.completed_at);
-        if (completedAt >= weekStart && completedAt <= weekEnd) {
-          weeklyXpMap.set(w.user_id, (weeklyXpMap.get(w.user_id) || 0) + (w.xp_earned || 0));
-        }
+      statRows?.forEach((r) => {
+        workoutCountMap.set(r.user_id, Number(r.workout_count));
+        weeklyXpMap.set(r.user_id, Number(r.weekly_xp));
       });
 
       let entries: LeaderboardEntry[] = progressionData.map((prog) => {

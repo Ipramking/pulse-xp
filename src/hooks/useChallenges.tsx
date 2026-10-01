@@ -140,12 +140,10 @@ export const useChallenges = () => {
 
       // Separate user's challenges from public ones they haven't joined
       const myChallenges = formattedChallenges.filter(c => c.isCreator || c.hasJoined);
-      // Public tab is for *discovering* gates you're not already in - the
-      // creator is auto-joined at creation, so their own gate already lives
-      // in "My Gates" and doesn't need to also show here with a stray Join
-      // button that (with no isCreator/hasJoined check in the UI) let people
-      // insert duplicate participant rows into their own gate indefinitely.
-      const publicOnly = formattedChallenges.filter(c => c.isPublic && !c.hasJoined && !c.isCreator);
+      // Public tab lists every public gate. Gates you created or already
+      // joined stay visible (so the tab isn't empty when yours are the only
+      // ones) but the UI shows a status badge instead of a Join button.
+      const publicOnly = formattedChallenges.filter(c => c.isPublic);
 
       setChallenges(myChallenges);
       setPublicChallenges(publicOnly);
@@ -236,6 +234,15 @@ export const useChallenges = () => {
         console.error("Participant insert error:", participantError);
         // Gate was created but joining failed
         toast.error("Gate opened, but failed to add some hunters.");
+      }
+
+      // Best-effort - the gate and invites already exist either way.
+      if (!participantError && challenge.invitedUserIds && challenge.invitedUserIds.length > 0) {
+        supabase.functions
+          .invoke("notify-user", {
+            body: { type: "challenge_invite", challengeId: data.id, inviteeIds: challenge.invitedUserIds },
+          })
+          .catch(() => {});
       }
 
       toast.success("Gate opened!");

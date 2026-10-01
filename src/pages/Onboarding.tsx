@@ -6,6 +6,7 @@ import { PageAmbient } from "@/components/pulse/PageAmbient";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 import {
   Barbell, Heart, Fire, Leaf, Target, House, Buildings, Tree, ArrowRight,
   Check, PersonSimple, Sparkle, Crown, GenderMale, GenderFemale,
@@ -186,7 +187,11 @@ const Onboarding = () => {
       onboarding_completed: true,
     }).eq("user_id", user?.id);
     setSaving(false);
-    if (error) return;
+    if (error) {
+      console.error("Onboarding save failed:", error);
+      toast.error("Couldn't save your setup. Check your connection and try again.");
+      return;
+    }
     sessionStorage.setItem("just_completed_onboarding", "true");
     navigate("/home", { replace: true });
   };

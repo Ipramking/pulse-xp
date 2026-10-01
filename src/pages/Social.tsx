@@ -822,7 +822,11 @@ const Social = () => {
                             <Users className="w-3.5 h-3.5" />
                             <span>{ch.participants.length} participant{ch.participants.length !== 1 ? "s" : ""}</span>
                           </div>
-                          {isExpired
+                          {ch.isCreator
+                            ? <span className="text-xs text-primary font-semibold bg-primary/10 px-2 py-1 rounded-lg">Your gate</span>
+                            : ch.hasJoined
+                            ? <span className="text-xs text-primary font-semibold bg-primary/10 px-2 py-1 rounded-lg">Joined</span>
+                            : isExpired
                             ? <span className="text-xs text-muted-foreground font-medium">Gate closed</span>
                             : <GlowButton size="sm" onClick={() => joinChallenge(ch.id)}>Join</GlowButton>}
                         </div>

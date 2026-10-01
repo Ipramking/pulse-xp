@@ -2,6 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { callGemini } from "../_shared/gemini.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -40,14 +41,6 @@ serve(async (req) => {
   }
 
   try {
-    const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
-    if (!GEMINI_API_KEY) {
-      return new Response(JSON.stringify({ error: "AI_NOT_CONFIGURED" }), {
-        status: 503,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
     // Identify the caller from their JWT — this endpoint spends API quota
     const authHeader = req.headers.get("Authorization") ?? "";
     const supabase = createClient(
@@ -80,35 +73,18 @@ serve(async (req) => {
       });
     }
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              { text: PROMPT },
-              { inline_data: { mime_type: "image/jpeg", data: imageBase64 } },
-            ],
-          }],
-        }),
-      }
-    );
-
-    if (!response.ok) {
-      const status = response.status === 429 ? 429 : 502;
-      const errorText = await response.text();
-      console.error("Gemini API error:", response.status, errorText);
-      return new Response(JSON.stringify({ error: status === 429 ? "RATE_LIMIT" : "AI_UPSTREAM_ERROR" }), {
-        status,
+    const ai = await callGemini(supabaseAdmin, [
+      { text: PROMPT },
+      { inline_data: { mime_type: "image/jpeg", data: imageBase64 } },
+    ]);
+    if (!ai.ok) {
+      return new Response(JSON.stringify({ error: ai.error }), {
+        status: ai.status,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const data = await response.json();
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    const jsonMatch = text?.match(/\{[\s\S]*\}/);
+    const jsonMatch = ai.text.match(/\{[\s\S]*\}/);
     if (!jsonMatch) {
       return new Response(JSON.stringify({ error: "NO_JSON_IN_RESPONSE" }), {
         status: 502,

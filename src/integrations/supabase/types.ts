@@ -57,6 +57,21 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_usage_daily: {
+        Row: {
+          calls: number
+          day: string
+        }
+        Insert: {
+          calls?: number
+          day: string
+        }
+        Update: {
+          calls?: number
+          day?: string
+        }
+        Relationships: []
+      }
       api_rate_limits: {
         Row: {
           endpoint: string
@@ -710,6 +725,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      ai_budget_take: { Args: { p_cap: number }; Returns: boolean }
       am_i_admin: { Args: never; Returns: boolean }
       award_xp: {
         Args: { p_user_id: string; p_xp_amount: number }
@@ -724,6 +740,14 @@ export type Database = {
       claim_challenge_reward: {
         Args: { p_challenge_id: string }
         Returns: Json
+      }
+      leaderboard_workout_stats: {
+        Args: { p_user_ids: string[]; p_week_start: string }
+        Returns: {
+          user_id: string
+          weekly_xp: number
+          workout_count: number
+        }[]
       }
     }
     Enums: {

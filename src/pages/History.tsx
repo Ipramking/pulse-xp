@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/pulse/PageHeader";
 import { PageAmbient } from "@/components/pulse/PageAmbient";
 import { SkeletonCard } from "@/components/pulse/SkeletonCard";
 import { supabase } from "@/integrations/supabase/client";
+import { normalizeExercise } from "@/lib/exerciseFormat";
 import { Barbell, Clock, Sparkle, CaretDown, CaretUp, Sun, SunHorizon, Moon } from "@phosphor-icons/react";
 
 interface WorkoutHistoryItem {
@@ -183,14 +184,17 @@ const History = () => {
                   {isExpanded && item.workout?.exercises && (
                     <div className="mt-4 pt-4 border-t border-border/50 space-y-2">
                       <p className="text-xs text-muted-foreground uppercase tracking-wide">Exercises</p>
-                      {(item.workout.exercises as Array<{ name: string; sets: number; reps: number }>).map((ex, i) => (
-                        <div key={i} className="flex items-center justify-between text-sm">
-                          <span>{ex.name}</span>
-                          <span className="text-muted-foreground">
-                            {ex.sets} × {ex.reps}
-                          </span>
-                        </div>
-                      ))}
+                      {(item.workout.exercises as Array<{ name: string; sets?: number; reps?: number | string }>).map((rawEx, i) => {
+                        const ex = normalizeExercise(rawEx);
+                        return (
+                          <div key={i} className="flex items-center justify-between text-sm">
+                            <span>{ex.name}</span>
+                            <span className="text-muted-foreground">
+                              {ex.sets} × {ex.reps}
+                            </span>
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </GlassCard>

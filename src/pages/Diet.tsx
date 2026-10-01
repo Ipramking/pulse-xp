@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Camera as NativeCamera, CameraResultType, CameraSource } from "@capacitor/camera";
 import { isNative } from "@/services/nativePush";
+import { dayBounds } from "@/lib/dayBounds";
 
 const MEAL_LABELS: Record<typeof MEAL_TYPES[number], string> = {
   breakfast: "Breakfast",
@@ -465,8 +466,8 @@ const HistoryStrip = ({ selectedDate, onSelect }: { selectedDate: string; onSele
         .from("food_logs")
         .select("calories, logged_at")
         .eq("user_id", user.id)
-        .gte("logged_at", `${dates[0]}T00:00:00`)
-        .lte("logged_at", `${dates[dates.length - 1]}T23:59:59`);
+        .gte("logged_at", dayBounds(dates[0]).start)
+        .lte("logged_at", dayBounds(dates[dates.length - 1]).end);
 
       const totals = new Map<string, number>();
       (data ?? []).forEach((row) => {

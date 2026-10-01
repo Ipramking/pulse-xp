@@ -10,6 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import { startOfWeek, endOfWeek, format, getDayOfYear, getWeek, getYear } from "date-fns";
 import { cn } from "@/lib/utils";
+import { dayBounds } from "@/lib/dayBounds";
 
 // ── Seeded random (deterministic per seed) ────────────────────────────────────
 const seededRand = (seed: number) => {
@@ -462,18 +463,18 @@ export const WeeklyGoals = forwardRef<HTMLDivElement>((_, ref) => {
       supabase.from("user_progression").select("current_level").eq("user_id", user!.id).maybeSingle(),
       supabase.from("food_logs").select("id")
         .eq("user_id", user!.id)
-        .gte("logged_at", `${today}T00:00:00`)
-        .lte("logged_at", `${today}T23:59:59`),
+        .gte("logged_at", dayBounds(today).start)
+        .lte("logged_at", dayBounds(today).end),
       supabase.from("workout_history")
         .select("xp_earned, duration_seconds, time_slot")
         .eq("user_id", user!.id)
-        .gte("completed_at", `${today}T00:00:00`)
-        .lte("completed_at", `${today}T23:59:59`),
+        .gte("completed_at", dayBounds(today).start)
+        .lte("completed_at", dayBounds(today).end),
       supabase.from("workout_history")
         .select("duration_seconds")
         .eq("user_id", user!.id)
-        .gte("completed_at", `${yesterday}T00:00:00`)
-        .lte("completed_at", `${yesterday}T23:59:59`),
+        .gte("completed_at", dayBounds(yesterday).start)
+        .lte("completed_at", dayBounds(yesterday).end),
       supabase.from("daily_actions").select("action").eq("user_id", user!.id).eq("date", today),
     ]);
 

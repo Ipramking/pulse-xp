@@ -2,9 +2,16 @@
 // Bump APP_VERSION and update WHATS_NEW before every deploy.
 // The update banner shown to all users (web + PWA) reads from here.
 
-export const APP_VERSION = "1.7.1";
+export const APP_VERSION = "1.7.2";
 
 export const WHATS_NEW = [
+  "Added STR / AGI / VIT attributes on your Progress page, built from your training",
+  "Gate invites now notify your friends",
+  "Public Gates are listed again, showing 'Your gate' / 'Joined' instead of a Join button",
+  "Fixed 'undefined reps' on timed holds and yoga poses",
+  "Fixed meals/workouts landing on the wrong day for some timezones",
+  "Security: ranks and XP can no longer be edited directly",
+  "Built to handle many more users: AI usage is now pooled and capped gracefully",
   "Fixed 'Failed to enable notifications' - now works properly",
   "Fixed shared workout/gate links pointing to a broken localhost address",
   "Fixed Gates you could join over and over - now shows Ended/already-in state",

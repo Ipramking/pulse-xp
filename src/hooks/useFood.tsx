@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { dayBounds } from "@/lib/dayBounds";
 
 export interface FoodLog {
   id: string;
@@ -37,13 +38,14 @@ export const useFood = (date?: string) => {
     if (!user) return;
     setLoading(true);
 
+    const bounds = dayBounds(targetDate);
     const [logsRes, profileRes] = await Promise.all([
       supabase
         .from("food_logs")
         .select("*")
         .eq("user_id", user.id)
-        .gte("logged_at", `${targetDate}T00:00:00`)
-        .lte("logged_at", `${targetDate}T23:59:59`)
+        .gte("logged_at", bounds.start)
+        .lte("logged_at", bounds.end)
         .order("logged_at", { ascending: true }),
       supabase
         .from("profiles")
